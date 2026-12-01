@@ -217,6 +217,22 @@ body:has(dialog[open]){overflow:hidden}
 .card .dual-entry a.primary{background:var(--card-action,#e8cc93);border-color:var(--card-action,#e8cc93);color:var(--card-action-ink,#211c13)}
 .card .dual-entry a.primary:hover{background:color-mix(in srgb,var(--card-action,#e8cc93) 80%,#fff);border-color:var(--card-action,#e8cc93);color:var(--card-action-ink,#211c13)}
 @media(max-width:640px){.links.dual-entry .btn{padding:9px 12px}.links.dual-entry a.btn{padding-left:8px;padding-right:8px}}
+
+/* Use the same compact proportions for every work card, without shortening labels. */
+.card .body{container-type:inline-size}
+.card .links .btn,.card .links.dual-entry .btn{font:500 12px/1.5 var(--sans);padding:7px 10px;gap:5px}
+.card .links .btn .v,.links.dual-entry .history-button .v{font:10px var(--mono)}
+.card .links.dual-entry{gap:6px;overflow:visible;flex-wrap:nowrap;padding-bottom:0}
+@container(max-width:330px){
+  .card .links{gap:5px}
+  .card .links .btn,.card .links.dual-entry .btn{font-size:11.5px;padding:7px 8px;gap:4px}
+  .card .links.dual-entry{gap:5px}
+}
+@container(max-width:290px){
+  .card .links{gap:4px}
+  .card .links .btn,.card .links.dual-entry .btn{font-size:11px;padding:7px 3px;gap:3px}
+  .card .links.dual-entry{gap:2px}
+}
 </style>
 </head>
 <body>
@@ -812,6 +828,7 @@ addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 10),
 </script>
 </body>
 </html>
+
 
 
 

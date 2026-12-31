@@ -443,7 +443,7 @@ const SLOT_EN = {
   "揉然地 Leisure Baker":["Leisure Baker","Hung Hom","French pudding buns, tiramisu buns"],
   "Sweet Craft":["Sweet Craft","Hung Hom","Japanese shaved ice, ice cream"]
 };
-const slotName = n => LANG === "en" ? (SLOT_EN[n]?.[0] || n) : cc(n);
+const slotName = n => LANG === "en" ? (SLOT_EN[n]?.[0] || n) : LANG === "sc" ? n.replaceAll("学生饭堂","学生食堂") : cc(n);
 const slotWhere = s => LANG === "en" ? (SLOT_EN[s.n]?.[1] || s.w) : cc(s.w);
 const slotFood = s => LANG === "en" ? (SLOT_EN[s.n]?.[2] || s.f) : cc(s.f);
 
@@ -838,7 +838,9 @@ function renderResults(){
   }
   const list = filtered();
   const priced = list.filter(d => typeof d.p === "number").length;
-  sum.innerHTML = t("sum", {n: list.length, p: priced, s: MENUS.length});
+  const shops = new Set(list.map(d => d.shopId)).size;
+  sum.innerHTML = t("sum", {n: list.length, p: priced, s: shops})
+    .replace(/\b1 places$/, "1 place").replace(/^<b>1<\/b> dishes/, "<b>1</b> dish");
   if (!list.length) { box.innerHTML = `<div class="state">${esc(t("noRes"))}</div>`; return; }
   box.innerHTML = `<div class="grid">${list.map(cardHtml).join("")}</div>`;
 }
@@ -867,7 +869,13 @@ document.getElementById("fShop").addEventListener("change", toggleNewShop);
 
 function applyPendingShop(){
   if (!pendingShopName || !MENUS.length) return;
-  const pid = MAPID[pendingShopName];
+  // A result ticket opens the complete menu, even after an unrelated search.
+  clearTimeout(qT);
+  Object.assign(F,{zone:"",cat:"",cuisine:"",diet:"",price:"",shop:"",q:""});
+  document.getElementById("q").value = "";
+  renderFilters();
+  const place = cur.shop.n === pendingShopName && getDish(cur.dish);
+  const pid = place ? [place.shopId] : MAPID[pendingShopName];
   if (pid && MENUS.some(x => x.id === pid[0])) { F.shop = pid[0]; document.getElementById("shopSel").value = pid[0]; pendingShopName = null; return; }
   const n = norm(pendingShopName);
   const m = MENUS.find(x => norm(x.name).includes(n.split(" ")[0]) || n.includes(norm(x.name).split(/[ （(]/)[0]));

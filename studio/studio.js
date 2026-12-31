@@ -26,7 +26,8 @@ const storage=document.currentScript?.src && (location.protocol==='https:'||loca
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
 const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
-const projectURL=i=>i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
+const portable={9:'paper',10:'atlas',12:'prologue'};
+const projectURL=i=>portable[i]?storage+'local/'+portable[i]+'.html?lang='+locale:i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
 const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v3':i==='motion'?'reel':i)+'.mp4?v=2';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
@@ -36,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r27'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r27';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r28'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r28';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -586,12 +587,10 @@ function accessInfo(i){
  const say=(en,zh,hk)=>locale==='zh-Hant'?hk:t(en,zh);
  const geo=say('Regional limits','部分地区可能访问受限','部分地區可能受限');
  const dual=say('Regional limits','部分地区可能访问受限','部分地區可能受限');
- if(i>=0&&i<4)return [say('Camera access required','需要摄像头权限','需要相機權限'),say('Hand tracking may take a little longer to load the first time. Allow camera access when prompted.','首次加载手势识别模型可能需要较长时间。请按提示允许使用摄像头。','首次載入手勢辨識模型可能需要較長時間。請按提示允許使用相機。')];
  if(i===5)return [say('Web / App','网页 / App','網頁 / App'), ''];
  if(i===14)return [dual,say('Option 1 uses OpenAI. Option 2 uses DeepSeek. Availability varies by region. If one fails, try the other.','入口一使用 OpenAI，入口二使用 DeepSeek。部分地区可能访问受限，可切换入口重试。','入口一使用 OpenAI，入口二使用 DeepSeek。部分地區可能受限，可切換入口再試。')];
  if(i===7)return [geo,say('AI readings use OpenAI and may be unavailable in some regions.','AI 解读由 OpenAI 提供，部分地区可能无法使用。','AI 解讀由 OpenAI 提供，部分地區可能無法使用。')];
  if(i===11)return [geo,say('Pet portraits use OpenAI image generation, which may be unavailable in some regions.','宠物换装使用 OpenAI 生成图片，部分地区可能无法使用。','寵物換裝使用 OpenAI 生成圖片，部分地區可能無法使用。')];
- if([9,10,12].includes(i))return [geo,say('Hosted on ChatGPT Sites. Access may vary by region or network.','作品托管于 ChatGPT Sites，部分地区可能无法访问。若打不开，可尝试切换网络。','作品託管於 ChatGPT Sites，部分地區可能無法瀏覽。如未能開啟，可嘗試切換網絡。')];
  return ['',''];
 }
 function entryLabel(i,alt=false){
@@ -645,8 +644,9 @@ function accessNote(i){
 function accessBar(i,alt,src){
  if(!Number.isInteger(i)||i<0||i>=16)return '';
  const another=works[i].alt?launch((alt?'':'alt')+i,'⇄ '+entryLabel(i,!alt),'entrySwap'):'';
- const hint=i<4?accessInfo(i)[1]:i===14?(alt?'DeepSeek':'OpenAI'):works[i].alt?entryLabel(i,alt):'';
- return '<div class="accessBar"><span role="status">'+hint+'</span>'+another+'<a href="'+src+'" target="_blank" rel="noopener noreferrer">'+t('Open in new tab','新窗口打开')+' ↗</a></div>';
+ const original=portable[i]?'<a class="original" href="'+works[i].url+'" target="_blank" rel="noopener noreferrer">'+(locale==='zh-Hant'?'原站紀錄':t('Original site','原站记录'))+' ↗</a>':'';
+ const hint=i===14?(alt?'DeepSeek':'OpenAI'):works[i].alt?entryLabel(i,alt):'';
+ return '<div class="accessBar"><span role="status">'+hint+'</span>'+another+original+'<a href="'+src+'" target="_blank" rel="noopener noreferrer">'+t('Open in new tab','新窗口打开')+' ↗</a></div>';
 }
 function historyLink(i,full=false){
  const label=t('Version history','版本记录')
@@ -1161,8 +1161,24 @@ function askVisitor(key){
  });
 }
 
-function openScreen(key){
+function gestureNotice(i){
+ const say=(en,zh,tw)=>locale==='zh-Hant'?tw:t(en,zh);
+ const heading=say('Hand tracking','手势互动','手勢互動');
+ screenBox.setAttribute('aria-label',heading);
+ screenBox.innerHTML=`<div class="cameraPrompt">
+  <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="19" height="18" rx="5"/><path d="M21 13l8-4v14l-8-4z"/><circle cx="12" cy="16" r="4"/></svg>
+  <h2>${heading}</h2>
+  <p>${say('The first load may take a moment. Allow camera access when prompted so your hand movements can control the artwork.','首次加载可能需要一点时间。请在浏览器提示时允许使用摄像头，用手势控制画面。','首次載入可能需要一點時間。請在瀏覽器提示時允許使用相機，以手勢控制畫面。')}</p>
+  <label><input type="checkbox" id="skipGesture"> ${say('Don’t show this again','下次不再提示','下次不再提示')}</label>
+  <div><button type="button" class="btn" data-close>${say('Cancel','取消','取消')}</button><button type="button" class="btn lime" data-gesture-start="${i}">${say('Continue','继续体验','繼續體驗')} ↗</button></div>
+ </div>`;
+ if(!screenBox.open)screenBox.showModal();
+ document.body.classList.add('locked');
+}
+function openScreen(key,confirmed=false){
  stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='motion'||i==='reel'||i>=16;
+ if(Number.isInteger(i)&&i>=0&&i<4&&!confirmed&&prefs.get('skipGesture')!=='1')return gestureNotice(i);
+ screenBox.setAttribute('aria-label','Screen & Play');
  if(cv&&!cvOpened.has(key))return askVisitor(key);
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
@@ -1197,7 +1213,7 @@ function closeScreen(){
  cvSaving?.abort();cvSaving=null;
  if(!screenBox.open)return;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
- screenBox.close();screenBox.replaceChildren();document.body.classList.remove('locked');syncCovers();if(/^#(about|reels)\//.test(location.hash))history.replaceState(null,'','#'+view)
+ screenBox.close();screenBox.setAttribute('aria-label','Screen & Play');screenBox.replaceChildren();document.body.classList.remove('locked');syncCovers();if(/^#(about|reels)\//.test(location.hash))history.replaceState(null,'','#'+view)
 }
 screenBox.addEventListener('cancel',e=>{e.preventDefault();closeScreen()});
 function highlights(){
@@ -1258,6 +1274,10 @@ document.addEventListener('click',e=>{
  
  if(e.target.closest('[data-process]')){e.preventDefault();$('.making')?.scrollIntoView({behavior:still?'instant':'smooth'});return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('gestureStart'in d){
+  if(screenBox.querySelector('#skipGesture')?.checked)prefs.set('skipGesture','1');
+  openScreen(d.gestureStart,true);screenBox.querySelector('[data-close]')?.focus();return
+ }
  if('hint'in d){toggleHint(shownHint===b&&e.pointerType!=='mouse'?null:b);return}
  if('entry'in d){transition?.skipTransition?.();openScreen(d.entry);return}
  if('board'in d){inspectBoard(b);return}

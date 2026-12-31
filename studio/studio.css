@@ -667,3 +667,15 @@ html:not(.still) .litFrame{
  .slideControls{gap:6px;bottom:5%}
  .slideControls button.btn{width:38px}
 }
+
+/* One volunteer role, with dates attached to each event. */
+.cvEntry .eventList{list-style:none;margin:clamp(15px,1.2vw,24px) 0 0;padding:0;letter-spacing:0}
+.eventList li{position:relative;padding-left:19px}
+.eventList li:not(:last-child){padding-bottom:clamp(17px,1.28vw,26px)}
+.eventList li:before{content:'';position:absolute;left:1px;top:.53em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.eventList li:not(:last-child):after{content:'';position:absolute;left:3.5px;top:calc(.53em + 10px);bottom:calc(-.53em + 4px);width:1px;background:#72e8dc47}
+.eventList li>div{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;font-size:clamp(15px,1.16vw,21px);line-height:1.45}
+.eventList time{font:500 .87em ui-monospace,Menlo,monospace;letter-spacing:0;color:var(--accent)}
+.eventList strong{font-weight:620;text-wrap:balance}
+.about .experience .cvEntry .fold .eventList p{margin-top:.23em}
+@media(max-width:600px){.eventList li>div{flex-direction:column;gap:5px}.eventList li:before{top:.31em}.eventList li:not(:last-child):after{top:calc(.31em + 10px);bottom:calc(-.31em + 4px)}}

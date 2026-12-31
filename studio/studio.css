@@ -719,3 +719,17 @@ html:not(.still) .shelf .litFrame .film{background:#070610}
 }
 @media(max-width:480px){.home .intro .actions .btn{padding-inline:3.5vw;font-size:clamp(13px,3.6vw,16px)}}
 @media(max-width:364px){.home .intro .reelNow small{display:none}}
+
+/* The ring follows the NFC bead just before the cut to the concert. */
+.thumb>.nfcWave{inset:36% auto auto 33%;width:12%;height:auto;aspect-ratio:1;border-radius:50%;border:1.5px solid #fff9fe;transform:translate(-50%,-50%) scale(var(--ring,.48))!important;box-shadow:0 0 13px #fff3fe,inset 0 0 14px #ffaaffb9;opacity:0;transition:none;pointer-events:none}
+.nfcWave:after{position:absolute;content:'';inset:14%;border:1px solid #ffe8ffba;border-radius:50%}
+
+/* The source video remains unfiltered. Only the light outside the card is diffused. */
+.shelf .litFrame:before{opacity:calc(.16 + .11 * var(--flash,0));filter:blur(clamp(18px,2.7vw,52px))}
+.shelf .litFrame:after{box-shadow:inset 0 1px 1px #fffb,inset 0 0 0 1px #ffffff29,0 -6px 16px -12px #fff8;opacity:calc(.4 + .32 * var(--flash,0))}
+.ambientFrame{pointer-events:none;position:absolute;inset:-3% -1.8%;width:103.6%;height:106%;z-index:-1;border-radius:inherit;filter:blur(clamp(22px,3vw,72px)) saturate(1.5) brightness(1.22);opacity:calc(.47 + .23 * var(--flash,0))}
+html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
+.still .shelf .litFrame:before{opacity:.175}
+@media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
+
+:root{--studio-release:r14}

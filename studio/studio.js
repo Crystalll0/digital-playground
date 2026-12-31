@@ -24,12 +24,12 @@ const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8
 const title=i=>i>=16?works[i].title:t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
 const storage=document.currentScript?.src && (location.protocol==='https:'||location.protocol==='http:') ? new URL('.',document.currentScript.src).href : './';
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
-const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
+const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?resumeRoot+'screen-play-pixel.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const resumeRoot=location.protocol==='file:'?'./':'https://yueruchen.online/';
 const biography=resumeRoot+'crystal-resume-2026.mp4',bioPoster=resumeRoot+'crystal-resume.jpg',bioPreview=resumeRoot+'crystal-resume-preview.mp4';
 const portable={9:'paper',10:'atlas',12:'prologue'};
 const projectURL=i=>portable[i]?storage+'local/'+portable[i]+'.html?lang='+locale:i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
-const movie=i=>i==='reel'?resumeRoot+'screen-play-v5.mp4':storage+'media/'+i+'.mp4?v=2';
+const movie=i=>i==='reel'?resumeRoot+'screen-play-v6.mp4':storage+'media/'+i+'.mp4?v=2';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:44'};
@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r54'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r54';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r55'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r55';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -1087,7 +1087,7 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=id==='bio'?bioPreview:id==='8'?storage+(el.classList.contains('feature')?'loops/':'hd/')+'encore-memory.mp4':el.classList.contains('feature')?storage+'loops/'+id+'.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
+  v.dataset.src=id==='bio'?bioPreview:id==='reel'?resumeRoot+'screen-play-preview.mp4':id==='8'?storage+(el.classList.contains('feature')?'loops/':'hd/')+'encore-memory.mp4':el.classList.contains('feature')?storage+'loops/'+id+'.mp4':storage+(id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));
@@ -1465,7 +1465,7 @@ function inviteScroll(page){
  let raf=0,dead=false,positioned=false,ro;
  cue.type='button';cue.className='scrollCue';
  cue.setAttribute('aria-label',home?t('Scroll to selected work',locale==='zh-Hant'?'向下查看精選作品':'向下查看精选作品'):t('Scroll to experience',locale==='zh-Hant'?'向下查看經歷':'向下查看经历'));
- cue.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+ cue.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
  cue.addEventListener('click',()=>{
   const top=target.getBoundingClientRect().top+scrollY;
   const inset=home?0:$('.mast').getBoundingClientRect().height+12;
@@ -1486,30 +1486,33 @@ function inviteScroll(page){
  function place(){
   if(dead)return;
   const rect=s=>$(s).getBoundingClientRect();
-  const center=document.documentElement.clientWidth/2,limit=innerHeight-36;
+  const radius=cue.offsetWidth/2;
+  const center=document.documentElement.clientWidth/2,limit=innerHeight-radius-14;
   let y=limit,x=center;
   if(home){
    const end=rect('.home .actions').bottom+scrollY;
    const start=Math.min(innerHeight-8,Math.min(rect('.rotation .caption').top,rect('.rotation .high').top)+scrollY);
-   y=Math.max(end+25,Math.min(start-25,end+(start-end)*.62))
+   y=Math.max(end+radius+2,Math.min(start-radius-2,end+(start-end)*.62))
   }else{
+   // Measure the resting position even during the 25px entrance animation.
+   const main=$('main.about'),shift=main.getBoundingClientRect().top+scrollY-main.offsetTop;
    const article=rect('.about article'),photo=rect('.about .portrait');
    if(photo.left>=article.right){
     x=(article.right+photo.left)/2;
-    y=Math.min(limit,rect('.about .experience').top+scrollY-28)
+    y=Math.min(limit,rect('.about .experience').top+scrollY-shift-radius-3)
    }else{
-    y=(article.bottom+photo.top+scrollY*2)/2;
+    y=(article.bottom+photo.top)/2+scrollY-shift;
     if(y>limit){
      // On short phones use an open spot beside the actions, never over a link.
      const occupied=Array.from(shell.querySelectorAll('.about article > *, .about article a, .about article button'))
       .filter(el=>!el.matches('.cvlinks,.actions')).map(el=>el.getBoundingClientRect());
-     x=article.right-22;y=limit;
-     while(y>innerHeight*.64&&occupied.some(r=>r.right>x-26&&r.left<x+26&&r.top+scrollY<y+26&&r.bottom+scrollY>y-26))y-=4;
-     if(y<=innerHeight*.64){x=center;y=(article.bottom+photo.top+scrollY*2)/2}
+     x=article.right-radius;y=limit;
+     while(y>innerHeight*.64&&occupied.some(r=>r.right>x-radius-4&&r.left<x+radius+4&&r.top+scrollY-shift<y+radius+4&&r.bottom+scrollY-shift>y-radius-4))y-=4;
+     if(y<=innerHeight*.64){x=center;y=(article.bottom+photo.top)/2+scrollY-shift}
     }
    }
   }
-  cue.style.left=Math.round(x)+'px';cue.style.top=Math.round(y-22)+'px';
+  cue.style.left=Math.round(x)+'px';cue.style.top=Math.round(y-radius)+'px';
   positioned=document.documentElement.scrollHeight>innerHeight+35;
   cancelAnimationFrame(raf);fade()
  }

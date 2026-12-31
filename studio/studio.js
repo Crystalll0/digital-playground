@@ -12,11 +12,11 @@ const pages=['home','motion','playground','about'], filters=['all','gesture','ar
 const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8,10,11,14,15],[6,9,10,12,13,15]];
 const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
 const storage=location.pathname.startsWith('/studio/')?'/digital-playground/studio/':'./';
-const sharp=i=>['16','0'].includes(String(i));
+const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
 const art=i=>sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
 const projectURL=i=>works[i].url+(i<5?'?lang='+t('en','zh'):'');
-const movie=i=>storage+'media/'+(i==='reel'?'screen-play':i==='motion'?'reel':i)+'.mp4?v=2';
+const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v3':i==='motion'?'reel':i)+'.mp4?v=2';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:44'};

@@ -848,7 +848,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
  .labItem .pairRow .optionBtn{font-size:clamp(11px,7cqw,14px)}
 }
 
-dialog[open]:has(.cameraPrompt){margin:auto;inset:0;width:min(410px,calc(100% - 32px));height:auto;max-height:90dvh;overflow:auto;background:#191524;color:#fff9ed;border:1px solid #ffffff30;border-radius:26px;box-shadow:0 24px 100px #05021180}
+dialog[open]:has(.cameraPrompt){margin:auto;inset:0;width:min(410px,calc(100% - 32px));height:fit-content;max-height:90vh;max-height:90dvh;overflow:auto;background:#191524;color:#fff9ed;border:1px solid #ffffff30;border-radius:26px;box-shadow:0 24px 100px #05021180}
 dialog:has(.cameraPrompt)::backdrop{background:rgba(8,5,18,.58);backdrop-filter:blur(6px)}
 .cameraPrompt{padding:clamp(22px,5vw,32px);font:500 16px/1.6 DM,system-ui,sans-serif}
 .cameraPrompt svg{display:block;color:var(--acid)}

@@ -22,7 +22,7 @@ const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fi
 const pages=['home','motion','playground','about'], filters=['all','gesture','art','games','web','tools'];
 const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8,10,11,14,15],[6,9,10,12,13,15]];
 const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
-const storage=location.pathname.startsWith('/studio/')?'/digital-playground/studio/':'./';
+const storage=document.currentScript?.src && location.protocol==='https:' ? new URL('.',document.currentScript.src).href : './';
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
 const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
@@ -104,7 +104,7 @@ function mountScenes(){
    const i=+el.dataset.demo,[duration,pose]=scenes[i];
    s={on,p:0,last:0,time:duration*1000};states.set(el,s);
    const names=i===1?[storage+'micro/p1.webp',storage+'micro/coast.webp']:i===3?[storage+'micro/sky.webp']:i===11?['dog-bandana','tutu-prince','rabbit','bird-hat','guinea','hamster','hedgehog','snake-bow'].map(n=>storage+'micro/'+n+'.webp'):i===10?[art(i),storage+'micro/world.svg']:i===14||i===15?[]:[art(i)];
-   const loadImage=src=>new Promise((yes,no)=>{const im=new Image();im.onload=()=>yes(im);im.onerror=no;im.src=src});
+   const loadImage=src=>new Promise((yes,no)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>yes(im);im.onerror=no;im.src=src});
    const loadSet=async()=>{
     if(i!==11)return Promise.all(names.map(loadImage));
     const subset=await Promise.all([names[0],names[1],names[4],storage+'micro/before.webp'].map(loadImage));

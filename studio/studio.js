@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r44'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r44';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r45'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r45';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -50,7 +50,10 @@ addEventListener('scroll',fitBar,{passive:true});
 function topbar(active){
  const labels=cn?['首页','动态作品','互动实验','关于我']:['Home','Motion','Playground','About'];
  return `<header class="mast">
- <a href="#home" class="wordmark" aria-label="${t('Yueru Chen · Home','陈玥如 · 首页')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M21 28h-7v-8a1.8 1.8 0 0 0-3.6 0v24a1.8 1.8 0 0 0 3.6 0v-9h7v9q0 9-9 9t-9-9V20q0-9 9-9t9 9Zm1-16h7l2.6 15.5L34 12h7l-6 25v15h-7V37Zm20 0h9q9 0 9 9v8q0 5-4 7l5 16h-8l-3-14h-1v14h-7Zm7 7v12h1q3 0 3-3v-6q0-3-3-3Z"/></svg></a>
+ <a href="#home" class="wordmark" aria-label="${t('Yueru Chen · Home','陈玥如 · 首页')}"><svg viewBox="24 48 75 56" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".6" stroke-linejoin="round"><path d="M27 74Q34 73 39 70C39 63 45 53 50 51C56 49 54 57 52 60Q48 67 42 71Q41 78 46 75L57 69L57 72Q50 75 45 79Q39 83 39 72Q34 74 27 74ZM42 68Q52 60 51 54Q46 56 42 68Z"/>
+<path d="M50 74L61 66Q63 65 62 68L58 74Q62 73 69 66Q73 64 71 69L67 78L78 69L79 71L66 82Q59 96 47 101Q48 92 63 81L67 71C59 78 51 81 56 73L58 71L51 75ZM51 96Q57 93 61 85Q54 90 51 96Z"/>
+<path d="M68 77Q74 72 77 66Q79 64 80 68L85 63Q87 62 89 65Q91 69 96 69Q90 71 86 66Q83 66 78 74L74 77L76 72L70 77Z"/>
+</g></svg></a>
  <nav aria-label="${t('Main','主导航')}">${pages.map((p,j)=>`<a href="#${p}" ${active===j?'aria-current="page"':''}>${labels[j]}</a>`).join('')}</nav>
  <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button>${switcher()}<a class="btn contact" href="#contact" ${view==="contact"?'aria-current="page"':""} aria-label="${t('Contact','联系我')}"><span>${t('Contact','联系我')} ↗</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg></a></div></header>`;
 }
@@ -100,7 +103,7 @@ function conveyor(){
 
 function home(){return `<main class="home typeHome">
  <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span></small>
- <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span><canvas aria-hidden="true"></canvas></h1>
+ <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span></h1>
 
  <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')}">${triangle}Demo Reel</button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
  <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 20</small></div>
@@ -1317,7 +1320,7 @@ function openScreen(key,confirmed=false){
  const name=bonus?t(...bonus.name):cv?cvTitle():bio?t('Video résumé','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+cvEditions[i].file:bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv44" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv45" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
  const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="'+(key==='tc'?2526:2527)+'" draggable="false" src="'+cvImage(key,n)+'" alt="'+cvEditions[key].name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bio?bioPoster:bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=localize(`<div class="bar${cv?' cvBar':''}"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
@@ -1361,7 +1364,7 @@ function openScreen(key,confirmed=false){
   pages.onclick=e=>{if(e.target.tagName==='IMG'){let box=pages.getBoundingClientRect();zoom(e.clientX-box.left,e.clientY-box.top)}};
   for(const img of pages.querySelectorAll('img'))img.onerror=()=>{
     if(!pages.isConnected)return;
-    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv44" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
+    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv45" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
   };
  }
  const v=screenBox.querySelector('video');
@@ -1508,63 +1511,78 @@ function render(keep=false){
  if(!still)animatePage()
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);
-// The real heading remains selectable. Its light tracks a pointer or a short touch.
+// Preserve a single accessible name and use one light source across all glyphs.
 function lightType(heading){
- const words=[...heading.querySelectorAll('span')],canvas=heading.querySelector('canvas');
- const ctx=canvas.getContext('2d');
- if(!ctx)return;
- const bits=[],small=matchMedia('(max-width:830px)');
- let w=0,h=0,top=0,left=0,boxes=[],x=0,y=0,aimX=0,aimY=0,over=false,last=0,hold=0,frame=0,dirty=true,disposed=false;
+ const words=[...heading.children],glyphs=[];
+ for(const word of words){
+  const chars=Array.from(word.textContent,ch=>{
+   const node=document.createElement('i');
+   node.textContent=ch;
+   glyphs.push({node,word,shift:0});
+   return node
+  });
+  word.replaceChildren(...chars)
+ }
+ heading.classList.add('flowType');
+ let w=0,h=0,left=0,top=0,x=0,y=0,u=0,v=0,power=0,clock=0,last=0,hold=0,raf=0;
+ let dirty=true,disposed=false;
  function layout(){
-  const rect=heading.getBoundingClientRect();
-  w=rect.width;h=rect.height;left=rect.left;top=rect.top+scrollY;
-  const dpr=Math.min(2,devicePixelRatio||1);
-  canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  boxes=words.map(el=>{const r=el.getBoundingClientRect();return {x:r.left-left,y:r.top-rect.top,w:r.width,h:r.height}});
+  const box=heading.getBoundingClientRect();
+  left=box.left;top=box.top+scrollY;w=box.width;h=box.height;
+  const rects=words.map(word=>word.getBoundingClientRect());
+  const cells=glyphs.map(g=>g.node.getBoundingClientRect());
+  glyphs.forEach((g,i)=>{
+   const b=rects[words.indexOf(g.word)],r=cells[i];
+   g.cx=r.left-left+r.width/2;g.cy=b.top-box.top+b.height/2;g.size=b.height;
+   g.node.style.setProperty('--offset',(b.left-r.left).toFixed(2)+'px');
+   g.node.style.setProperty('--wordWidth',b.width.toFixed(2)+'px');
+   g.node.style.setProperty('--rowY',(b.top-box.top).toFixed(2)+'px');
+   g.node.style.setProperty('--rowX',(b.left-left).toFixed(2)+'px')
+  });
+  if(!last){x=w*.76;y=h*.58}
   dirty=false
  }
  function point(e){
+  if(screenBox.open||!e.isPrimary)return;
   if(dirty)layout();
-  const u=e.clientX-left,v=e.clientY+scrollY-top;
-  over=v>=-40&&v<=h+40&&u>=-12&&u<=w+12&&!e.target.closest('a,button');
-  if(!over)return;
-  aimX=u;aimY=v;hold=performance.now()+(e.pointerType==='touch'?1450:2300);
-  const n=e.type==='pointerdown'?18:2;
-  for(let i=0;i<n&&bits.length<52;i++){
-   const a=Math.random()*Math.PI*2,s=14+Math.random()*65;
-   bits.push({x:u,y:v,vx:Math.cos(a)*s,vy:Math.sin(a)*s-22,t:1,g:Math.random()>.5?'1':'0'})
-  }
+  u=e.clientX-left;v=e.clientY+scrollY-top;
+  hold=performance.now()+(e.pointerType==='touch'?850:1800)
  }
+ function release(e){if(e.type==='pointercancel'||e.pointerType!=='touch')hold=0}
  function tick(now){
   if(disposed)return;
-  frame=requestAnimationFrame(tick);
-  if(document.hidden||screenBox.open||scrollY>innerHeight||now-last<(now<hold?15:38))return;
-  const dt=Math.min(.06,(now-last)/1000);last=now;
+  raf=requestAnimationFrame(tick);
+  const active=now<hold;
+  if(document.hidden||screenBox.open||scrollY>innerHeight||now-last<(active||power>.05?14:32))return;
+  const dt=Math.min(.05,(now-last)/1000);
   if(dirty)layout();
-  const active=over&&now<hold,alpha=1-Math.exp(-dt*(active?13:2.6));
-  x+=((active?aimX:w*(.69+.24*Math.sin(now*.0004)))-x)*alpha;
-  y+=((active?aimY:h*(small.matches?.72+.15*Math.sin(now*.00063):.43+.25*Math.sin(now*.00063)))-y)*alpha;
-  for(let j=0;j<2;j++){
-   const el=words[j],b=boxes[j];
-   el.style.setProperty('--tx',(x-b.x).toFixed(1)+'px');el.style.setProperty('--ty',(y-b.y).toFixed(1)+'px');
-  }
-  heading.classList.toggle('lit',active);
-  ctx.clearRect(0,0,w,h);
-  if(!bits.length)return;
-  ctx.font='bold '+(small.matches?10:13)+'px monospace';ctx.textAlign='center';
-  for(let i=bits.length-1;i>=0;i--){
-   const b=bits[i];b.t-=dt*1.45;if(b.t<=0){bits.splice(i,1);continue}
-   b.x+=b.vx*dt;b.y+=b.vy*dt;
-   ctx.globalAlpha=b.t;ctx.fillStyle=b.g==='1'?'#d9ff50':'#ac95ff';ctx.fillText(b.g,b.x,b.y)
-  }
-  ctx.globalAlpha=1
+  last=now;clock+=dt;
+  const follow=1-Math.exp(-dt*(active?18:2.1));
+  x+=((active?u:w*(.68+.24*Math.sin(clock*.47)))-x)*follow;
+  y+=((active?v:h*(h>w*.44 ? .69+.12*Math.sin(clock*.63) : .45+.21*Math.sin(clock*.63)))-y)*follow;
+  power+=((active?1:0)-power)*(1-Math.exp(-dt*(active?16:5.8)));
+  heading.style.setProperty('--tx',x.toFixed(1)+'px');
+  heading.style.setProperty('--ty',y.toFixed(1)+'px');
+  heading.style.setProperty('--light',power.toFixed(3));
+  glyphs.forEach((g,i)=>{
+   const dx=(g.cx-x)/g.size,dy=(g.cy-y)/g.size;
+   const lift=power*Math.exp(-1.8*dx*dx-3.3*dy*dy);
+   const wave=Math.min(3,g.size*.012)*Math.sin(clock*1.23-i*.59);
+   const target=wave-lift*Math.min(14,g.size*.062);
+   g.shift+=(target-g.shift)*(1-Math.exp(-dt*(target<g.shift?18:8.4)));
+   g.node.style.transform='translateY('+g.shift.toFixed(2)+'px)'
+  })
  }
- const ro=window.ResizeObserver?new ResizeObserver(()=>dirty=true):null;ro?.observe(heading);
- document.fonts?.ready.then(()=>dirty=true);
- document.addEventListener('pointermove',point,{passive:true});document.addEventListener('pointerdown',point,{passive:true});
- frame=requestAnimationFrame(tick);
- return ()=>{disposed=true;ro?.disconnect();cancelAnimationFrame(frame);document.removeEventListener('pointermove',point);document.removeEventListener('pointerdown',point)}
+ const invalidate=()=>{dirty=true};
+ const ro=window.ResizeObserver?new ResizeObserver(invalidate):null;
+ ro?.observe(heading);words.forEach(w=>ro?.observe(w));
+ document.fonts?.ready.then(invalidate);
+ const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release};
+ for(const [event,fn] of Object.entries(events))heading.addEventListener(event,fn,{passive:true});
+ raf=requestAnimationFrame(tick);
+ return ()=>{disposed=true;ro?.disconnect();cancelAnimationFrame(raf);
+  for(const [event,fn] of Object.entries(events))heading.removeEventListener(event,fn)
+ }
 }
 function animatePage(){
  const old=cleanup,letters=$('.letters'),stopType=letters?lightType(letters):null;

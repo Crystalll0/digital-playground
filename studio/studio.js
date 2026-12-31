@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r51'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r51';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r52'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r52';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -1455,20 +1455,90 @@ document.addEventListener('pointermove',e=>{
 },{passive:true});
 document.addEventListener('pointerleave',()=>{pointer.className='cursor';release()});
 document.addEventListener('visibilitychange',()=>{syncCovers()});
+// One invitation per page and tab. Mount outside the transformed page.
 function inviteScroll(page){
- if(still||screenBox.open||scrollY>8||!['home','about'].includes(page))return;
- const host=$(page==='home'?'.rotation':'.about'),key='studio-scroll-'+page;
- if(!host||!document.createElementNS||document.documentElement.scrollHeight<=innerHeight+35)return;
- try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch{}
- const cue=document.createElement('span');
- cue.className='scrollCue';cue.setAttribute('aria-hidden','true');
- cue.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
- host.append(cue);
- const remove=()=>{cue.remove();removeEventListener('scroll',remove)};
- addEventListener('scroll',remove,{passive:true,once:true});cue.addEventListener('animationend',e=>{if(e.target===cue)remove()});
- const previous=cleanup;cleanup=()=>{remove();previous()}
+ if(!['home','about'].includes(page)||screenBox.open||!document.createElementNS)return;
+ const home=page==='home',target=$(home?'.shelf':'.about .experience');
+ if(!target)return;
+ const key='studio-scroll-cue2-'+page;
+ try{if(sessionStorage.getItem(key))return}catch{}
+ let cue,expiry,shown=false,removed=false;
+ const reduced=still||matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const previous=cleanup;
+ const start=setTimeout(show,600);
+ cleanup=()=>{remove();previous()};
+ function remove(){
+  if(removed)return;
+  removed=true;
+  clearTimeout(start);clearTimeout(expiry);
+  removeEventListener('scroll',onScroll);
+  removeEventListener('resize',place);
+  document.removeEventListener('visibilitychange',show);
+  screenBox.removeEventListener('close',remove);
+  cue?.remove()
+ }
+ function onScroll(){if(scrollY>8)remove()}
+ function place(){
+  if(!cue)return;
+  cue.style.top='';cue.style.left='';cue.style.bottom='';
+  if(home){
+   const buttons=$('.home .actions').getBoundingClientRect();
+   const belt=$('.rotation .caption').getBoundingClientRect();
+   const lower=Math.min(innerHeight-8,belt.top);
+   if(lower-buttons.bottom>=46){
+    cue.style.top=Math.round((lower+buttons.bottom)/2-22)+'px';
+    cue.style.bottom='auto';return
+   }
+   // On a short screen, use the empty space between the belt labels.
+   const high=$('.rotation .high').getBoundingClientRect();
+   if(high.left-belt.right>50&&belt.bottom<innerHeight-10){
+    cue.style.top=Math.round((belt.top+belt.bottom)/2-22)+'px';
+    cue.style.left=Math.round((belt.right+high.left)/2)+'px';
+    cue.style.bottom='auto';return
+   }
+  }
+  // Never cover an action on a compact viewport.
+  const box=cue.getBoundingClientRect();
+  const hits=Array.from(shell.querySelectorAll('main a,main button,main summary')).some(el=>{
+   const r=el.getBoundingClientRect();
+   return r.top<box.bottom&&r.bottom>box.top&&r.left<box.right&&r.right>box.left
+  });
+  if(hits)cue.style.left='calc(100% - var(--g) - 22px)'
+ }
+ function show(){
+  if(removed||screenBox.open||scrollY>8||document.documentElement.scrollHeight<=innerHeight+35)return;
+  if(document.hidden){
+   document.addEventListener('visibilitychange',show,{once:true});
+   return
+  }
+  if(shown)return;
+  shown=true;
+  cue=document.createElement('button');cue.type='button';cue.className='scrollCue';
+  cue.setAttribute('aria-label',home?t('Scroll to selected work',locale==='zh-Hant'?'向下查看精選作品':'向下查看精选作品'):t('Scroll to experience',locale==='zh-Hant'?'向下查看經歷':'向下查看经历'));
+  cue.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+  cue.addEventListener('click',()=>{
+   const top=target.getBoundingClientRect().top+scrollY;
+   const inset=home?0:$('.mast').getBoundingClientRect().height+12;
+   remove();
+   const focus=target.querySelector(home?'a':'summary')||target;
+   if(!focus.matches('a,summary'))focus.tabIndex=-1;
+   focus.focus({preventScroll:true});
+   window.scrollTo({top:Math.max(0,top-inset),behavior:reduced?'instant':'smooth'})
+  });
+  function dismiss(){
+   if(cue.matches(':focus-visible,:hover'))return;
+   cue.classList.add('leaving');expiry=setTimeout(remove,reduced?0:250)
+  }
+  function pause(){clearTimeout(expiry);cue.classList.remove('leaving')}
+  function countdown(){pause();expiry=setTimeout(dismiss,4600)}
+  cue.addEventListener('pointerenter',pause);cue.addEventListener('focus',pause);
+  cue.addEventListener('pointerleave',countdown);cue.addEventListener('blur',countdown);
+  shell.append(cue);place();countdown();
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',place);
+  screenBox.addEventListener('close',remove);
+  try{sessionStorage.setItem(key,'1')}catch{}
+ }
 }
-
 let lastHash='';
 function render(keep=false){
  cleanup();clearCovers();closeScreen();release();pointer.className='cursor';
@@ -1502,7 +1572,7 @@ function render(keep=false){
  }
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);
-// A hand-drawn 21-unit alphabet. Rows are spans [left,right), in square units.
+// A 16-row alphabet drawn on the same square module as the falling pieces.
 function pixelRows(){
  const letters={};
  function glyph(c,w,...bands){
@@ -1510,21 +1580,19 @@ function pixelRows(){
   for(const [n,...runs] of bands)for(let j=0;j<n;j++)rows.push(runs);
   letters[c]={w,rows}
  }
- glyph('C',11,[1,2,9],[1,1,10],[2,0,11],[4,0,4,7,11],[5,0,4],
-  [4,0,4,7,11],[2,0,11],[1,1,10],[1,2,9]);
- glyph('R',11,[1,0,9],[1,0,10],[2,0,11],[5,0,4,7,11],[1,0,10],
-  [1,0,9],[1,0,8],[2,0,9],[2,0,4,5,10],[2,0,4,6,11],[3,0,4,7,11]);
- glyph('Y',12,[6,0,4,8,12],[2,1,5,7,11],[2,2,10],[2,3,9],[9,4,8]);
- glyph('S',11,[1,2,9],[1,1,10],[2,0,11],[3,0,4,7,11],[1,0,4],
-  [1,0,6],[1,1,8],[1,2,9],[1,3,10],[1,5,11],[1,7,11],
-  [3,0,4,7,11],[2,0,11],[1,1,10],[1,2,9]);
- glyph('T',12,[4,0,12],[17,4,8]);
- glyph('A',11,[1,2,9],[1,1,10],[2,0,11],[7,0,4,7,11],[4,0,11],[6,0,4,7,11]);
- glyph('L',10,[17,0,4],[4,0,10]);
- glyph('H',11,[8,0,4,7,11],[4,0,11],[9,0,4,7,11]);
- glyph('E',10,[4,0,10],[4,0,4],[4,0,9],[5,0,4],[4,0,10]);
- glyph('N',13,[3,0,4,9,13],[2,0,5,9,13],[2,0,6,9,13],[2,0,7,9,13],
-  [2,0,13],[2,0,4,6,13],[2,0,4,7,13],[2,0,4,8,13],[4,0,4,9,13]);
+ glyph('C',8,[1,1,7],[2,0,8],[3,0,3,5,8],[4,0,3],[3,0,3,5,8],[2,0,8],[1,1,7]);
+ glyph('R',9,[1,0,8],[2,0,9],[4,0,3,6,9],[1,0,8],[1,0,7],[1,0,6],
+  [2,0,3,4,7],[2,0,3,5,8],[2,0,3,6,9]);
+ glyph('Y',9,[5,0,3,6,9],[2,1,4,5,8],[2,2,7],[7,3,6]);
+ glyph('S',8,[1,1,7],[2,0,8],[2,0,3,5,8],[1,0,3],[1,0,5],[1,1,7],
+  [1,2,8],[1,4,8],[1,5,8],[2,0,3,5,8],[2,0,8],[1,1,7]);
+ glyph('T',9,[3,0,9],[13,3,6]);
+ glyph('A',8,[1,1,7],[2,0,8],[5,0,3,5,8],[3,0,8],[5,0,3,5,8]);
+ glyph('L',7,[13,0,3],[3,0,7]);
+ glyph('H',8,[6,0,3,5,8],[3,0,8],[7,0,3,5,8]);
+ glyph('E',7,[3,0,7],[3,0,3],[3,0,6],[4,0,3],[3,0,7]);
+ glyph('N',10,[2,0,3,7,10],[2,0,4,7,10],[2,0,5,7,10],[1,0,6,7,10],
+  [2,0,10],[1,0,3,4,10],[2,0,3,5,10],[2,0,3,6,10],[2,0,3,7,10]);
  return letters
 }
 function pixelType(heading,freeze=false){
@@ -1533,8 +1601,9 @@ function pixelType(heading,freeze=false){
  const alphabet=pixelRows(),words=Array.from(heading.children,w=>w.textContent.trim());
  if(words.some(w=>Array.from(w).some(ch=>!alphabet[ch])))return ()=>{};
  canvas.className='pixelName';canvas.setAttribute('aria-hidden','true');
- const widthOf=s=>Array.from(s).reduce((n,c)=>n+alphabet[c].w+2,-2);
- const widths=words.map(widthOf),single=widths[0]+6+widths[1];
+ const spacing=1.45;
+ const widthOf=s=>Array.from(s).reduce((n,c)=>n+alphabet[c].w+spacing,-spacing);
+ const widths=words.map(widthOf),single=widths[0]+4.5+widths[1];
  const styles=getComputedStyle(heading),paper=styles.getPropertyValue('--paper').trim()||'#fff9ed';
  const accent=styles.getPropertyValue('--acid').trim()||'#d9ff50';
  const ink=styles.getPropertyValue('--ink').trim()||'#110f1a';
@@ -1549,24 +1618,24 @@ function pixelType(heading,freeze=false){
   if(key===dimensions)return;
   dimensions=key;
   canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
-  step=Math.min((canvas.width-2)/(wrap?widths[0]:single),canvas.height/(wrap?52:27));
-  originX=canvas.width/2;originY=(canvas.height-step*(wrap?46:21))/2;
+  step=Math.min((canvas.width-2)/(wrap?widths[0]:single),canvas.height/(wrap?40:21));
+  originX=canvas.width/2;originY=(canvas.height-step*(wrap?35:16))/2;
   tiles=[];falling=[];tip=null;hold=0;
   let seed=87;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   words.forEach((word,row)=>{
-   let x=wrap?-widths[row]/2:-single/2+(row?widths[0]+6:0);
-   const y=wrap?row*25:0;
+   let x=wrap?-widths[row]/2:-single/2+(row?widths[0]+4.5:0);
+   const y=wrap?row*19:0;
    for(const ch of word){
     const {w,rows}=alphabet[ch];
     rows.forEach((runs,r)=>{
      for(let i=0;i<runs.length;i+=2)for(let col=runs[i];col<runs[i+1];col++){
       const n=rand(),key=rand();
       tiles.push({x:x+col,y:y+r,row:r,key,n,dx:0,dy:0,vx:0,vy:0,flight:null,
-       next:0,entry:first&&!freeze&&n<.12?.29+.21*key+.14*(x+single/2)/single:0})
+       litUntil:0,next:0,entry:first&&!freeze&&n<.095?.29+.18*key+.14*(x+single/2)/single:0})
      }
     });
-    x+=w+2
+    x+=w+spacing
    }
   });
   first=false;paint();
@@ -1574,11 +1643,11 @@ function pixelType(heading,freeze=false){
  }
  // A few displaced tiles detach, fall into short stacks, then fly back home.
  function drop(t,side,idle){
-  const x=Math.round((t.x+side*2.6)/3)*3+(t.key<.23?side:0);
-  const floor=t.y-t.row+22;
+  const x=Math.round((t.x+side*2.2)/2)*2+(t.key<.23?side:0);
+  const floor=t.y-t.row+17;
   let level=0;
   for(const f of falling)if(f.x===x&&f.floor===floor&&time-f.start<.55)level++;
-  if(level>=3||Math.abs(x+0.5)*step>originX-step/2)return;
+  if(level>=2||Math.abs(x+0.5)*step>originX-step/2)return;
   const f={x,floor,y:floor-level,start:time,span:.31+.18*t.n,side,idle};
   falling.push(f);t.flight=f;t.next=time+1.12
  }
@@ -1588,13 +1657,16 @@ function pixelType(heading,freeze=false){
    if(t.flight)continue;
    const p=len?clamp(((t.x-a.x)*vx+(t.y-a.y)*vy)/len):0;
    const dx=t.x-a.x-p*vx,dy=t.y-a.y-p*vy,d=dx*dx+dy*dy;
-   if(d>23||time<t.next)continue;
+   // Colour stays on the original grid as the pieces spring back.
+   if(d>16)continue;
+   if(d<6+3*t.key)t.litUntil=time+.29+.37*t.n-.019*d;
+   if(time<t.next)continue;
    const side=dx===0?(t.key>.5?1:-1):Math.sign(dx);
-   const kick=(1-d/23)*(1-d/23);
-   t.vx=side*(16+32*t.n)*kick+Math.max(-14,Math.min(14,vx*3))*kick;
-   t.vy=(dy>0?12:-24)*kick;
+   const kick=(1-d/16)*(1-d/16);
+   t.vx=side*(12+19*t.n)*kick+Math.max(-14,Math.min(14,vx*3))*kick;
+   t.vy=(dy>0?9:-18)*kick;
    t.next=time+.18;
-   if(d<10&&t.n<.26&&falling.length<34)drop(t,side,false)
+   if(d<6&&t.n<.23&&falling.length<21)drop(t,side,false)
   }
  }
  function tick(now){
@@ -1617,11 +1689,13 @@ function pixelType(heading,freeze=false){
    let tx=0,ty=0;
    if(tip){
     const dx=t.x-tip.x,dy=t.y-tip.y,dist=Math.sqrt(dx*dx+dy*dy);
-    if(dist<7){
-     const mag=(1-dist/7)**2*(3+t.key*1.2)/(dist+.48);
-     tx=dx*mag;ty=dy*mag
+    if(dist<5){
+     const mag=(1-dist/5)**2*(1.9+t.key*.8)/(dist+.55);
+     tx=dx*mag;ty=dy*mag;
+     if(dist<2.55)t.litUntil=time+.18+.17*t.n
     }
    }
+   if(t.litUntil>time)moving=true;
    t.vx=(t.vx+(tx-t.dx)*175*dt)*friction;
    t.vy=(t.vy+(ty-t.dy)*175*dt)*friction;
    t.dx+=t.vx*dt;t.dy+=t.vy*dt;
@@ -1644,8 +1718,8 @@ function pixelType(heading,freeze=false){
    const l=Math.round(originX+step*x),u=Math.round(originY+step*y);
    const w=Math.round(originX+step*(x+1))-l,h=Math.round(originY+step*(y+1))-u;
    ctx.fillStyle=color;ctx.fillRect(l,u,w,h);
-   if(step>=6){
-    ctx.fillStyle=ink;ctx.globalAlpha=.09;
+   if(step>=4.5){
+    ctx.fillStyle=ink;ctx.globalAlpha=step<7?.1:.19;
     ctx.fillRect(l,u,w,1);ctx.fillRect(l,u,1,h);ctx.globalAlpha=1
    }
   };
@@ -1658,14 +1732,14 @@ function pixelType(heading,freeze=false){
      const p=clamp(age/f.span),back=ease(clamp((age-.59)/.35));
      const x=t.x+(f.x-t.x)*(1-(1-p)**3)*(1-back);
      const y=t.y+((f.y-t.y)*p*p-2.6*p*(1-p))*(1-back);
-     loose.push([x,y,(t.key<.45||f.idle)&&age<.79?accent:paper]);continue
+     loose.push([x,y,(t.key<.78||f.idle)&&age<.79?accent:paper]);continue
     }
     t.flight=null
    }
    if(time<t.entry){
     const p=clamp(time/t.entry);
-    draw(t.x,t.y-(1-p*p)*(2+5*t.key),t.key<.035?accent:paper)
-   }else draw(t.x+t.dx,t.y+t.dy,paper)
+    draw(t.x,t.y-(1-p*p)*(1.5+3.5*t.key),t.key<.035?accent:paper)
+   }else draw(t.x+t.dx,t.y+t.dy,t.litUntil>time?accent:paper)
   }
   for(const tile of loose)draw(...tile)
  }
@@ -1680,7 +1754,7 @@ function pixelType(heading,freeze=false){
   const pos={x:((e.clientX-box.left)*canvas.width/box.width-originX)/step-.5,
    y:((e.clientY-box.top)*canvas.height/box.height-originY)/step-.5};
   const now=performance.now(),prev=tip&&now<hold&&e.type!=='pointerdown'?tip:pos;
-  disturb(prev,pos);tip=pos;hold=now+(e.pointerType==='touch'?450:1150);
+  disturb(prev,pos);tip=pos;hold=now+(e.pointerType==='touch'?370:820);
   nextIdle=time+4.3;schedule()
  }
  function release(){tip=null;schedule()}

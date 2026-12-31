@@ -741,7 +741,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r51}
+:root{--studio-release:r52}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -990,15 +990,18 @@ body[data-view=home] .shelf{overflow-x:clip}
 @keyframes blurAway{to{filter:blur(9px) saturate(135%);transform:scale(1.018);opacity:.15}}
 @keyframes frostIn{from{filter:blur(7px) saturate(124%);transform:scale(.99);opacity:.35}to{filter:none;transform:none;opacity:1}}
 @keyframes focusBar{from{filter:blur(3px);opacity:.3}to{filter:none;opacity:1}}
-.scrollCue{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;display:grid;place-items:center;pointer-events:none;z-index:5;color:var(--paper);width:36px;height:36px;border-radius:50%;border:1px solid #fff7;background:linear-gradient(135deg,#ffffff25,#ffffff08),#100d1b77;backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%);box-shadow:inset 0 1px #fff3,0 4px 13px #05040d22;animation:welcomeArrow 3.8s .25s both}
-.home .rotation .scrollCue{position:absolute;bottom:calc(100% + 9px)}
-.scrollCue svg{animation:nudgeDown 1.25s .5s ease-in-out 2}
-@keyframes welcomeArrow{0%,100%{opacity:0}14%,83%{opacity:1}}
-@keyframes nudgeDown{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-@media(max-width:480px){.home .rotation .scrollCue{height:28px;width:28px;bottom:calc(100% + 4px)}.scrollCue svg{width:18px}}
-@media(prefers-reduced-motion:reduce){.scrollCue{display:none}}
-@media(prefers-reduced-transparency:reduce){.scrollCue{background:#161323}}
-
+.scrollCue{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;
+ width:44px;height:44px;color:var(--acid);border-radius:50%;z-index:9;
+ transition:opacity .23s;animation:cueIn .32s ease-out both}
+.scrollCue::before{content:"";position:absolute;inset:3px;border:1px solid currentColor;
+ border-radius:inherit;background:var(--ink);transition:background .18s}
+.scrollCue svg{position:relative;animation:cueDown 1.34s .24s ease-in-out 3}
+.scrollCue:is(:hover,:focus-visible)::before{background:var(--acid)}
+.scrollCue:is(:hover,:focus-visible) svg{color:var(--ink);animation:none}
+.scrollCue.leaving{opacity:0;animation:none;pointer-events:none}
+@keyframes cueIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes cueDown{0%,100%{transform:translateY(-2px)}46%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.scrollCue,.scrollCue svg{animation:none;transition:none}}
 .mast .wordmark .flower{width:1.49em;height:1.49em}
 .about .cvlinks{display:flex;flex-wrap:nowrap;align-items:stretch;gap:clamp(6px,1vw,10px)}
 .about .cvlinks .btn{min-width:0;white-space:nowrap;padding-inline:clamp(9px,1.6vw,30px)}

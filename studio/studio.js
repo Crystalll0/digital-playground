@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r52'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r52';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r53'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r53';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -102,8 +102,8 @@ function conveyor(){
 }
 
 function home(){return `<main class="home typeHome">
- <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span></small>
- <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span></h1>
+ <div class="intro">
+ <h1 class="letters latin" lang="en" aria-label="Welcome to Crystal’s Portfolio"><span>WELCOME TO</span> <span>CRYSTAL’S PORTFOLIO</span></h1>
 
  <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')}">${triangle}Demo Reel</button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
  <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 20</small></div>
@@ -1572,7 +1572,7 @@ function render(keep=false){
  }
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);
-// A 16-row alphabet drawn on the same square module as the falling pieces.
+// Sixteen-row block alphabet. Each row consists of filled [start,end) spans.
 function pixelRows(){
  const letters={};
  function glyph(c,w,...bands){
@@ -1580,61 +1580,74 @@ function pixelRows(){
   for(const [n,...runs] of bands)for(let j=0;j<n;j++)rows.push(runs);
   letters[c]={w,rows}
  }
+ glyph('W',13,[12,0,3,5,8,10,13],[1,0,13],[2,1,6,7,12],[1,2,5,8,11]);
+ glyph('E',7,[3,0,7],[3,0,3],[3,0,6],[4,0,3],[3,0,7]);
+ glyph('L',7,[13,0,3],[3,0,7]);
  glyph('C',8,[1,1,7],[2,0,8],[3,0,3,5,8],[4,0,3],[3,0,3,5,8],[2,0,8],[1,1,7]);
+ glyph('O',8,[1,1,7],[2,0,8],[10,0,3,5,8],[2,0,8],[1,1,7]);
+ glyph('M',12,[2,0,3,9,12],[2,0,4,8,12],[2,0,5,7,12],[3,0,12],[2,0,3,5,7,9,12],[5,0,3,9,12]);
+ glyph('T',9,[3,0,9],[13,3,6]);
  glyph('R',9,[1,0,8],[2,0,9],[4,0,3,6,9],[1,0,8],[1,0,7],[1,0,6],
   [2,0,3,4,7],[2,0,3,5,8],[2,0,3,6,9]);
  glyph('Y',9,[5,0,3,6,9],[2,1,4,5,8],[2,2,7],[7,3,6]);
  glyph('S',8,[1,1,7],[2,0,8],[2,0,3,5,8],[1,0,3],[1,0,5],[1,1,7],
   [1,2,8],[1,4,8],[1,5,8],[2,0,3,5,8],[2,0,8],[1,1,7]);
- glyph('T',9,[3,0,9],[13,3,6]);
  glyph('A',8,[1,1,7],[2,0,8],[5,0,3,5,8],[3,0,8],[5,0,3,5,8]);
- glyph('L',7,[13,0,3],[3,0,7]);
- glyph('H',8,[6,0,3,5,8],[3,0,8],[7,0,3,5,8]);
- glyph('E',7,[3,0,7],[3,0,3],[3,0,6],[4,0,3],[3,0,7]);
- glyph('N',10,[2,0,3,7,10],[2,0,4,7,10],[2,0,5,7,10],[1,0,6,7,10],
-  [2,0,10],[1,0,3,4,10],[2,0,3,5,10],[2,0,3,6,10],[2,0,3,7,10]);
+ // Tuck the apostrophe into the space above the L.
+ glyph('’',0,[3,-3,0],[1,-2,0],[1,-3,-1],[11]);
+ glyph('P',8,[1,0,7],[2,0,8],[4,0,3,5,8],[2,0,8],[1,0,7],[6,0,3]);
+ glyph('F',7,[3,0,7],[3,0,3],[3,0,6],[7,0,3]);
+ glyph('I',3,[16,0,3]);
  return letters
 }
 function pixelType(heading,freeze=false){
+ const lines=Array.from(heading.children,(line,i)=>pixelLine(line,freeze,i===0));
+ return ()=>lines.forEach(stop=>stop())
+}
+function pixelLine(heading,freeze,lead){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)return ()=>{};
- const alphabet=pixelRows(),words=Array.from(heading.children,w=>w.textContent.trim());
+ const alphabet=pixelRows(),words=heading.textContent.trim().split(' ');
  if(words.some(w=>Array.from(w).some(ch=>!alphabet[ch])))return ()=>{};
  canvas.className='pixelName';canvas.setAttribute('aria-hidden','true');
- const spacing=1.45;
+ const spacing=1.55;
  const widthOf=s=>Array.from(s).reduce((n,c)=>n+alphabet[c].w+spacing,-spacing);
- const widths=words.map(widthOf),single=widths[0]+4.5+widths[1];
+ const widths=words.map(widthOf),gap=lead?4.5:6.25,single=widths[0]+gap+widths[1];
  const styles=getComputedStyle(heading),paper=styles.getPropertyValue('--paper').trim()||'#fff9ed';
  const accent=styles.getPropertyValue('--acid').trim()||'#d9ff50';
+ const base=lead?accent:paper,lit=lead?paper:accent;
  const ink=styles.getPropertyValue('--ink').trim()||'#110f1a';
  let tiles=[],falling=[],step=1,originX=0,originY=0,frame=0,last=0,time=0;
  let tip=null,hold=0,nextIdle=3.1,first=true,disposed=false,dimensions='';
  const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
  function build(){
-  const box=heading.getBoundingClientRect(),wrap=styles.flexDirection==='column';
+  const box=heading.getBoundingClientRect(),tall=window.innerWidth<=830;
   if(!box.width||!box.height)return;
-  const ratio=Math.min(2.5,window.devicePixelRatio||1,3200/box.width);
-  const key=[box.width,box.height,ratio,wrap].join('/');
+  const ratio=Math.min(2.75,Math.max(window.devicePixelRatio||1,tall?2.5:1),3200/box.width);
+  const key=[box.width,box.height,ratio,tall].join('/');
   if(key===dimensions)return;
   dimensions=key;
   canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
-  step=Math.min((canvas.width-2)/(wrap?widths[0]:single),canvas.height/(wrap?40:21));
-  originX=canvas.width/2;originY=(canvas.height-step*(wrap?35:16))/2;
+  const cap=tall?23:16;
+  step=Math.min((canvas.width-2)/single,canvas.height/(cap+5));
+  originX=canvas.width/2;originY=(canvas.height-step*cap)/2;
   tiles=[];falling=[];tip=null;hold=0;
   let seed=87;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   words.forEach((word,row)=>{
-   let x=wrap?-widths[row]/2:-single/2+(row?widths[0]+4.5:0);
-   const y=wrap?row*19:0;
+   let x=-single/2+(row?widths[0]+gap:0);
+   const y=0;
    for(const ch of word){
     const {w,rows}=alphabet[ch];
-    rows.forEach((runs,r)=>{
+    for(let r=0;r<cap;r++){
+     // Add whole rows on narrow screens so pixel corners stay square.
+     const runs=rows[tall?[0,1,2,3,3,4,4,5,5,6,7,7,8,9,10,10,11,11,12,12,13,14,15][r]:r];
      for(let i=0;i<runs.length;i+=2)for(let col=runs[i];col<runs[i+1];col++){
       const n=rand(),key=rand();
-      tiles.push({x:x+col,y:y+r,row:r,key,n,dx:0,dy:0,vx:0,vy:0,flight:null,
+      tiles.push({x:x+col,y:y+r,row:r,cap,key,n,dx:0,dy:0,vx:0,vy:0,flight:null,
        litUntil:0,next:0,entry:first&&!freeze&&n<.095?.29+.18*key+.14*(x+single/2)/single:0})
      }
-    });
+    }
     x+=w+spacing
    }
   });
@@ -1644,7 +1657,7 @@ function pixelType(heading,freeze=false){
  // A few displaced tiles detach, fall into short stacks, then fly back home.
  function drop(t,side,idle){
   const x=Math.round((t.x+side*2.2)/2)*2+(t.key<.23?side:0);
-  const floor=t.y-t.row+17;
+  const floor=t.y-t.row+t.cap+1;
   let level=0;
   for(const f of falling)if(f.x===x&&f.floor===floor&&time-f.start<.55)level++;
   if(level>=2||Math.abs(x+0.5)*step>originX-step/2)return;
@@ -1666,7 +1679,7 @@ function pixelType(heading,freeze=false){
    t.vx=side*(12+19*t.n)*kick+Math.max(-14,Math.min(14,vx*3))*kick;
    t.vy=(dy>0?9:-18)*kick;
    t.next=time+.18;
-   if(d<6&&t.n<.23&&falling.length<21)drop(t,side,false)
+   if(d<6&&t.n<.24&&falling.length<25)drop(t,side,false)
   }
  }
  function tick(now){
@@ -1676,7 +1689,7 @@ function pixelType(heading,freeze=false){
   const dt=last?Math.min(.04,(now-last)/1000):.016;
   last=now;time+=dt;
   if(tip&&now>hold)tip=null;
-  if(!tip&&time>=nextIdle){
+  if(!lead&&!tip&&time>=nextIdle){
    const seed=tiles[Math.floor(Math.random()*tiles.length)];
    if(seed)for(const t of tiles){
     if(!t.flight&&Math.abs(t.x-seed.x)<2&&Math.abs(t.y-seed.y)<2&&t.n<.7)drop(t,t.key>.5?1:-1,true)
@@ -1707,6 +1720,7 @@ function pixelType(heading,freeze=false){
   if(moving)schedule();
   else{
    last=0;
+   if(lead)return;
    const delay=Math.max(0,nextIdle-time);
    wake=setTimeout(()=>{time=nextIdle;schedule()},delay*1000)
   }
@@ -1732,14 +1746,14 @@ function pixelType(heading,freeze=false){
      const p=clamp(age/f.span),back=ease(clamp((age-.59)/.35));
      const x=t.x+(f.x-t.x)*(1-(1-p)**3)*(1-back);
      const y=t.y+((f.y-t.y)*p*p-2.6*p*(1-p))*(1-back);
-     loose.push([x,y,(t.key<.78||f.idle)&&age<.79?accent:paper]);continue
+     loose.push([x,y,(t.key<.78||f.idle)&&age<.79?lit:base]);continue
     }
     t.flight=null
    }
    if(time<t.entry){
     const p=clamp(time/t.entry);
-    draw(t.x,t.y-(1-p*p)*(1.5+3.5*t.key),t.key<.035?accent:paper)
-   }else draw(t.x+t.dx,t.y+t.dy,t.litUntil>time?accent:paper)
+    draw(t.x,t.y-(1-p*p)*(1.5+3.5*t.key),t.key<.035?lit:base)
+   }else draw(t.x+t.dx,t.y+t.dy,t.litUntil>time?lit:base)
   }
   for(const tile of loose)draw(...tile)
  }

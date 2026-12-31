@@ -260,69 +260,116 @@ const works = [
   {
     "title": "Yellowjackets",
     "tag": "Motion branding",
-    "intro": "Printed portraits burn, glass distorts the frame and the past comes back into focus. A final-season identity made with Seamus O’Connor and Callie Blackwood.",
-    "note": "Visual development, storyboards, typography, social assets and color.",
+    "intro": "A playing card catches fire. A face slips out of focus. For the final season of Yellowjackets, we built a campaign around memories the survivors can’t bury.",
+    "note": "I developed the storyboards, typography and social graphics. I also worked on props, shooting, sound and colour with Seamus O’Connor and Callie Blackwood.",
     "url": "https://www.yueruchen.online/yellowjackets",
     "zh": "Yellowjackets",
     "cn": [
-      "印刷肖像燃起火焰，玻璃让画面变形，过去逐渐清晰。与 Seamus O’Connor、Callie Blackwood 共同创作的终季视觉设计。",
-      "我负责视觉开发、分镜、字体设计、社交媒体素材与调色。"
+      "一张纸牌被点燃，一张脸在玻璃后失焦。《黄蜂》终季的视觉从幸存者挥之不去的记忆出发。",
+      "我负责视觉开发、分镜、字体和社交媒体设计，与 Seamus O’Connor、Callie Blackwood 一起参与道具制作、拍摄、声音设计和调色。",
+      "我们在镜头前用玻璃扭曲肖像，再点燃印刷照片。火光从边缘吞掉画面，最后只留下片名。"
     ],
     "category": "动态品牌",
-    "slug": "yellowjackets"
+    "slug": "yellowjackets",
+    "process": "We filmed the distortions in camera. Glass bent the portraits, then real flames erased them. The title emerges from what’s left.",
+    "frames": [
+      "Distortion",
+      "Fire",
+      "Title"
+    ],
+    "stills": [
+      "折射",
+      "火焰",
+      "片名"
+    ]
   },
   {
     "title": "Level Up",
     "tag": "Motion study",
-    "intro": "A series of short animation exercises cut into a single sequence. Each transition tests how timing, easing and composition change the rhythm.",
-    "note": "Independent study in animation and visual rhythm.",
+    "intro": "A circle folds into a tunnel. A square gathers depth and becomes a cube. This independent study follows a single shape through a series of changes.",
+    "note": "I studied motion tutorials, rebuilt the exercises and edited them into one continuous sequence.",
     "url": "https://www.yueruchen.online/levelup",
     "zh": "Level Up",
     "cn": [
-      "一组短动画练习被剪成一段连续的运动。每一次转场都在测试时机、缓动和构图如何影响节奏。",
-      "独立创作，探索动画与视觉节奏。"
+      "圆环收成隧道，方形逐渐有了厚度，最后翻成立方体。我用一组几何动画练习，试着让观众的视线跟着同一个形状走。",
+      "独立完成动画和剪辑。拆解教程中的动作后，我重新安排了每个练习之间的衔接。",
+      "每次改变方向前，我都会调整停顿的帧数。多留几帧，前一个形状就能先站稳，再把视线交给下一个。"
     ],
     "category": "动画实验",
-    "slug": "level-up"
+    "slug": "level-up",
+    "process": "I varied the pause before each change of direction. A few extra frames let one shape settle before the next one takes over.",
+    "frames": [
+      "Composition",
+      "Timing",
+      "Depth"
+    ],
+    "stills": [
+      "构图",
+      "节奏",
+      "空间"
+    ]
   },
   {
     "title": "MAO GE PING",
     "tag": "Commercial film",
-    "intro": "A narrow beam of light traces the product. Refractive lenses and controlled shadows bring out the sculptural details of the packaging.",
-    "note": "Storyboards, lighting, cinematography, editing and color.",
+    "intro": "In this independent beauty film, a narrow band of light traces the relief on a compact, then opens out onto a bed of flowers.",
+    "note": "I storyboarded, lit and shot the film, then edited and graded the final cut.",
     "url": "https://www.yueruchen.online/mao-ge-ping",
     "zh": "毛戈平",
     "cn": [
-      "一道窄光掠过产品表面。通过镜头折射和阴影，呈现包装上的雕塑细节。",
-      "我负责分镜、布光、摄影、剪辑和调色。"
+      "这支毛戈平美妆短片里，一道窄光沿着粉盒上的浮雕移动，花瓣和金属表面先后从暗处显现。",
+      "从分镜、布光、摄影到后期剪辑和调色，我独立完成了整支短片。",
+      "我用折射镜片测试光线在包装上的变化，再以侧光勾出浮雕的边缘，让花瓣沉入阴影时，盒面上的字依然清晰。"
     ],
     "category": "广告短片",
-    "slug": "mao-ge-ping"
+    "slug": "mao-ge-ping",
+    "process": "I tested how a refractive lens split the image. A hard side light kept the lettering legible while the flowers fell into shadow.",
+    "frames": [
+      "Set design",
+      "Surface",
+      "Light"
+    ],
+    "stills": [
+      "置景",
+      "材质",
+      "光影"
+    ]
   },
   {
     "title": "Now You See Me",
     "tag": "Title sequence",
-    "intro": "Familiar props return in fragments. Shifts in color and light connect memories of the first film to the opening of its sequel.",
-    "note": "Concept, storyboards, props, lighting, camera and edit.",
+    "intro": "How much of a film can you remember from a single prop? This independent title concept for the sequel brings back fragments of the first Now You See Me.",
+    "note": "I developed the concept and storyboards, prepared the props and handled lighting, camera and editing.",
     "url": "https://www.yueruchen.online/nowyouseeme",
     "zh": "Now You See Me",
     "cn": [
-      "熟悉的道具以碎片形式重现。光色的转换把第一部电影的记忆带入续集片头。",
-      "我负责概念、分镜、道具、灯光、摄影和剪辑。"
+      "只看一张牌，你能想起多少剧情？我为《惊天魔盗团》续集构思了一段片头，用第一部出现过的道具唤起观众的记忆。",
+      "独立完成概念开发、分镜、道具准备、布光、拍摄和剪辑。",
+      "从纸牌的暖橙转入浓烈的红与紫，我用色彩的变化引导视线，让每件道具都像下一条线索。"
     ],
     "category": "片头设计",
-    "slug": "now-you-see-me"
+    "slug": "now-you-see-me",
+    "process": "I moved from the warm orange of the cards into saturated reds and violets. Each colour change redirects the eye to a new clue.",
+    "frames": [
+      "Props",
+      "Contrast",
+      "Transition"
+    ],
+    "stills": [
+      "道具",
+      "对比",
+      "转场"
+    ]
   }
 ];
-
 const experience = [
   [
     "Current",
     "PolyU CSSA",
     "Head of New Media and Creative Teams",
     "新创部长 · 新媒体部、创意部",
-    "I lead design and production across WeChat, Xiaohongshu, Douyin and Instagram. Selected work includes an interactive SVG treasure hunt and a Lantern Festival mascot campaign.",
-    "统筹跨部门设计与团队分工，负责微信、小红书、抖音及 Instagram 宣发。代表作包括万圣节 SVG 互动寻宝和元宵晚会小梨 IP 设计。"
+    "I lead the new media and creative teams at the Chinese Students and Scholars Association of The Hong Kong Polytechnic University (PolyU CSSA). I coordinate design reviews, staffing and event coverage with the external relations, arts and sports teams across WeChat, Xiaohongshu, Douyin and Instagram.",
+    "在香港理工大学内地学生学者联合会（PolyU CSSA）统筹新媒体部和创意部的分工与设计审核。与外联部、文体部等协调素材和排期，负责微信、小红书、抖音及 Instagram 的活动预热和回顾。"
   ],
   [
     "2026.01 — 03",
@@ -337,7 +384,7 @@ const experience = [
     "rednote",
     "Visual Design Intern",
     "视觉设计实习生",
-    "I designed 138 ads, 21 video templates and seven motion assets. The ads generated 30M+ impressions and brought in or reactivated 50K+ users.",
+    "I designed 138 ads, 21 video templates and 7 motion assets. The ads generated 30M+ impressions and brought in or reactivated 50K+ users.",
     "完成 138 份广告素材、21 款视频模板和 7 项动效。广告曝光超 3,000 万次，拉新及召回超 5 万人。"
   ],
   [
@@ -361,8 +408,8 @@ const experience = [
     "Tencent",
     "Multimedia Design Intern",
     "多媒体设计实习生",
-    "I produced 30+ motion effects and led a CG animation from concept to delivery.",
-    "制作 30 多项动效，负责 CG 动画从策划到交付的全过程。"
+    "I created 30+ motion effects and led a CG animation from concept to final delivery.",
+    "完成 30 多项动效，主导一支 CG 动画的策划、制作与交付。"
   ],
   [
     "2024.06 — 10",
@@ -387,6 +434,65 @@ const experience = [
     "志愿者",
     "I worked at ticketing and guest services, helped new volunteers and invited students to join the festival.",
     "我参与票务、现场接待和新成员引导，邀请同学以观众或志愿者的身份参与电影节。"
+  ]
+];
+const education = [
+  [
+    "2026.08 — 2027.10",
+    [
+      "The Hong Kong Polytechnic University",
+      "香港理工大学"
+    ],
+    [
+      "MSc in Innovative Multimedia Entertainment",
+      "创新多媒体娱乐理学硕士"
+    ],
+    [
+      "PolyU",
+      "PolyU"
+    ],
+    [
+      "Expected graduation in October 2027. Awarded an entrance scholarship of HK$35,000.",
+      "预计 2027 年 10 月毕业，获入学奖学金 HK$35,000。"
+    ]
+  ],
+  [
+    "2022.08 — 2026.06",
+    [
+      "Savannah College of Art and Design",
+      "萨凡纳艺术与设计学院"
+    ],
+    [
+      "BFA in Motion Media Design · Minor in Photography",
+      "动态媒体设计学士 · 辅修摄影"
+    ],
+    [
+      "SCAD",
+      "SCAD"
+    ],
+    [
+      "Graduated magna cum laude. Dean’s List for 10 consecutive quarters. Achievement, international student and academic honours scholarships of US$15,500 per year, totalling US$62,000 over four years.",
+      "以优等荣誉（Magna Cum Laude）毕业，连续 10 个学季入选院长名单（Dean’s List）。获成就、国际学生及学术荣誉奖学金，每年 US$15,500，四年共 US$62,000。"
+    ]
+  ],
+  [
+    "2023 + 2024",
+    [
+      "Jinan University",
+      "暨南大学"
+    ],
+    [
+      "Summer programme",
+      "暑期课程"
+    ],
+    [
+      "",
+      ""
+    ],
+    [
+      "Public speaking, Western art history and technical writing.",
+      "公众演讲与传播、西方艺术史及技术写作。"
+    ]
   ]
 ];
 const outreach = [

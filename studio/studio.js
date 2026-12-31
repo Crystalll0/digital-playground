@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r31'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r31';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r32'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r32';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -55,7 +55,7 @@ function topbar(active){
 }
 const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=31" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=32" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -853,9 +853,9 @@ function resumeGroup(n,en,zh,items){
  return `<section class="cvGroup g${n}"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pictograms[n]}"/></svg>${t(en,zh)}</h2>${rows}</section>`;
 }
 function about(){
- return `<main class="page about"><article><small class="acid">${t('ABOUT　 /　 HONG KONG','关于我　 /　 香港')}　 UTC +8</small><h1>${t('CRYSTAL CHEN','陈玥如')}</h1>
- <p>${t('Motion designer, photographer & creative coder.','动态设计师、摄影师与创意编程者。')}</p>
- <p class="muted bio">${t('My background is in motion media design and photography. At Xiaohongshu and Tencent, I worked on ads, motion effects and CG animation. I use creative coding and AI to make interactive prototypes so my teammates and I can test an idea together before it becomes a campaign or a product feature.','我的专业背景是动态媒体设计与摄影。在小红书和腾讯，我参与了广告创意、产品动效和 CG 动画制作。我也用创意编程和 AI 制作交互原型，和团队一起测试品牌广告与产品体验中的新想法。')}</p>
+ return `<main class="page about"><article><small class="acid">${t('ABOUT　 /　 HONG KONG','关于我　 /　 香港')}　 UTC +8</small><h1 class="greeting">${t('Hi, I’m <span>Crystal Chen.</span>','你好，我是<span>陈玥如（Crystal）</span>')}</h1>
+ <p class="profession">${t('Motion designer, photographer & creative coder.','动态设计师、摄影师与创意编程者。')}</p>
+ <p class="muted bio">${t('I studied motion media design and photography. At Xiaohongshu and Tencent, I worked on ads, motion design for digital products and CG animation. I also like to use code and AI to build prototypes my teammates and I can play with, exploring how a scene responds to a gesture.','我学的是动态媒体设计和摄影。在小红书和腾讯，我做过广告创意、产品动效和 CG 动画。现在，我也喜欢用代码和 AI 把想法做成能动手玩的原型，和团队一起试试，看画面会怎样回应人的动作。')}</p>
  ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品短片')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
  <small class="acid">${t('GET IN TOUCH','联系我')}</small><a class="email" href="#contact">${mail} ↗</a></article>
  <div class="portrait"><img src="${storage}assets/yueru-field.jpg" alt="${t('Crystal Chen photographing the coast','陈玥如在海边拍摄')}">${icon}</div>

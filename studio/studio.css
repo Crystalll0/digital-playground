@@ -741,7 +741,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r49}
+:root{--studio-release:r50}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}

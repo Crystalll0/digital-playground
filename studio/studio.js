@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r49'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r49';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r50'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r50';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -1546,7 +1546,8 @@ function lightType(heading,freeze=false){
    const baseline=(metric.fontBoundingBoxAscent-metric.fontBoundingBoxDescent)/2||E*.36;
    ctx.fillText(src,.1*E,H/2+baseline);
    const frame=ctx.getImageData(0,0,W,H);
-   const paint=opticalField(W,H,E,frame.data,i);
+   g.em=em;
+   const paint=opticalField(W,H,E,frame.data,i,g.cx/em);
    g.redraw=(clock,heat,px,py)=>{
     paint(frame.data,clock,heat,px,py);
     ctx.putImageData(frame,0,0)
@@ -1559,10 +1560,10 @@ function lightType(heading,freeze=false){
  function refract(){
   for(const g of glyphs){
    if(!g.redraw)continue;
-   const dx=(x-g.cx)/g.size,dy=(y-g.cy)/g.size;
-   const heat=power*Math.exp(-1.52*dx*dx-2.1*dy*dy);
+   const dx=(x-g.cx)/g.em,dy=(y-g.cy-g.shift)/g.em;
+   const heat=power*Math.exp(-.85*dx*dx-.64*dy*dy);
    if(clock<g.next&&heat<.02&&g.heat<.02)continue;
-   g.redraw(clock,heat,dx,dy);g.next=clock+.074;g.heat=heat
+   g.redraw(clock,heat,dx,dy);g.next=clock+.09;g.heat=heat
   }
   if(room){
    room.style.transform='translate3d('+((x/w-.5)*power*3).toFixed(2)+'%,'+((y/h-.5)*power*2+Math.min(90,scrollY*.16)/innerHeight*100).toFixed(2)+'%,0)'
@@ -1707,9 +1708,9 @@ function lightType(heading,freeze=false){
   if(dirty)layout();
   last=now;clock+=dt;
   drawTrace(now);
-  const follow=1-Math.exp(-dt*18);
+  const follow=1-Math.exp(-dt*14);
   if(active){if(power<.01){x=u;y=v}else{x+=(u-x)*follow;y+=(v-y)*follow}}
-  power+=((active?1:0)-power)*(1-Math.exp(-dt*(active?16:5.8)));
+  power+=((active?1:0)-power)*(1-Math.exp(-dt*(active?11:4.8)));
   if(!prepared)heading.style.setProperty('--tx',x.toFixed(1)+'px');
   if(!prepared)heading.style.setProperty('--ty',y.toFixed(1)+'px');
   if(!prepared)heading.style.setProperty('--light',power.toFixed(3));
@@ -1742,7 +1743,7 @@ function lightType(heading,freeze=false){
 }
 // Build a bevel from the font's actual coverage. Store optical coordinates once per size.
 // A small environment map is sampled through the front, chamfer and back wall.
-function opticalField(W,H,E,mask,index){
+function opticalField(W,H,E,mask,index,center=index*.425){
  const n=W*H,d=new Float32Array(n),bend=new Float32Array(n);
  const clamp=a=>Math.max(0,Math.min(1,a)),half=Math.sqrt(2);
  for(let k=0;k<n;k++)d[k]=mask[4*k+3]===255?1e4:mask[4*k+3]/255;
@@ -1769,72 +1770,101 @@ function opticalField(W,H,E,mask,index){
    if(y>=0)z[k]=sum/(2*r+1)
   }
  }
- const offset=new Uint32Array(n),base=new Uint8ClampedArray(n*3),angle=new Uint16Array(n),gain=new Uint8Array(n);
- const drop=Math.max(2,Math.round(E*.032)),side=Math.round(E*.008);
- const rgb=index>=7,seq=index*1.82,tilt=.14*Math.sin(seq),rnd=Math.cos(seq)*.16;
+ // Store only covered pixels. Alpha is the optical density of the glass,
+ // independent of glyph coverage. The moving background remains visible.
+ const offset=new Uint32Array(n),rgba=new Uint8ClampedArray(n*4);
+ const rayX=new Int16Array(n),rayY=new Int16Array(n),gain=new Uint8Array(n);
+ const drop=Math.max(2,Math.round(E*.025)),side=Math.round(E*.007);
+ const violet=index>=7,peak=(a,b)=>1/(1+(a/b)**2);
+ const bevel=Math.max(3/E,.033),thin=Math.max(.0028,.66/E);
  let count=0;
- const peak=(a,b)=>1/(1+(a/b)**2);
  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
-  const k=y*W+x,back=k-drop*W-side;
-  let m=k;
-  if(d[k]===0){
-   if(!(d[back]>0)){
-    // Bridge the horizontal stems of very small glyphs.
-    const mid=k-((drop>>1)*W+(side>>1));
-    if(!(d[mid]>0))continue;
-    m=mid
-   }else m=back
-  }
-  const wall=m!==k, coverage=wall?d[m]:Math.max(d[m],d[back]||0);
-  const depth=d[m]/E;
-  let nx=(z[m-1]-z[m+1])*.5,ny=(z[m-W]-z[m+W])*.5;
-  const length=Math.sqrt(nx*nx+ny*ny)||1;
-  nx/=length;ny/=length;
-  const a=x/W,b=y/H, bevel=.031, t=clamp(depth/bevel);
-  const turn=wall?1:Math.pow(1-t,.7)*(.88+.12*Math.cos(t*9));
-  const u=a+.34*nx*turn, v=b+.33*ny*turn;
-  const l=clamp(.45-.27*nx-.48*ny);
-  const f=v+(.13+tilt)*u+.07*Math.sin(4*u+seq)+rnd*.38;
-  // Reflected softboxes, coloured transmission and the dark inner rim.
-  const plane=clamp((v-.45+tilt+(u-.5)*.33)/.012);
-  const facetA=clamp((v-.21-.48*u+rnd)/.012);
-  const facetB=clamp((v-.78+.29*u-rnd)/.008);
-  const ice=peak(v-.66-.29*(u-.5)-tilt,.12);
-  let light=.42+.27*peak(f-.22,.34)+.33*ice-.19*peak(f-.54,.17)
-    +.1*Math.cos(4*u+seq)+.15*(plane-facetA)+.1*facetB;
-  let edge=.72*peak(depth-.002,.003)+.32*peak(depth-.031,.002);
-  let fire=.135+.27*peak(f-.51,.19)+.19*peak(f-.86,.09);
+  const k=y*W+x,back=k-drop*W-side,mid=k-(drop>>1)*W-(side>>1);
+  const m=d[k]?k:d[back]?back:d[mid]?mid:-1;
+  if(m<0)continue;
+  const wall=m!==k,coverage=clamp(Math.max(d[k],d[back]||0,d[mid]||0));
+  const depth=d[m]/E,t=clamp(depth/bevel);
+  const gx=z[m-1]-z[m+1],gy=z[m-W]-z[m+W],norm=Math.sqrt(gx*gx+gy*gy)||1;
+  const nx=gx/norm,ny=gy/norm;
+  const a=(x-W/2)/E,b=(y-H/2)/E;
+  // A rounded edge bends the light more than the open, nearly flat face.
+  const turn=wall?.88:(1-t)*(1-t)*1.05;
+  const u=center+a+.16*nx*turn,v=b+.22*ny*turn;
+  const curve=v+.34*Math.sin(1.62*u-.83)-.045;
+  const cross=v-.27*Math.cos(1.86*u+.56)+.095;
+  const mist=peak(curve,.125),band=peak(cross,.064);
+  const line=peak(curve-.058,.006)*.19+peak(cross+.027,.009)*.14;
+  const incidence=clamp(.52-.36*nx-.4*ny);
+  const rim=peak(depth-.003,thin);
+  const catchLight=clamp(.48+.28*Math.sin(u*5.4+v*6+nx*2)+.24*incidence+.25*mist);
+  const inner=peak(depth-bevel*.92,thin*1.12);
+  const glint=peak(curve,.048)+.75*peak(cross,.085);
+  const reflected=peak(t-.37,.19)*(.22+.4*incidence+.36*glint);
+  const seam=peak((d[back]||0)/E-.002,thin)*.38;
+  let shine=(.47+.61*catchLight)*rim+(.19+.36*catchLight)*inner+reflected*(.46+.55*catchLight)+.62*seam+line;
+  let density=.16+.13*mist+.12*band+.08*peak(b+.4,.12)+.04*Math.cos(u*3.7+b*4);
+  let light=.74+.09*mist+.1*band;
+  let tint=violet?.76:.24;
   if(wall){
-   light=.055+.21*peak(depth-.015,.004)+.09*Math.sin(8*u+seq);
-   edge=.47*peak(depth-.003,.003);fire=.45
+   shine=(.38+.48*catchLight)*rim+.38*glint+.19*peak(depth-.013,.004);
+   density=.34;light=.26;tint=.85
   }else if(t<1){
-   const facet=.03+.58*l+.23*Math.cos(9*t+nx*3+ny);
-   light=light*t*t+facet*(1-t*t)-.33*peak(t-.6,.2);
-   fire+=.56*Math.sin(t*Math.PI)
+   const shadow=peak(t-.68,.16);
+   density+=.24*(1-t)+.29*shadow;
+   light-=.63*shadow+.16*(1-t);
+   tint+=.25*shadow
   }
-  const white=clamp(edge+.16*peak(f-.32,.11)+.15*peak(f-.73,.054)+.18*peak(v-.45+tilt+(u-.5)*.33,.003)+.07*peak(v-.78+.29*u-rnd,.005));
-  const cool=rgb?.82:.16;
-  const j=count++,q=3*j;
+  const cold=peak(curve+.04,.063)+turn*.48*(1-ny);
+  const warm=peak(cross-.054,.056)+turn*.41*(1+nx);
+  const j=count++,q=j*4;
   offset[j]=k*4;
-  mask[4*k+3]=Math.round(255*clamp(coverage));
-  base[q]=255*(light*(1-.27*cool)+white);
-  base[q+1]=255*(light*(1-.50*cool)+white);
-  base[q+2]=255*(light*(1-.04*cool)+white+cool*.16);
-  angle[j]=Math.floor(1024*(.51+.11*u-.19*v+.035*index+.27*turn*(nx+.55*ny)+.11*Math.sin(7*f+seq)))&1023;
-  gain[j]=Math.round(255*clamp(fire*(1-white*.85)))
+  rgba[q]=255*(light*(1-.26*tint)+.38*shine+.19*warm-.17*cold);
+  rgba[q+1]=255*(light*(1-.43*tint)+.42*shine+.1*cold-.08*warm);
+  rgba[q+2]=255*(light+.32*shine+.23*tint+.18*cold);
+  rgba[q+3]=255*coverage*clamp(density+shine*.82);
+  rayX[j]=Math.round(512*(a+.17*nx*turn+.025*Math.sin(v*6+u*2)));
+  rayY[j]=Math.round(512*(b+.24*ny*turn+.047*Math.sin(4*u+v*3)));
+  gain[j]=255*coverage*clamp(.31+.43*turn+.32*inner+.14*mist+.13*band)
  }
- const spectrum=new Float32Array(1024*3);
- for(let i=0;i<1024;i++){
-  for(let c=0;c<3;c++)spectrum[i*3+c]=.5+.5*Math.cos(2*Math.PI*(i/1024-c/3))
+ // Split a single spot of white light into three slightly offset lobes.
+ // Keep the wavelength order fixed while the pointer moves across the bevel.
+ const lut=new Float32Array(2049*3);
+ for(let i=-1024;i<=1024;i++){
+  const s=i/512,p=(i+1024)*3;
+  lut[p]=Math.exp(-((s-.067)**2)/.014);
+  lut[p+1]=Math.exp(-((s+.013)**2)/.012);
+  lut[p+2]=Math.exp(-((s+.084)**2)/.017)
  }
  return (pixels,clock,heat,px,py)=>{
-  const phase=Math.round(1024*(.044*Math.sin(clock*.62+seq)+heat*(.35+.82*px-.51*py+.09*Math.sin(clock*1.65))));
-  const intensity=.43+1.46*heat;
+  const cx=px*512,cy=py*512;
+  const drift=512*(.38*Math.sin(clock*.55+center*1.36));
+  if(heat<.004){
+   // No pointer nearby: skip all dispersion and distance calculations.
+   for(let j=0;j<count;j++){
+    const k=offset[j],q=j*4;
+    const sparkle=gain[j]*.058/(1+(.74*rayX[j]+.67*rayY[j]-drift)**2*.00041);
+    pixels[k]=rgba[q]+sparkle;
+    pixels[k+1]=rgba[q+1]+sparkle;
+    pixels[k+2]=rgba[q+2]+sparkle;
+    pixels[k+3]=rgba[q+3]+sparkle
+   }
+   return
+  }
+  const aim=.74*cx+.67*cy;
   for(let j=0;j<count;j++){
-   const k=offset[j],q=j*3,p=((angle[j]+phase)&1023)*3,g=gain[j]*intensity;
-   pixels[k]=base[q]+g*(spectrum[p]-.19);
-   pixels[k+1]=base[q+1]+g*(spectrum[p+1]-.19);
-   pixels[k+2]=base[q+2]+g*(spectrum[p+2]+.08)
+   const k=offset[j],q=j*4,x=rayX[j],y=rayY[j];
+   const dx=x-cx,dy=y-cy;
+   const spot=heat/(1+(dx*dx+dy*dy)*.000026);
+   const plane=.74*x+.67*y;
+   const s=Math.round(plane-aim);
+   const p=3*Math.min(2048,Math.max(0,s+1024));
+   const sparkle=gain[j]*.058/(1+(plane-drift)**2*.00041);
+   const glow=gain[j]*spot*1.36;
+   const r=lut[p],g=lut[p+1],b=lut[p+2];
+   pixels[k]=rgba[q]+sparkle+glow*(.56*r-.21*b+.11*spot);
+   pixels[k+1]=rgba[q+1]+sparkle+glow*(.37*g+.13*b-.14*r+.09*spot);
+   pixels[k+2]=rgba[q+2]+sparkle+glow*(.53*b-.22*r+.09*spot);
+   pixels[k+3]=rgba[q+3]+sparkle+glow*(.24*r+.18*g+.25*b+.27*spot)
   }
  }
 }

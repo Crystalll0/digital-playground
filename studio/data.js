@@ -368,8 +368,8 @@ const experience = [
     "PolyU CSSA",
     "Head of New Media & Creative Departments",
     "新媒体部和创意部部长",
-    "I lead the new media and creative teams at the Chinese Students and Scholars Association of The Hong Kong Polytechnic University (PolyU CSSA). I coordinate design reviews, staffing and event coverage with the external relations, arts and sports teams across WeChat, Xiaohongshu, Douyin and Instagram.",
-    "在香港理工大学内地学生学者联合会（PolyU CSSA）统筹新媒体部和创意部的分工与设计审核。与外联部、文体部等协调素材和排期，负责微信、小红书、抖音及 Instagram 的活动预热和回顾。"
+    "I lead the new media and creative teams at the Chinese Students and Scholars Association at The Hong Kong Polytechnic University (PolyU CSSA). I coordinate design reviews, staffing and event coverage with the external relations, arts and sports teams across WeChat, Xiaohongshu, Douyin and Instagram.",
+    "统筹两部门的人员分工与设计审核，协调外联部、文体部等部门的活动素材和发布排期，负责微信公众号、小红书、抖音及 Instagram 的活动预热与回顾。"
   ],
   [
     "2026.01 — 03",

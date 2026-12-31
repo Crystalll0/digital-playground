@@ -743,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r35}
+:root{--studio-release:r36}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -979,24 +979,30 @@ main.about .cvlinks .btn,.reels .actions .btn.lavender{--frost:#afa0ff29;border-
 .home .rotation{display:block;min-width:0;max-width:100%}
 .home .rotation .caption{right:auto;gap:12px}
 .home .rotation .high{position:absolute;right:0}
-.home .showcase{
+.home .workBelt{
  display:flex;position:relative;gap:1.22%;overflow-x:auto;overflow-y:hidden;
  overscroll-behavior-x:contain;scrollbar-width:none;scroll-behavior:auto;
  padding:5px 0;margin:-5px 0;touch-action:pan-x pan-y pinch-zoom;
  -webkit-mask-image:linear-gradient(to right,transparent,#000 1%,#000 99%,transparent);
  mask-image:linear-gradient(to right,transparent,#000 1%,#000 99%,transparent)
 }
-.showcase::-webkit-scrollbar{display:none}
-.home .showcase .feature{flex:0 0 19.024%;scroll-margin-inline:10px;-webkit-tap-highlight-color:transparent}
-.home .showcase .feature:focus-visible{outline-offset:-2px;border-radius:10px}
-.home .showcase .feature strong{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
-.home .showcase .feature>div+div{flex:1}
-@media(min-width:831px) and (max-width:1100px){.home .showcase .feature{flex-basis:24.085%}}
+.workBelt::-webkit-scrollbar{display:none}
+.home .workBelt .feature{flex:0 0 19.024%;scroll-margin-inline:10px;-webkit-tap-highlight-color:transparent}
+.home .workBelt .feature:focus-visible{outline-offset:-2px;border-radius:10px}
+.home .workBelt .feature strong{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+.home .workBelt .feature>div+div{flex:1}
+@media(min-width:831px) and (max-width:1100px){.home .workBelt .feature{flex-basis:24.085%}}
 @media(max-width:830px){
  .home .rotation .high{top:-1.8rem;border:none;background:none;padding:0;min-height:24px;font-size:13px}
- .home .showcase{gap:2.25%}
- .home .showcase .feature{flex-basis:31.8333%}
- .home .showcase .feature strong{font-size:clamp(10px,2.87vw,16px);line-height:1.1}
- .home .showcase .feature small{font-size:clamp(8px,2.2vw,12px)}
+ .home .workBelt{gap:2.25%}
+ .home .workBelt .feature{flex-basis:31.8333%}
+ .home .workBelt .feature strong{font-size:clamp(10px,2.87vw,16px);line-height:1.1}
+ .home .workBelt .feature small{font-size:clamp(8px,2.2vw,12px)}
 }
-@media(max-width:370px){.home .showcase .feature{flex-basis:39%}.home .rotation .caption{gap:6px}}
+@media(max-width:370px){.home .workBelt .feature{flex-basis:39%}.home .rotation .caption{gap:6px}}
+
+/* Wix's shared film uses a fixed 980px player below its 106px header. */
+.stage.resumeVideo{display:block;overflow:hidden}
+.bioFrame{width:980px;height:551.25px;position:absolute;top:50%;left:50%;overflow:hidden;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center;background:#090711}
+.stage .bioFrame iframe{width:1025px;height:768px;max-width:none;max-height:none;inset:-106px auto auto -15px;border:none}
+body[data-view=home] .shelf{overflow-x:clip}

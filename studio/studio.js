@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r35'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r35';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r36'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r36';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -60,10 +60,10 @@ function strip(){
   const poster=i===1||i===3?'<img loading="lazy" src="'+storage+'micro/p'+i+'.webp" alt="" draggable="false">':pic(i,k>=5);
   return `<a href="${route(i)}" class="feature" style="--hue:${lineup[k%5][1]}" data-clip="${i}"><div class="thumb">${poster}</div><div><small>${tag(i)}</small><strong>${title(i)}</strong></div></a>`
  }).join('');
- return '<div class="showcase" role="group" aria-label="'+t('Browse all 20 works','浏览全部 20 件作品')+'">'+cards+'</div>'
+ return '<div class="workBelt" role="group" aria-label="'+t('Browse all 20 works','浏览全部 20 件作品')+'">'+cards+'</div>'
 }
 function conveyor(){
- const band=$('.showcase');
+ const band=$('.workBelt');
  if(!band||still)return;
  const lead=band.firstElementChild;
  const copies=Array.from(band.children).slice(0,6).map(item=>{
@@ -98,7 +98,7 @@ function conveyor(){
 }
 
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=35" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=36" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -246,7 +246,7 @@ function makeScene(canvas,id,imgs){
    const approach=1-open;
    for(const [h,plane] of layers.entries()){
     const side=h===0?1:-1;
-    at(centerX+side*approach*141,centerY-side*approach*94,side*.042*approach,scale,
+    at(centerX+side*approach*90,centerY-side*approach*57,side*.042*approach,scale,
        ()=>c.drawImage(plane,-355,-216))
    }
   }
@@ -1253,10 +1253,10 @@ function openScreen(key,confirmed=false){
  if(cv&&!cvOpened.has(key))return askVisitor(key);
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
- const mode=cv?'cv':film?'movie':'embed';
+ const mode=cv?'cv':film?'movie':bio?'resumeVideo':'embed';
  const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?link(biography,t('Open in new tab','新窗口打开')):'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
  const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
- screenBox.innerHTML=localize(`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
+ screenBox.innerHTML=localize(`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${bio?'<div class="bioFrame">'+body+'</div>':body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
  if(cv){
   const pages=screenBox.querySelector('.cvPages'),z=screenBox.querySelector('.cvZoom');
@@ -1273,6 +1273,17 @@ function openScreen(key,confirmed=false){
     if(!pages.isConnected)return;
     pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv17" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
   };
+ }
+ if(bio){
+  const stage=screenBox.querySelector('.resumeVideo'),frame=stage?.querySelector('.bioFrame');
+  if(frame){
+   const fit=()=>frame.style.setProperty('--fit',Math.min(stage.clientWidth/980,stage.clientHeight/551.25));
+   fit();
+   if(window.ResizeObserver){
+    const observer=new ResizeObserver(fit);observer.observe(stage);
+    screenBox.addEventListener('close',()=>observer.disconnect(),{once:true});
+   }
+  }
  }
  const v=screenBox.querySelector('video');
  if(v){
@@ -1332,11 +1343,11 @@ function swipe(dir){
  else if(pages.includes(view)){let idx=pages.indexOf(view)+dir;if(pages[idx])location.hash=pages[idx]}
 }
 let finger;
-addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories,.showcase')?e.touches[0]:null},{passive:true});
+addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories,.workBelt')?e.touches[0]:null},{passive:true});
 addEventListener('touchend',e=>{if(!finger)return;let dx=finger.clientX-e.changedTouches[0].clientX,dy=Math.abs(finger.clientY-e.changedTouches[0].clientY);if(Math.abs(dx)>Math.max(64,dy*1.7))swipe(Math.sign(dx));finger=null},{passive:true});
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&shownHint){toggleHint(null);return}
- if(screenBox.open||e.target.closest?.('.langs,.showcase'))return;
+ if(screenBox.open||e.target.closest?.('.langs,.workBelt'))return;
  if(e.key==='Escape'&&story)location.hash='home';
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')swipe(e.key==='ArrowRight'?1:-1);
  if(e.code==='Space'&&story&&e.target===document.body){e.preventDefault();story.toggle()}

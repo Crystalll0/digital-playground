@@ -743,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r32}
+:root{--studio-release:r33}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -903,3 +903,42 @@ main.page.about article h1.greeting{font-size:calc(var(--hello) * 1.08);font-wei
 main.page.about article p.profession:first-of-type{margin-bottom:1em}
 main.page.about article p.profession:lang(zh){letter-spacing:0}
 @media(max-width:830px){main.page.about article{--hello:clamp(17px,4.95vw,24px)}}
+/* Keep titles outside the reading column, even with long or translated roles. */
+main.about .experience{min-width:0;container:resume / inline-size}
+main.about .experience .cvEntry{
+ display:grid;grid-template-columns:15% minmax(0,1fr) 26%;
+ grid-template-areas:"date org role" ". description role";
+ column-gap:clamp(20px,2.3vw,54px);align-items:start;
+ padding:clamp(25px,2.45vw,54px) 0
+}
+main.about .experience .cvEntry>*{min-width:0;overflow-wrap:anywhere}
+main.about .cvEntry>small{grid-area:date;font-size:clamp(12px,1.02vw,18px);line-height:1.45;padding-top:.29em}
+main.about .cvEntry>h3{grid-area:org;text-wrap:pretty;line-height:1.3;font-size:clamp(19px,1.74vw,34px)}
+main.about .cvEntry>.role{
+ grid-area:role;text-align:right;justify-self:end;max-width:100%;padding-top:.17em;
+ font:550 clamp(15px,1.22vw,23px)/1.42 DM,"PingFang SC",system-ui,sans-serif;
+ text-wrap:balance;color:var(--paper);letter-spacing:0
+}
+main.about .experience .cvEntry .fold{grid-area:description;max-width:100%;margin:0}
+main.about .experience .cvEntry .fold>p{margin:.66em 0 0;font-size:clamp(14px,1.12vw,20px);line-height:1.73}
+main.about .experience .figures{grid-template-columns:minmax(0,.9fr) minmax(0,1.42fr) minmax(0,1fr);gap:clamp(6px,1vw,16px)}
+main.about .experience .figures b{font-size:clamp(24px,3.02vw,50px)}
+@container resume (max-width: 850px){
+ main.about .experience .cvEntry{
+  grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;
+  grid-template-areas:"date role" "org org" "description description";padding:clamp(20px,5cqw,32px) 0
+ }
+ main.about .cvEntry>small,main.about .cvEntry>.role{padding:0;line-height:1.42}
+ main.about .cvEntry>small{font-size:clamp(11px,3.05cqw,14px)}
+ main.about .cvEntry>.role{font-size:clamp(12px,3.45cqw,16px);text-wrap:pretty;color:#e0dbed}
+ main.about .cvEntry>h3{margin:clamp(12px,3cqw,17px) 0 0;font-size:clamp(18px,5.25cqw,26px)}
+ main.about .experience .cvEntry .fold>p{font-size:clamp(14px,3.75cqw,17px);margin-top:.52em}
+ main.about .experience .figures b{font-size:clamp(22px,7.6cqw,40px)}
+ main.about .experience .figures small{font-size:clamp(10px,2.8cqw,14px)}
+}
+@supports not (container-type:inline-size){
+ @media(max-width:930px){
+ main.about .experience .cvEntry{grid-template-columns:37% minmax(0,1fr);grid-template-areas:"date role" "org org" "description description"}
+ main.about .cvEntry>h3{margin:12px 0 0}
+ }
+}

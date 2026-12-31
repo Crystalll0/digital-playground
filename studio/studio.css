@@ -532,13 +532,13 @@ body:not([data-view=home]) #shell{padding-top:calc(var(--mastH) + var(--safe))}
 .mast .wordmark{transform-origin:left;white-space:nowrap}
 .mast .contact svg{display:none;width:19px;height:19px}
 .mast nav{background:#0b08173d}
-.compact #shell>header.mast:not(:hover):not(:focus-within){--rise:var(--lowH);border-bottom-color:#ffffff27;background-color:rgba(13,11,23,.43)}
+.compact #shell>header.mast:not(:hover):not(:focus-within){--rise:var(--lowH);border-bottom-color:#ffffff27;background-color:rgba(13,11,23,.38)}
 .compact .mast:not(:hover):not(:focus-within) :is(.tools,nav,.wordmark){scale:.94;opacity:1}
 #shell>header.mast:is(:hover,:focus-within){background-color:rgba(13,9,26,.72);border-bottom-color:#fff9ed4a}
-.compact #shell>header.mast{background-color:rgba(13,11,23,.43);-webkit-backdrop-filter:saturate(125%) blur(10px);backdrop-filter:saturate(125%) blur(10px)}
-.compact #shell>header.mast:is(:hover,:focus-within){background-color:rgba(13,11,23,.52)}
+.compact #shell>header.mast{background-color:rgba(13,11,23,.38);-webkit-backdrop-filter:saturate(120%) blur(9px);backdrop-filter:saturate(120%) blur(9px)}
+.compact #shell>header.mast:is(:hover,:focus-within){background-color:rgba(13,11,23,.46)}
 .compact .mast :is(.wordmark,nav a:not([aria-current]),.tools>button,.langs button[aria-pressed=false]){text-shadow:0 1px 4px #0e0b1bcc}
-.compact .mast nav{background-color:rgba(13,11,23,.27)}
+.compact .mast nav{background-color:rgba(13,11,23,.23)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .compact #shell>header.mast:not(:hover):not(:focus-within){background-color:#100e1bca}
 }
@@ -743,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r28}
+:root{--studio-release:r30}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -860,3 +860,22 @@ dialog:has(.cameraPrompt)::backdrop{background:rgba(8,5,18,.58);backdrop-filter:
 .cameraPrompt .btn{font-size:15px;min-height:46px;padding:0 10px;flex:1}
 .cameraPrompt .lime{flex:1.55}
 .accessBar a.original{color:#cdc9dc}
+
+/* The visible card owns the tap. Its light never receives focus or input. */
+.shelf .panel,.shelf .litFrame,.shelf .film,.shelf .film *{-webkit-tap-highlight-color:transparent}
+.shelf .film{touch-action:manipulation}
+.shelf .film:focus-visible{outline:3px solid var(--acid);outline-offset:4px}
+.shelf .litFrame .ambientFrame:not(.lit){opacity:0}
+.shelf .litFrame .ambientFrame.softLight{
+ inset:-14% -15%;width:130%;height:128%;border-radius:0;
+ filter:saturate(1.42) brightness(1.2);
+ pointer-events:none;transition:opacity .16s linear
+}
+@media(hover:none),(pointer:coarse),(max-width:830px){
+ .shelf .litFrame:has(.softLight.lit)::before{display:none}
+ .shelf .film:not(:focus-visible):focus{outline:none}
+ .shelf .litFrame .film:active .play{background:var(--paper);color:var(--ink);scale:.94}
+ html:not(.still) .shelf .litFrame .film:hover .thumb:after{opacity:0}
+ .shelf .film .thumb,.shelf .film .thumb video{border-radius:inherit}
+}
+@media(prefers-reduced-transparency:reduce){.compact #shell>header.mast{background:#100e1bf2;backdrop-filter:none;-webkit-backdrop-filter:none}}

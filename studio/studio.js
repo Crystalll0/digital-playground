@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r28'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r28';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r30'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r30';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -55,7 +55,7 @@ function topbar(active){
 }
 const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" src="${storage}assets/bloom.jpg" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=30" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -895,11 +895,31 @@ let artworkWatch;
 // temporal blending keeps fast edits from flashing against the page.
 function mountHalo(video,frame){
  const canvas=document.createElement('canvas');
- canvas.className='ambientFrame';canvas.width=24;canvas.height=15;canvas.setAttribute('aria-hidden','true');
+ const soft=matchMedia('(pointer:coarse), (hover:none), (max-width:830px)').matches;
+ canvas.className='ambientFrame'+(soft?' softLight':'');
+ canvas.width=soft?100:24;canvas.height=soft?132:15;
+ canvas.setAttribute('aria-hidden','true');
+ const output=canvas.getContext('2d',{alpha:soft});if(!output)return;
  frame.prepend(canvas);
- const c=canvas.getContext('2d',{alpha:false});if(!c)return;
+ // Composite a feathered copy of the sampled light for touch browsers.
+ // WebKit can clip a CSS blur to its unfiltered quad during a tap.
+ let c=output,mask;
+ if(soft){
+  const source=document.createElement('canvas');
+  source.width=12;source.height=16;
+  c=source.getContext('2d',{alpha:false});
+  mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
+  const m=mask.getContext('2d'),field=m.createImageData(mask.width,mask.height);
+  for(let y=0;y<mask.height;y++)for(let x=0;x<mask.width;x++){
+   const dx=Math.max(0,Math.abs(x+.5-mask.width/2)-30);
+   const dy=Math.max(0,Math.abs(y+.5-mask.height/2)-45);
+   const d=Math.max(0,Math.min(1,(Math.hypot(dx,dy)-1)/18));
+   field.data[(y*mask.width+x)*4+3]=Math.round(255*(1-d*d*(3-2*d)));
+  }
+  m.putImageData(field,0,0);
+ }
  let last=-Infinity,token=0,painting=false,disposed=false;
- const w=canvas.width,h=canvas.height;
+ const w=c.canvas.width,h=c.canvas.height;
  function paint(src){
   const x=src.videoWidth||src.naturalWidth,y=src.videoHeight||src.naturalHeight;
   if(!x||!y)return;
@@ -910,6 +930,13 @@ function mountHalo(video,frame){
   };
   sample(1,painting ? .38 : 1);
   sample(.56,.20);
+  if(soft){
+   output.globalCompositeOperation='copy';
+   output.drawImage(c.canvas,0,0,canvas.width,canvas.height);
+   output.globalCompositeOperation='destination-in';
+   output.drawImage(mask,0,0);
+  }
+  if(!painting)canvas.classList.add('lit');
   painting=true;
  }
  const poster=frame.querySelector('img');
@@ -956,7 +983,7 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=id==='8'?storage+'hd/encore-nfc.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
+  v.dataset.src=el.classList.contains('feature')?storage+'loops/'+id+'.mp4':id==='8'?storage+'hd/encore-nfc.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));
@@ -1164,11 +1191,11 @@ function askVisitor(key){
 function gestureNotice(i){
  const say=(en,zh,tw)=>locale==='zh-Hant'?tw:t(en,zh);
  const heading=say('Hand tracking','手势互动','手勢互動');
- screenBox.setAttribute('aria-label',heading);
+ screenBox.setAttribute('aria-label',heading);screenBox.setAttribute('aria-describedby','gestureDescription');
  screenBox.innerHTML=`<div class="cameraPrompt">
   <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="19" height="18" rx="5"/><path d="M21 13l8-4v14l-8-4z"/><circle cx="12" cy="16" r="4"/></svg>
-  <h2>${heading}</h2>
-  <p>${say('The first load may take a moment. Allow camera access when prompted so your hand movements can control the artwork.','首次加载可能需要一点时间。请在浏览器提示时允许使用摄像头，用手势控制画面。','首次載入可能需要一點時間。請在瀏覽器提示時允許使用相機，以手勢控制畫面。')}</p>
+  <h2 id="gestureHeading">${heading}</h2>
+  <p id="gestureDescription">${say('The first load may take a moment. Allow camera access when prompted so your hand movements can control the artwork.','首次加载可能需要一点时间。请在浏览器提示时允许使用摄像头，用手势控制画面。','首次載入可能需要一點時間。請在瀏覽器提示時允許使用相機，以手勢控制畫面。')}</p>
   <label><input type="checkbox" id="skipGesture"> ${say('Don’t show this again','下次不再提示','下次不再提示')}</label>
   <div><button type="button" class="btn" data-close>${say('Cancel','取消','取消')}</button><button type="button" class="btn lime" data-gesture-start="${i}">${say('Continue','继续体验','繼續體驗')} ↗</button></div>
  </div>`;
@@ -1178,7 +1205,7 @@ function gestureNotice(i){
 function openScreen(key,confirmed=false){
  stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='motion'||i==='reel'||i>=16;
  if(Number.isInteger(i)&&i>=0&&i<4&&!confirmed&&prefs.get('skipGesture')!=='1')return gestureNotice(i);
- screenBox.setAttribute('aria-label','Screen & Play');
+ screenBox.removeAttribute?.('aria-describedby');screenBox.setAttribute('aria-label','Screen & Play');
  if(cv&&!cvOpened.has(key))return askVisitor(key);
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
@@ -1213,7 +1240,7 @@ function closeScreen(){
  cvSaving?.abort();cvSaving=null;
  if(!screenBox.open)return;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
- screenBox.close();screenBox.setAttribute('aria-label','Screen & Play');screenBox.replaceChildren();document.body.classList.remove('locked');syncCovers();if(/^#(about|reels)\//.test(location.hash))history.replaceState(null,'','#'+view)
+ screenBox.close();screenBox.removeAttribute?.('aria-describedby');screenBox.setAttribute('aria-label','Screen & Play');screenBox.replaceChildren();document.body.classList.remove('locked');syncCovers();if(/^#(about|reels)\//.test(location.hash))history.replaceState(null,'','#'+view)
 }
 screenBox.addEventListener('cancel',e=>{e.preventDefault();closeScreen()});
 function highlights(){
@@ -1309,12 +1336,15 @@ document.addEventListener('pointerdown',e=>{
  const mark=document.querySelector('.intro .flower');
  if(mark)mark.animate([{scale:1,rotate:'0deg'},{scale:1.18,offset:.3},{scale:1,rotate:'90deg'}],{duration:440,easing:'cubic-bezier(.2,.72,.23,1)'})
 },{passive:true});
-document.addEventListener('pointerleave',()=>{pointer.className='cursor';release()});
+const settleBloom=()=>{px=.5;py=.5};
+document.addEventListener('pointerleave',()=>{pointer.className='cursor';release();settleBloom()});
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')settleBloom()},{passive:true});
+document.addEventListener('pointercancel',settleBloom,{passive:true});
 document.addEventListener('visibilitychange',()=>{syncCovers()});
 let lastHash='';
 function render(keep=false){
  cleanup();clearCovers();closeScreen();release();pointer.className='cursor';
- const old=lastHash;scrollMap.set(old,scrollY);lastHash=location.hash;
+ settleBloom();const old=lastHash;scrollMap.set(old,scrollY);lastHash=location.hash;
  let [key,part]=lastHash.slice(1).split('/');
  view=pages.concat(['work','highlights','reels','contact']).includes(key)?key:'home';
  id=works.findIndex(w=>w.slug===part);if(view==='work'&&id<0)view='playground';
@@ -1422,7 +1452,23 @@ function animatePage(){
  const sky=$('.sky'),img=$('.bloom'),canvas=$('.sky canvas'),old=cleanup;let gfx,dead=false,x=0,y=0,frame,then=0;
  const panels=Array.from(shell.querySelectorAll('.panel'));
  let nodes=Array.from(document.querySelectorAll('.project,.film,.spread,.portrait,.frames figure,.cvGroup,.otherReels'));
- if(img)img.decode().then(()=>{if(!dead)gfx=glass(canvas,img)}).catch(()=>canvas.hidden=true);
+ if(img){
+  const initBloom=()=>{
+   if(dead||!img.naturalWidth||gfx)return;
+   try{gfx=glass(canvas,img);canvas.hidden=!gfx}
+   catch{canvas.hidden=true}
+  };
+  const recover=()=>{
+   if(dead||img.naturalWidth)return;
+   // Preserve a photograph if an embedded browser blocks CORS images.
+   img.removeEventListener('load',initBloom);canvas.hidden=true;
+   img.removeAttribute('crossorigin');img.src=storage+'assets/bloom.jpg';
+  };
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gfx=null;canvas.hidden=true});
+  canvas.addEventListener('webglcontextrestored',initBloom);
+  if(img.complete){if(img.naturalWidth)initBloom();else recover()}
+  else{img.addEventListener('load',initBloom,{once:true});img.addEventListener('error',recover,{once:true})}
+ }
  let scrollFrame=0;
  function adjust(){if(!scrollFrame)scrollFrame=requestAnimationFrame(update)}
  function update(){scrollFrame=0;
@@ -1451,9 +1497,9 @@ function animatePage(){
  if(dead)return;
  frame=requestAnimationFrame(tick);
  if(screenBox.open||document.hidden||scrollY>=innerHeight*1.4)return;
- const a=1-Math.exp(-Math.min(now-then,48)/62);then=now;
+ const a=1-Math.exp(-Math.min(now-then,48)/75);then=now;
  x+=((px-.5)*2-x)*a;y+=((.5-py)*2-y)*a;
- sky.style.transform='translate3d('+(-x*.78)+'%,'+(scrollY*.24+y*6)+'px,0) scale('+(1.029+scrollY/innerHeight*.055)+') rotate('+x*.68+'deg)';
+ sky.style.transform='translate3d('+(-x*.28)+'%,'+(scrollY*.24+y*2)+'px,0) scale('+(1.017+scrollY/innerHeight*.055)+')';
  gfx?.draw(now,x,y)
  }
  if(nodes.length){update();addEventListener('scroll',adjust,{passive:true});addEventListener('resize',adjust)}

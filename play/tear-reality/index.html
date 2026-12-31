@@ -2,7 +2,7 @@
 </style></head><body>
 
 <title>撕开现实</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+
 <style>
   /* 单一暗色世界：全屏 WebGL，左上角状态面板，底部操作提示 */
   :root{
@@ -39,13 +39,24 @@
   .hint b{color:var(--wire-hi);font-weight:600}
   [hidden]{display:none!important}
   /* iOS 上 display:none 的视频可能不出帧，所以用几乎透明的 1px 代替 */
-  video#cam{position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none}
+  video#cam{display:block;position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none}
   video#cam.pip{right:calc(16px + env(safe-area-inset-right,0px));left:auto;top:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px));
     width:min(220px,30vw);height:auto;aspect-ratio:var(--cam-ar,16/9);opacity:.85;
     object-fit:cover;transform:scaleX(var(--cam-flip,-1));border:1px solid var(--line);border-radius:8px;opacity:.85;pointer-events:none}
   .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .icon-btn{padding:4px 9px}
-  .panel.collapsed #panelBody{display:none}
+  .panel.collapsed #panelBody,.panel.collapsed #btnCam,.panel.collapsed #btnDemo{display:none}
+  .panel{box-sizing:border-box;width:356px;max-width:calc(100vw - 32px);padding:12px}
+  .panel .head{gap:6px;flex-wrap:wrap}
+  .panel .row{gap:6px}
+  #btnLive{background:#155bc6;border-color:#7dbaff;color:#fff}
+  #btnLive[aria-pressed=true]{box-shadow:0 0 0 1px #bddeff inset}
+  #stopCam{color:#ffd4cd}
+  .panel.collapsed #btnFlip:not([hidden]){display:block}
+  .panel.collapsed:has(#stopCam[hidden]) #btnFlip{display:none}
+  .panel.collapsed:not(:has(#stopCam[hidden])) #btnUpload{display:none}
+  @media(max-width:600px){.panel .row button{flex:auto;padding:8px 7px}.panel .status{font-size:11px}}
+
   #panelBody{display:flex;flex-direction:column;gap:10px}
   @media (max-width:600px){
     .panel{padding:12px;gap:8px}
@@ -66,15 +77,19 @@
 
 <div class="panel">
   <div class="head"><h1>撕开现实</h1><label class="locale-picker" title="Language · 語言"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="tear-language" aria-label="简体中文 / 繁體中文 / English"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select></label><button id="btnFold" class="icon-btn" aria-expanded="true">收起</button></div>
-  <div id="panelBody">
-  <div class="status"><span class="dot" id="dot"></span><span id="status">手指或鼠标按住拖拽 · 可上传自己的图片/视频</span></div>
-  <span class="sub">画面来源</span>
+
+  <div class="status" role="status"><span class="dot" id="dot"></span><span id="status">点「实时取景」开启摄像头，捏住并拉开画面</span></div>
+
   <div class="row">
-    <button id="btnLive" aria-pressed="false" hidden>实时取景</button>
+    <button id="btnLive" aria-pressed="false">实时取景</button>
+    <button id="stopCam" hidden>关闭摄像头</button>
     <button id="btnUpload" aria-pressed="false">上传图片 / 视频</button>
     <button id="btnDemo" aria-pressed="true">示例画面</button>
+    <button id="btnCam" aria-pressed="false">开启手势</button>
+    <button id="btnFlip">切换摄像头</button>
     <input type="file" id="file" accept="image/*,video/*" hidden>
   </div>
+  <div id="panelBody">
   <span class="sub">画面尺寸</span>
   <div class="row">
     <button id="fitCover" aria-pressed="true">铺满（裁剪）</button>
@@ -83,8 +98,8 @@
   <label class="scale" for="scale"><span>缩放</span><input type="range" id="scale" min="30" max="150" step="1" value="100"><output id="scaleOut">100%</output></label>
   <span class="sub">操作</span>
   <div class="row">
-    <button id="btnCam" hidden>开启手势</button>
-    <button id="btnFlip" hidden>切换摄像头</button>
+
+
     <button id="btnReset">修复画面 (R)</button>
     <button id="btnHeal" aria-pressed="true">自动愈合</button>
   </div>
@@ -95,6 +110,13 @@
 
 <script>
 const tearLocales={"撕开现实":["撕開現實","Tear Reality"],"收起":["收合","Collapse"],"展开":["展開","Expand"],"手指或鼠标按住拖拽 · 可上传自己的图片/视频":["按住並拖曳 · 可上傳自己的圖片或影片","Press and drag · Upload your own image or video"],"画面来源":["畫面來源","Source"],"实时取景":["即時取景","Live camera"],"上传图片 / 视频":["上傳圖片／影片","Upload image or video"],"示例画面":["示範畫面","Demo image"],"画面尺寸":["畫面尺寸","Fit"],"铺满（裁剪）":["填滿（裁切）","Cover (crop)"],"完整（原比例）":["完整（原比例）","Contain (original ratio)"],"缩放":["縮放","Zoom"],"操作":["操作","Controls"],"开启手势":["啟用手勢","Enable gestures"],"切换摄像头":["切換攝影機","Switch camera"],"修复画面 (R)":["修復畫面 (R)","Reset image (R)"],"自动愈合":["自動癒合","Auto-heal"],"松手即可载入这张图片 / 视频":["放開即可載入圖片或影片","Drop to load the image or video"],"按住":["按住","Press"],"画面":["畫面"," the image and "],"用力拉":["用力拉","pull"],"就会撕开 · 多根手指可以同时撕":["就會撕開 · 可用多根手指同時撕"," to tear · Use multiple fingers to tear at once."],"这个浏览器不让用摄像头：手机上需要用 https 网址打开":["瀏覽器無法使用攝影機：手機需透過 HTTPS 開啟","The camera is unavailable. On mobile, open the HTTPS URL."],"正在请求摄像头…":["正在要求攝影機權限…","Requesting camera access…"],"摄像头被拒绝了，可以继续用鼠标拖拽":["攝影機權限遭拒，仍可使用滑鼠拖曳","Camera access was denied. You can still drag with the mouse."],"打不开摄像头：":["無法開啟攝影機：","Could not open camera: "],"只支持图片或视频文件":["只支援圖片或影片檔案","Only images and videos are supported."],"这张图片读不出来，换一张试试":["無法讀取這張圖片，請試另一張","Could not read this image. Try another one."],"这个视频格式浏览器播放不了，试试 mp4":["瀏覽器不支援此影片格式，請試用 MP4","This video format is unsupported. Try MP4."],"已载入 ":["已載入 ","Loaded "]," · 按住拖拽撕开它":[" · 按住並拖曳以撕開"," · Press and drag to tear"],"手势模型没加载出来，请检查网络后刷新":["手勢模型未載入，請檢查網路並重新整理","The gesture model did not load. Check your connection and reload."],"正在加载手势模型…":["正在載入手勢模型…","Loading gesture model…"],"手势已就绪 · 捏合抓取":["手勢已就緒 · 捏合抓取","Gestures ready · Pinch to grab"],"手势识别出错：":["手勢辨識錯誤：","Gesture recognition error: "],"关闭手势":["停用手勢","Disable gestures"],"摄像头已关闭 · 鼠标拖拽也能玩":["攝影機已關閉 · 仍可使用滑鼠拖曳","Camera off · Drag with the mouse to play"],"前置 → 换后置":["前置 → 切換後置","Front → Switch to rear"],"后置 → 换前置":["後置 → 切換前置","Rear → Switch to front"],"已选前置摄像头":["已選擇前置攝影機","Front camera selected"],"已选后置摄像头":["已選擇後置攝影機","Rear camera selected"],"前置摄像头 · 捏合抓取":["前置攝影機 · 捏合抓取","Front camera · Pinch to grab"],"后置摄像头 · 把手伸到镜头前捏合":["後置攝影機 · 將手伸向鏡頭並捏合","Rear camera · Place your hand in view and pinch"],"示例画面 · 捏合抓取":["示範畫面 · 捏合抓取","Demo image · Pinch to grab"]};
+Object.assign(tearLocales,{
+ '关闭摄像头':['關閉攝影機','Stop camera'],
+ '点「实时取景」开启摄像头，捏住并拉开画面':['點「即時取景」開啟相機，捏住並拉開畫面','Choose Live camera, then pinch and pull to tear.'],
+ '权限未开启，请允许摄像头后重试，或直接拖拽画面':['請允許使用相機後再試，或直接拖曳畫面','Allow camera access and retry, or drag on the image.'],
+ '手势未就绪，仍可用手指或鼠标拖拽。点「开启手势」重试。':['手勢未就緒，可直接拖曳。點「啟用手勢」重試。','Drag to tear. Select Enable gestures to retry tracking.'],
+ '实时画面 · 可用手指或鼠标拖拽':['即時畫面 · 可直接拖曳','Live camera · Drag to tear']
+});
 const tearLanguage=document.getElementById("tear-language");
 const tearURL=new URL(location.href);
 let tearSaved="";
@@ -115,7 +137,8 @@ while(tearWalker.nextNode()){
   if(!node.parentElement.closest("script,style,select")&&Object.hasOwn(tearLocales,key))node.data=node.data.replace(key,tearText(key));
 }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/hands.js"></script>
 <script>
 (() => {
 'use strict';
@@ -395,34 +418,59 @@ function syncCamAspect() {
   document.documentElement.style.setProperty('--cam-ar', camAspect);
   document.documentElement.style.setProperty('--cam-flip', camMirror() ? -1 : 1);
 }
-async function openCamera() {
-  if (camStream) return true;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setStatus(tearText("这个浏览器不让用摄像头：手机上需要用 https 网址打开"), 'warn'); return false;
+const stopCam=document.getElementById('stopCam');
+let generation=0,opening=null;
+function openCamera(){
+ if(opening)return opening;
+ if(camStream?.active)return Promise.resolve(true);
+ if(!navigator.mediaDevices?.getUserMedia){
+  setStatus(tearText('这个浏览器不让用摄像头：手机上需要用 https 网址打开'),'warn');
+  return Promise.resolve(false)
+ }
+ const key=++generation;
+ setStatus(tearText('正在请求摄像头…'),'warn');
+ btnFlip.disabled=true;stopCam.hidden=false;
+ opening=(async()=>{
+  let stream;
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:{ideal:facing}},audio:false});
+   if(key!==generation){stream.getTracks().forEach(t=>t.stop());return false}
+   camStream=stream;
+   const track=stream.getVideoTracks()[0];
+   track.addEventListener('ended',()=>{if(camStream===stream)stopHands()},{once:true});
+   const actual=track.getSettings?.().facingMode;
+   if(actual==='user'||actual==='environment')facing=actual;
+   flipLabel();video.muted=true;video.srcObject=stream;
+   await video.play();
+   if(key!==generation)return false;
+   syncCamAspect();
+   return true
+  }catch(e){
+   if(key!==generation)return false;
+   stopHands();
+   setStatus(e.name==='NotAllowedError'?tearText('权限未开启，请允许摄像头后重试，或直接拖拽画面'):tearText('打不开摄像头：')+e.message,'warn');
+   return false
+  }finally{
+   if(key===generation){opening=null;btnFlip.disabled=false}
   }
-  try {
-    setStatus(tearText("正在请求摄像头…"), 'warn');
-    camStream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}, facingMode: facing}, audio: false});
-    video.srcObject = camStream; await video.play();
-    syncCamAspect();
-    return true;
-  } catch (e) {
-    setStatus(e.name === 'NotAllowedError' ? tearText("摄像头被拒绝了，可以继续用鼠标拖拽") : tearText("打不开摄像头：") + e.message, 'warn');
-    return false;
-  }
+ })();
+ return opening
 }
-
-async function useLive() {
-  if (!(await openCamera())) return;
-  const vt = new THREE.VideoTexture(video); vt.minFilter = THREE.LinearFilter;
-  setSource(vt, camAspect, camMirror(), 'live');
-  startHands();
+async function useLive(){
+ if(!(await openCamera())||!camStream)return;
+ if(mode!=='live'){
+  const vt=new THREE.VideoTexture(video);vt.minFilter=THREE.LinearFilter;
+  setSource(vt,camAspect,camMirror(),'live')
+ }
+ if(!handsStarted)startHands();
+ else if(handsReady)setStatus(tearText('手势已就绪 · 捏合抓取'),'on')
 }
 
 function loadFile(file) {
   if (!file) return;
   const isVideo = file.type.startsWith('video/'), isImage = file.type.startsWith('image/');
   if (!isVideo && !isImage) { setStatus(tearText("只支持图片或视频文件"), 'warn'); return; }
+  if(mode==='live'||opening)stopHands();
   if (mediaURL) URL.revokeObjectURL(mediaURL);
   if (mediaVideo) { mediaVideo.pause(); mediaVideo = null; }
   mediaURL = URL.createObjectURL(file);
@@ -487,42 +535,57 @@ function onHands(res) {
   for (const id in pinchState) if (!seen.has(id) && pinchState[id]) { endGrab(id); pinchState[id] = false; }
 }
 
-async function startHands() {
-  if (handsStarted) return;
-  if (typeof Hands === 'undefined') { setStatus(tearText("手势模型没加载出来，请检查网络后刷新"), 'warn'); return; }
-  if (!(await openCamera())) return;
-  video.classList.toggle('pip', mode !== 'live');
-  handsStarted = true;
-  setStatus(tearText("正在加载手势模型…"), 'warn');
-  hands = new Hands({locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
-  hands.setOptions({maxNumHands: 2, modelComplexity: 0, minDetectionConfidence: .6, minTrackingConfidence: .5});
-  hands.onResults(onHands);
-  let busy = false;
-  const loop = async () => {
-    if (!handsStarted) return;
-    if (!busy && video.readyState >= 2) {
-      busy = true;
-      try { await hands.send({image: video}); if (handsStarted && !handsReady) { handsReady = true; setStatus(tearText("手势已就绪 · 捏合抓取"), 'on'); } }
-      catch (e) { setStatus(tearText("手势识别出错：") + e.message, 'warn'); }
-      busy = false;
-    }
-    requestAnimationFrame(loop);
-  };
-  loop();
-  btnCam.textContent = tearText("关闭手势"); btnCam.setAttribute('aria-pressed', 'true');
+let handTask=0;
+function clearTracking(){
+ ++handTask;
+ handsStarted=false;handsReady=false;
+ const old=hands;hands=null;
+ if(old)try{Promise.resolve(old.close()).catch(()=>{})}catch{}
+ handResults=[];
+ for(const id in pinchState){if(pinchState[id])endGrab(id);delete pinchState[id]}
+ btnCam.textContent=tearText('开启手势');btnCam.setAttribute('aria-pressed','false')
 }
-
-function stopHands() {
-  handsStarted = false; handsReady = false;
-  if (hands) { try { hands.close(); } catch (e) {} hands = null; }
-  handResults = [];
-  for (const id in pinchState) { if (pinchState[id]) endGrab(id); delete pinchState[id]; }
-  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-  video.srcObject = null; video.classList.remove('pip');
-  btnCam.textContent = tearText("开启手势"); btnCam.setAttribute('aria-pressed', 'false');
-  if (mode === 'live') setSource(fallbackTex, 16 / 9, false, 'demo');
-  setStatus(tearText("摄像头已关闭 · 鼠标拖拽也能玩"), '');
+async function startHands(){
+ if(handsStarted||!(await openCamera())||!camStream||handsStarted)return;
+ const run=++handTask;
+ handsStarted=true;
+ video.classList.toggle('pip',mode!=='live');
+ btnCam.textContent=tearText('关闭手势');btnCam.setAttribute('aria-pressed','true');
+ setStatus(tearText('正在加载手势模型…'),'warn');
+ try{
+  const model=new Hands({locateFile:f=>new URL('./vendor/'+f,location.href).href});
+  hands=model;
+  model.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
+  model.onResults(res=>{if(run===handTask)onHands(res)});
+  let lastFrame=-1;
+  while(run===handTask){
+   await new Promise(requestAnimationFrame);
+   if(run!==handTask)break;
+   if(document.hidden||video.readyState<2||lastFrame===video.currentTime)continue;
+   lastFrame=video.currentTime;
+   await model.send({image:video});
+   if(run===handTask&&!handsReady){
+    handsReady=true;
+    setStatus(tearText('手势已就绪 · 捏合抓取'),'on')
+   }
+  }
+ }catch(e){
+  if(run!==handTask)return;
+  clearTracking();
+  if(mode!=='live')stopHands();
+  setStatus(tearText('手势未就绪，仍可用手指或鼠标拖拽。点「开启手势」重试。'),'warn')
+ }
 }
+function stopHands(){
+ ++generation;opening=null;btnFlip.disabled=false;
+ clearTracking();
+ const old=camStream;camStream=null;old?.getTracks().forEach(t=>t.stop());
+ video.srcObject=null;video.classList.remove('pip');stopCam.hidden=true;
+ if(mode==='live')setSource(fallbackTex,16/9,false,'demo');
+ setStatus(tearText('摄像头已关闭 · 鼠标拖拽也能玩'),'')
+}
+stopCam.onclick=stopHands;
+addEventListener('pagehide',()=>{if(opening||camStream)stopHands()});
 
 // ---------- 手部叠加层 ----------
 const v3 = new THREE.Vector3();
@@ -548,15 +611,14 @@ function drawOverlay(t) {
 const btnFlip = document.getElementById('btnFlip');
 const flipLabel = () => { btnFlip.textContent = facing === 'user' ? tearText("前置 → 换后置") : tearText("后置 → 换前置"); };
 flipLabel();
-async function flipCamera() {
-  facing = facing === 'user' ? 'environment' : 'user';
-  flipLabel();
-  if (!camStream) { setStatus(facing === 'user' ? tearText("已选前置摄像头") : tearText("已选后置摄像头"), ''); return; }
-  camStream.getTracks().forEach(t => t.stop()); camStream = null;
-  if (!(await openCamera())) return;
-  if (mode === 'live') { const vt = new THREE.VideoTexture(video); vt.minFilter = THREE.LinearFilter; setSource(vt, camAspect, camMirror(), 'live'); }
-  else video.classList.toggle('pip', handsStarted);
-  if (handsReady) setStatus(facing === 'user' ? tearText("前置摄像头 · 捏合抓取") : tearText("后置摄像头 · 把手伸到镜头前捏合"), 'on');
+async function flipCamera(){
+ const live=mode==='live',tracking=handsStarted;
+ facing=facing==='user'?'environment':'user';
+ flipLabel();
+ if(!camStream){setStatus(facing==='user'?tearText('已选前置摄像头'):tearText('已选后置摄像头'),'');return}
+ stopHands();
+ if(live)await useLive();
+ else if(tracking)await startHands()
 }
 btnFlip.onclick = flipCamera;
 video.addEventListener('resize', () => {
@@ -568,7 +630,11 @@ const panel = document.querySelector('.panel'), btnFold = document.getElementByI
 function fold(c) { panel.classList.toggle('collapsed', c); btnFold.textContent = c ? tearText("展开") : tearText("收起"); btnFold.setAttribute('aria-expanded', !c); }
 btnFold.onclick = () => fold(!panel.classList.contains('collapsed'));
 if (innerWidth < 600) fold(true);
-btnCam.onclick = () => handsStarted ? stopHands() : startHands();
+btnCam.onclick=()=>{
+ if(!handsStarted)return startHands();
+ if(mode!=='live')return stopHands();
+ clearTracking();setStatus(tearText('实时画面 · 可用手指或鼠标拖拽'),'on')
+};
 const fitCover = document.getElementById('fitCover'), fitContain = document.getElementById('fitContain'),
       scaleIn = document.getElementById('scale'), scaleOut = document.getElementById('scaleOut');
 function setFit(m, sc) {
@@ -582,7 +648,7 @@ fitContain.onclick = () => setFit('contain');
 scaleIn.oninput = () => setFit(fitMode, scaleIn.value / 100);
 btnLive.onclick = useLive;
 btnUpload.onclick = () => fileInput.click();
-btnDemo.onclick = () => { setSource(fallbackTex, 16 / 9, false, 'demo'); if (handsReady) setStatus(tearText("示例画面 · 捏合抓取"), 'on'); };
+btnDemo.onclick = () => { if(mode==='live'||opening)stopHands(); setSource(fallbackTex, 16 / 9, false, 'demo'); if (handsReady) setStatus(tearText("示例画面 · 捏合抓取"), 'on'); };
 fileInput.onchange = () => { loadFile(fileInput.files[0]); fileInput.value = ''; };
 let dragDepth = 0;
 const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');

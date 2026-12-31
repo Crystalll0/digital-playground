@@ -29,7 +29,7 @@ const resumeRoot=location.protocol==='file:'?'./':'https://yueruchen.online/';
 const biography=resumeRoot+'crystal-resume-2026.mp4',bioPoster=resumeRoot+'crystal-resume.jpg',bioPreview=resumeRoot+'crystal-resume-preview.mp4';
 const portable={9:'paper',10:'atlas',12:'prologue'};
 const projectURL=i=>portable[i]?storage+'local/'+portable[i]+'.html?lang='+locale:i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
-const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v4':i)+'.mp4?v=2';
+const movie=i=>i==='reel'?resumeRoot+'screen-play-v5.mp4':storage+'media/'+i+'.mp4?v=2';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:44'};
@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r43'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r43';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r44'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r44';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -50,7 +50,7 @@ addEventListener('scroll',fitBar,{passive:true});
 function topbar(active){
  const labels=cn?['首页','动态作品','互动实验','关于我']:['Home','Motion','Playground','About'];
  return `<header class="mast">
- <a href="#home" class="wordmark">${icon}${t("Yueru Chen","陈玥如")}</a>
+ <a href="#home" class="wordmark" aria-label="${t('Yueru Chen · Home','陈玥如 · 首页')}"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M21 28h-7v-8a1.8 1.8 0 0 0-3.6 0v24a1.8 1.8 0 0 0 3.6 0v-9h7v9q0 9-9 9t-9-9V20q0-9 9-9t9 9Zm1-16h7l2.6 15.5L34 12h7l-6 25v15h-7V37Zm20 0h9q9 0 9 9v8q0 5-4 7l5 16h-8l-3-14h-1v14h-7Zm7 7v12h1q3 0 3-3v-6q0-3-3-3Z"/></svg></a>
  <nav aria-label="${t('Main','主导航')}">${pages.map((p,j)=>`<a href="#${p}" ${active===j?'aria-current="page"':''}>${labels[j]}</a>`).join('')}</nav>
  <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button>${switcher()}<a class="btn contact" href="#contact" ${view==="contact"?'aria-current="page"':""} aria-label="${t('Contact','联系我')}"><span>${t('Contact','联系我')} ↗</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg></a></div></header>`;
 }
@@ -99,10 +99,10 @@ function conveyor(){
 }
 
 function home(){return `<main class="home typeHome">
- <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span><em>${t('Hong Kong','中国香港')}　/　2026</em></small>
+ <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span></small>
  <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span><canvas aria-hidden="true"></canvas></h1>
- <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
- <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')} · 00:44">${triangle}Demo Reel<small>00:44</small></button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
+
+ <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')}">${triangle}Demo Reel</button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
  <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 20</small></div>
  <a class="high" href="#highlights">${t('Play highlights','播放精选')} →</a>
  ${strip()}</section></main>`}
@@ -1317,7 +1317,7 @@ function openScreen(key,confirmed=false){
  const name=bonus?t(...bonus.name):cv?cvTitle():bio?t('Video résumé','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+cvEditions[i].file:bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv43" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv44" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
  const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="'+(key==='tc'?2526:2527)+'" draggable="false" src="'+cvImage(key,n)+'" alt="'+cvEditions[key].name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bio?bioPoster:bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=localize(`<div class="bar${cv?' cvBar':''}"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
@@ -1361,7 +1361,7 @@ function openScreen(key,confirmed=false){
   pages.onclick=e=>{if(e.target.tagName==='IMG'){let box=pages.getBoundingClientRect();zoom(e.clientX-box.left,e.clientY-box.top)}};
   for(const img of pages.querySelectorAll('img'))img.onerror=()=>{
     if(!pages.isConnected)return;
-    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv43" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
+    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv44" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
   };
  }
  const v=screenBox.querySelector('video');

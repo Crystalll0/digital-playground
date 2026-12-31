@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r38'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r38';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r39'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r39';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -98,7 +98,7 @@ function conveyor(){
 }
 
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=38" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=39" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -857,7 +857,7 @@ function campaignImpact(stats){
 function figureRow(results){
  return '<div class="impact"><div class="figures">'+results.map(([n,label])=>'<div><b>'+String(n).replace(/^(Nearly |近 )| [万萬]$/g,'<i>$&</i>')+'</b><small>'+label+'</small></div>').join('')+'</div></div>'
 }
-function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+launch('bio',triangle+t('Video résumé','视频简历')+'　00:56','btn')+'</div>'}
+function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
 function metrics(s){
  return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d+(?:,\d{3})*(?:[MK]\+?|[%+]|[ ]?(?:余|多)?(?:万次|万人|个学季|套|款|人|名|次|组|类|个|份))?/gi,word=>'<mark>'+word+'</mark>')
 }

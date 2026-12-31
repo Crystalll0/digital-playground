@@ -366,8 +366,8 @@ const experience = [
   [
     "Current",
     "PolyU CSSA",
-    "Head of New Media and Creative Teams",
-    "新创部长 · 新媒体部、创意部",
+    "Head of New Media & Creative Departments",
+    "新媒体部和创意部部长",
     "I lead the new media and creative teams at the Chinese Students and Scholars Association of The Hong Kong Polytechnic University (PolyU CSSA). I coordinate design reviews, staffing and event coverage with the external relations, arts and sports teams across WeChat, Xiaohongshu, Douyin and Instagram.",
     "在香港理工大学内地学生学者联合会（PolyU CSSA）统筹新媒体部和创意部的分工与设计审核。与外联部、文体部等协调素材和排期，负责微信、小红书、抖音及 Instagram 的活动预热和回顾。"
   ],
@@ -390,18 +390,18 @@ const experience = [
   [
     "2025.03 — 05",
     "SCADpro × Deloitte",
-    "Design Lead",
-    "设计负责人",
+    "Design Team Lead",
+    "设计组长",
     "I led the design team from user research through prototyping and usability testing.",
     "带领团队完成用户研究、原型设计与可用性测试。"
   ],
   [
     "2025.01 — Now",
     "Tencent",
-    "Global Campus Ambassador · North America",
-    "全球校园大使 · 北美",
-    "I manage a community of 1,000+ students and coordinate recruitment events.",
-    "运营 1,000+ 人的学生社群，统筹校园招聘活动。"
+    "Tencent Global Campus Ambassador",
+    "腾讯全球校园大使",
+    "I coordinate campus recruitment events across North America and Hong Kong and manage a community of 1,000+ students.",
+    "面向北美与香港高校统筹校园招聘活动，运营 1,000+ 人的学生社群。"
   ],
   [
     "2024.11 — 12",

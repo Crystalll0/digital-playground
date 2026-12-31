@@ -317,6 +317,14 @@ const works = [
 
 const experience = [
   [
+    "Current",
+    "PolyU CSSA",
+    "Head of New Media and Creative",
+    "新创部长 · 新媒体部、创意部",
+    "I lead the New Media and Creative teams at PolyU CSSA. I coordinate briefs, assets and design decisions with External Relations and the arts and sports teams, then assign production work for event campaigns and recaps across WeChat, Xiaohongshu, Douyin and Instagram. Before leading the teams, I worked on the visuals and layouts for five WeChat articles covering hiking club recruitment, Cantonese Corner, a hiking recap, a Halloween treasure hunt and Lantern Festival recruitment. I used interactive SVGs for the treasure hunt and drew our pear mascot for the festival.",
+    "在香港理工大学内地学生学者联合会，我与外联部、文体部等部门沟通需求，统筹素材、设计方向、成员分工和交付时间，组织微信公众号、小红书、抖音及 Instagram 的活动宣传和回顾。担任部长前，我参与了徒步社招新、粤语角、徒步活动回顾、万圣节寻宝及元宵晚会招募共 5 篇公众号推文的视觉设计与排版，尝试了 SVG 互动叙事和小梨 IP 形象设计。"
+  ],
+  [
     "2026.01 — 03",
     "SCADpro × Netflix",
     "Motion Designer & Documentation Lead",
@@ -345,8 +353,8 @@ const experience = [
     "Tencent",
     "Global Campus Ambassador · North America",
     "全球校园大使 · 北美",
-    "I managed a community of 400+ students, shared hiring opportunities and helped organize online and in-person campus events.",
-    "我在腾讯运营了超过 400 人的学生社群，为同学提供求职信息，整理学校活动和校历，协助开展线上线下校园活动。"
+    "I manage a community of 1,000+ students, share hiring opportunities and help organize online and in-person campus events.",
+    "我在腾讯运营了1,000+ 人的学生社群，为同学提供求职信息，整理学校活动和校历，协助开展线上线下校园活动。"
   ],
   [
     "2024.11 — 12",

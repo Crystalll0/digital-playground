@@ -11,9 +11,11 @@ const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fi
 const pages=['home','motion','playground','about'], filters=['all','gesture','art','games','web','tools'];
 const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8,10,11,14,15],[6,9,10,12,13,15]];
 const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
-const art=i=>'./assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
-const biography="https://video.wixstatic.com/video/cf458c_0aae2948e2524c38b6bfe96d19ed0120/720p/mp4/file.mp4";
-const movie=i=>'./media/'+i+'.mp4';
+const storage=location.pathname.startsWith('/studio/')?'/digital-playground/studio/':'./';
+const art=i=>storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
+const biography=site+'about';
+const projectURL=i=>works[i].url+(i<5?'?lang='+t('en','zh'):'');
+const movie=i=>storage+'media/'+i+'.mp4';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:23'};
@@ -27,7 +29,7 @@ function topbar(active){
  <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button><button data-lang aria-label="${t('切换至中文','Switch to English')}">${t('中文','EN')}</button><a class="btn" href="mailto:${mail}">${t('Contact','联系我')} ↗</a></div></header>`;
 }
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" src="./assets/bloom.jpg" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" src="${storage}assets/bloom.jpg" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -52,7 +54,7 @@ function detail(i){
  <div class="spread">
  <button class="poster" data-open="${i}" ${film?'data-clip="'+i+'"':''} aria-label="${film?t('Watch','观看'):t('Launch','体验')} ${title(i)}"><span class="thumb">${pic(i)}</span><span class="play">${film?triangle:'↗'}</span></button>
  <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1>${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p><p class="muted">${t(w.note,w.cn[1])}</p>
- <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${link(w.url,film?t('Case study','项目过程'):t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
+ <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${link(projectURL(i),film?t('Case study','项目过程'):t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
  ${film?'':'<aside>ⓘ '+t('Access varies by region. If it won’t open, try another network or a new tab.','部分地区访问受限。若无法打开，请尝试切换网络或在新窗口体验。')+'</aside>'}</article></div></main>`;
 }
 function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
@@ -61,7 +63,7 @@ function about(){return `<main class="page about"><article><small class="acid">$
  <p class="muted">${t('I studied motion media design and photography at SCAD and now study Innovative Multimedia Entertainment at Hong Kong PolyU. I’m looking for projects that bring storytelling, design and new technology together.','我在萨凡纳艺术与设计学院主修动态媒体设计，辅修摄影，目前在香港理工大学攻读创新多媒体娱乐硕士。我期待参与将设计、叙事和新技术结合起来的项目。')}</p>
  ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品集')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
  <small class="acid">${t('GET IN TOUCH','联系我')}</small><a class="email" href="mailto:${mail}">${mail} ↗</a></article><div class="portrait">${icon}</div>
- <section class="experience"><h2>${t('Internships & experience','实习与经历')}</h2>${experience.map(([date,org,role,job,en,zh],k)=>`<details ${k===0?'open':''}><summary><small>${date.replace('Now',t('Now','至今'))}</small><strong>${cn?(['','小红书','','腾讯','腾讯','美图'][k]||org):org}</strong><span>${t(role,job)}</span></summary><p>${t(en,zh)}</p></details>`).join('')}
+ <section class="experience"><h2>${t('Internships & experience','实习与经历')}</h2>${experience.map(([date,org,role,job,en,zh],k)=>`<details ${k===0?'open':''}><summary><small>${date.replace('Now',t('Now','至今')).replace('Current',t('Current','现任'))}</small><strong>${cn?(['','','小红书','','腾讯','腾讯','美图'][k]||org):org}</strong><span>${t(role,job)}</span></summary><p>${t(en,zh)}</p></details>`).join('')}
  <h2>${t('Education','教育背景')}</h2>${[
  ['2026.08 — 2027.10',t('Hong Kong PolyU','香港理工大学'),t('MSc · Innovative Multimedia Entertainment','创新多媒体娱乐理学硕士'),t('Expected October 2027. Awarded a HK$35,000 entrance scholarship.','预计 2027 年 10 月毕业。获 35,000 港元入学奖学金。')],
  ['2022.08 — 2026.06','SCAD',t('BFA · Motion Media Design','动态媒体设计学士'),t('Photography minor. Dean’s List for nine quarters, with achievement, international student and academic honors scholarships.','辅修摄影。九个学季入选院长名单，获成就奖学金、国际学生奖学金及学术荣誉奖学金。')],
@@ -81,13 +83,13 @@ function hoverPlay(el){
  v.play().catch(()=>{});
 }
 function openScreen(key){
- stopPreview();const cv=key==='zh'||key==='en',bio=key==='bio',i=cv||bio||key==='reel'?key:Number(key),film=bio||i==='reel'||i>=16;
+ stopPreview();const cv=key==='zh'||key==='en',bio=key==='bio',i=cv||bio||key==='reel'?key:Number(key),film=i==='reel'||i>=16;
  const name=cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?'Demo Reel':title(i);
- const src=cv?(i==='zh'?'./resume-zh.pdf':'./resume.pdf'):bio?biography:film?movie(i):works[i].url;
+ const src=cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
  const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':link(src,t('New tab','新窗口'));
  const body=film?`<video autoplay controls playsinline poster="${art(bio?2:i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
- screenBox.innerHTML=`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`;
+ screenBox.innerHTML=`<div class="bar"><strong>${name}${bio?t(' · Scroll to Play Video',' · 下滑至 Play Video'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`;
  screenBox.showModal();document.body.classList.add('locked');
  const v=screenBox.querySelector('video');
  if(v){
@@ -202,12 +204,11 @@ function glass(canvas,image){
  layout(location=0) in vec3 param;
  uniform vec2 mouse,viewport,origin;
  uniform float clock,radius;
- out vec3 point;
+ out vec3 point;out vec3 normalV;
  out vec2 screenUV;
  out float along;
  mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
- void main(){
- float u=param.x,v=param.y,k=param.z;
+ vec3 petal(float u,float v,float k){
  float a=k*0.523599+.052*sin(3.4*k)+mouse.x*.14+.027*sin(clock);
  float pulse=sin(clock*1.2+2.4*k+u*2.);
  float len=.77+.15*cos(k*3.2)+.06*pulse;
@@ -215,19 +216,27 @@ function glass(canvas,image){
  vec3 p=vec3(.115+u*len,curve*v*(.145+.065*u)+sin(u*4.)*.04,0.);
  p.z=.18*curve*(1.-v*v)+.052*cos(5.*u+v*2.+clock+k)+.07*v*sin(k)+.12*u*u*mouse.y;
  p.xy=turn(a)*p.xy;p.xz=turn(mouse.x*.24)*p.xz;p.yz=turn(mouse.y*.26)*p.yz;
+ return p;
+ }
+ void main(){
+ float u=param.x,v=param.y,k=param.z;
+ vec3 p=petal(u,v,k);
+ vec3 du=petal(min(1.,u+.004),v,k)-petal(max(0.,u-.004),v,k);
+ vec3 dv=petal(clamp(u,.004,.996),v+.004,k)-petal(clamp(u,.004,.996),v-.004,k);
+ normalV=normalize(cross(du,dv));
  point=p;along=u;screenUV=origin+p.xy*radius/viewport/(1.-.35*p.z);
  gl_Position=vec4(screenUV*2.-1.,-p.z,1.);
  }`);
  compile(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
- in vec3 point;
+ in vec3 point;in vec3 normalV;
  in vec2 screenUV;
  in float along;
  uniform vec2 crop,offset,mouse;
  uniform sampler2D env;
  out vec4 color;
  void main(){
- vec3 n=normalize(cross(dFdx(point),dFdy(point)));
+ vec3 n=normalize(normalV);if(n.z<0.)n=-n;
  vec3 eye=normalize(vec3(point.xy*.24,-1.));
  vec3 r=reflect(eye,n);
  vec3 refr=refract(eye,n,0.69);
@@ -236,7 +245,7 @@ function glass(canvas,image){
  vec3 light=vec3(texture(env,uv+refr.xy*.100).r,texture(env,uv+refr.xy*.090).g,texture(env,uv+refr.xy*.076).b);
  float spec=pow(max(dot(r,normalize(vec3(.24+mouse.x*.21,.58+mouse.y*.24,1.))),0.),34.);
  float edge=pow(1.-abs(dot(n,eye)),2.);
- float opacity=smoothstep(0.,.25,along)*(1.-smoothstep(.81,1.,along));
+ float opacity=smoothstep(.12,.36,along)*(1.-smoothstep(.81,1.,along));
  color=vec4(mix(light,reflectColor,.25+edge*.68)+spec*.91+edge*.14,opacity*(.24+edge*.5+spec*.25+length(mouse)*.10));
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);

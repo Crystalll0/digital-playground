@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r50'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r50';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r51'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r51';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -101,7 +101,7 @@ function conveyor(){
  const prior=cleanup;cleanup=()=>{cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();prior()}
 }
 
-function home(){return `<main class="home typeHome"><div class="haloRoom" aria-hidden="true"></div>
+function home(){return `<main class="home typeHome">
  <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span></small>
  <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span></h1>
 
@@ -1497,380 +1497,216 @@ function render(keep=false){
  if(!keep&&!part)inviteScroll(view);
  if(!still)animatePage()
  else if(view==='home'&&$('.letters')){
-  const old=cleanup,stop=lightType($('.letters'),true);
+  const old=cleanup,stop=pixelType($('.letters'),true);
   cleanup=()=>{stop();old()}
  }
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);
-// Preserve a single accessible name and use one light source across all glyphs.
-function lightType(heading,freeze=false){
- const words=[...heading.children],glyphs=[];
- for(const word of words){
-  const chars=Array.from(word.textContent,ch=>{
-   const node=document.createElement('i');
-   node.textContent=ch;
-   glyphs.push({node,word,shift:0});
-   return node
+// A hand-drawn 21-unit alphabet. Rows are spans [left,right), in square units.
+function pixelRows(){
+ const letters={};
+ function glyph(c,w,...bands){
+  const rows=[];
+  for(const [n,...runs] of bands)for(let j=0;j<n;j++)rows.push(runs);
+  letters[c]={w,rows}
+ }
+ glyph('C',11,[1,2,9],[1,1,10],[2,0,11],[4,0,4,7,11],[5,0,4],
+  [4,0,4,7,11],[2,0,11],[1,1,10],[1,2,9]);
+ glyph('R',11,[1,0,9],[1,0,10],[2,0,11],[5,0,4,7,11],[1,0,10],
+  [1,0,9],[1,0,8],[2,0,9],[2,0,4,5,10],[2,0,4,6,11],[3,0,4,7,11]);
+ glyph('Y',12,[6,0,4,8,12],[2,1,5,7,11],[2,2,10],[2,3,9],[9,4,8]);
+ glyph('S',11,[1,2,9],[1,1,10],[2,0,11],[3,0,4,7,11],[1,0,4],
+  [1,0,6],[1,1,8],[1,2,9],[1,3,10],[1,5,11],[1,7,11],
+  [3,0,4,7,11],[2,0,11],[1,1,10],[1,2,9]);
+ glyph('T',12,[4,0,12],[17,4,8]);
+ glyph('A',11,[1,2,9],[1,1,10],[2,0,11],[7,0,4,7,11],[4,0,11],[6,0,4,7,11]);
+ glyph('L',10,[17,0,4],[4,0,10]);
+ glyph('H',11,[8,0,4,7,11],[4,0,11],[9,0,4,7,11]);
+ glyph('E',10,[4,0,10],[4,0,4],[4,0,9],[5,0,4],[4,0,10]);
+ glyph('N',13,[3,0,4,9,13],[2,0,5,9,13],[2,0,6,9,13],[2,0,7,9,13],
+  [2,0,13],[2,0,4,6,13],[2,0,4,7,13],[2,0,4,8,13],[4,0,4,9,13]);
+ return letters
+}
+function pixelType(heading,freeze=false){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)return ()=>{};
+ const alphabet=pixelRows(),words=Array.from(heading.children,w=>w.textContent.trim());
+ if(words.some(w=>Array.from(w).some(ch=>!alphabet[ch])))return ()=>{};
+ canvas.className='pixelName';canvas.setAttribute('aria-hidden','true');
+ const widthOf=s=>Array.from(s).reduce((n,c)=>n+alphabet[c].w+2,-2);
+ const widths=words.map(widthOf),single=widths[0]+6+widths[1];
+ const styles=getComputedStyle(heading),paper=styles.getPropertyValue('--paper').trim()||'#fff9ed';
+ const accent=styles.getPropertyValue('--acid').trim()||'#d9ff50';
+ const ink=styles.getPropertyValue('--ink').trim()||'#110f1a';
+ let tiles=[],falling=[],step=1,originX=0,originY=0,frame=0,last=0,time=0;
+ let tip=null,hold=0,nextIdle=3.1,first=true,disposed=false,dimensions='';
+ const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
+ function build(){
+  const box=heading.getBoundingClientRect(),wrap=styles.flexDirection==='column';
+  if(!box.width||!box.height)return;
+  const ratio=Math.min(2.5,window.devicePixelRatio||1,3200/box.width);
+  const key=[box.width,box.height,ratio,wrap].join('/');
+  if(key===dimensions)return;
+  dimensions=key;
+  canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
+  step=Math.min((canvas.width-2)/(wrap?widths[0]:single),canvas.height/(wrap?52:27));
+  originX=canvas.width/2;originY=(canvas.height-step*(wrap?46:21))/2;
+  tiles=[];falling=[];tip=null;hold=0;
+  let seed=87;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  words.forEach((word,row)=>{
+   let x=wrap?-widths[row]/2:-single/2+(row?widths[0]+6:0);
+   const y=wrap?row*25:0;
+   for(const ch of word){
+    const {w,rows}=alphabet[ch];
+    rows.forEach((runs,r)=>{
+     for(let i=0;i<runs.length;i+=2)for(let col=runs[i];col<runs[i+1];col++){
+      const n=rand(),key=rand();
+      tiles.push({x:x+col,y:y+r,row:r,key,n,dx:0,dy:0,vx:0,vy:0,flight:null,
+       next:0,entry:first&&!freeze&&n<.12?.29+.21*key+.14*(x+single/2)/single:0})
+     }
+    });
+    x+=w+2
+   }
   });
-  word.replaceChildren(...chars)
+  first=false;paint();
+  heading.classList.add('pixelReady')
  }
- heading.classList.add('flowType');
- let w=0,h=0,left=0,top=0,x=0,y=0,u=0,v=0,power=0,clock=0,last=0,hold=0,raf=0;
- let dirty=true,disposed=false;
- // Sample real type contours only on font/layout changes. The live text stays selectable.
- const veil=document.createElement('canvas'), brush=veil.getContext?.('2d');
- const rim=36, dust=[];
- veil.className='typeDust';veil.setAttribute('aria-hidden','true');
- if(brush)heading.append(veil);
- // Keep native text as the layout and accessibility source. Canvas is purely optical.
- let frozenFrame=0,prepared='',loaded=false;
- const room=heading.closest?.('.typeHome')?.querySelector('.haloRoom');
- function cutGlass(cells){
-  if(!document.fonts||!loaded||!w||!h)return;
-  const cs=getComputedStyle(heading),em=parseFloat(cs.fontSize);
-  // Bound the maximum number of pixels even on a high-DPI monitor.
-  const scale=Math.min(2.5,Math.max(1.25,window.devicePixelRatio||1),300/em);
-  const token=[em,scale,w,h,cs.fontFamily].join('/');
-  if(token===prepared)return;
-  prepared=token;
-  for(const [i,g] of glyphs.entries()){
-   const cell=cells[i],src=g.node.textContent;
-   const W=Math.ceil(scale*(cell.width+.08*em)),H=Math.ceil(scale*(cell.height+.16*em)),E=scale*em;
-   const glass=document.createElement('canvas');
-   glass.width=W;glass.height=H;glass.setAttribute('aria-hidden','true');
-   glass.className='prismFace';
-   const ctx=glass.getContext('2d',{willReadFrequently:true});
-   if(!ctx)return;
-   ctx.font=cs.fontWeight+' '+E+'px '+cs.fontFamily;
-   const metric=ctx.measureText(src);
-   const baseline=(metric.fontBoundingBoxAscent-metric.fontBoundingBoxDescent)/2||E*.36;
-   ctx.fillText(src,.1*E,H/2+baseline);
-   const frame=ctx.getImageData(0,0,W,H);
-   g.em=em;
-   const paint=opticalField(W,H,E,frame.data,i,g.cx/em);
-   g.redraw=(clock,heat,px,py)=>{
-    paint(frame.data,clock,heat,px,py);
-    ctx.putImageData(frame,0,0)
-   };
-   g.redraw(clock,0,0,0);
-   g.glass?.remove();g.glass=glass;
-   g.node.append(glass);g.node.classList.add('cutGlass');g.next=0
+ // A few displaced tiles detach, fall into short stacks, then fly back home.
+ function drop(t,side,idle){
+  const x=Math.round((t.x+side*2.6)/3)*3+(t.key<.23?side:0);
+  const floor=t.y-t.row+22;
+  let level=0;
+  for(const f of falling)if(f.x===x&&f.floor===floor&&time-f.start<.55)level++;
+  if(level>=3||Math.abs(x+0.5)*step>originX-step/2)return;
+  const f={x,floor,y:floor-level,start:time,span:.31+.18*t.n,side,idle};
+  falling.push(f);t.flight=f;t.next=time+1.12
+ }
+ function disturb(a,b){
+  const vx=b.x-a.x,vy=b.y-a.y,len=vx*vx+vy*vy;
+  for(const t of tiles){
+   if(t.flight)continue;
+   const p=len?clamp(((t.x-a.x)*vx+(t.y-a.y)*vy)/len):0;
+   const dx=t.x-a.x-p*vx,dy=t.y-a.y-p*vy,d=dx*dx+dy*dy;
+   if(d>23||time<t.next)continue;
+   const side=dx===0?(t.key>.5?1:-1):Math.sign(dx);
+   const kick=(1-d/23)*(1-d/23);
+   t.vx=side*(16+32*t.n)*kick+Math.max(-14,Math.min(14,vx*3))*kick;
+   t.vy=(dy>0?12:-24)*kick;
+   t.next=time+.18;
+   if(d<10&&t.n<.26&&falling.length<34)drop(t,side,false)
   }
  }
- function refract(){
-  for(const g of glyphs){
-   if(!g.redraw)continue;
-   const dx=(x-g.cx)/g.em,dy=(y-g.cy-g.shift)/g.em;
-   const heat=power*Math.exp(-.85*dx*dx-.64*dy*dy);
-   if(clock<g.next&&heat<.02&&g.heat<.02)continue;
-   g.redraw(clock,heat,dx,dy);g.next=clock+.09;g.heat=heat
+ function tick(now){
+  frame=0;
+  if(disposed||freeze||document.hidden)return;
+  if(screenBox.open||scrollY>innerHeight){last=0;return}
+  const dt=last?Math.min(.04,(now-last)/1000):.016;
+  last=now;time+=dt;
+  if(tip&&now>hold)tip=null;
+  if(!tip&&time>=nextIdle){
+   const seed=tiles[Math.floor(Math.random()*tiles.length)];
+   if(seed)for(const t of tiles){
+    if(!t.flight&&Math.abs(t.x-seed.x)<2&&Math.abs(t.y-seed.y)<2&&t.n<.7)drop(t,t.key>.5?1:-1,true)
+   }
+   nextIdle=time+4.3
   }
-  if(room){
-   room.style.transform='translate3d('+((x/w-.5)*power*3).toFixed(2)+'%,'+((y/h-.5)*power*2+Math.min(90,scrollY*.16)/innerHeight*100).toFixed(2)+'%,0)'
-  }
- }
- function scatter(box,cells){
-  dust.length=0;
-  if(!brush||!w||!h)return;
-  const density=Math.min(2,window.devicePixelRatio||1,2400/(w+rim*2));
-  veil.width=Math.ceil((w+2*rim)*density);veil.height=Math.ceil((h+2*rim)*density);
-  brush.setTransform(density,0,0,density,rim*density,rim*density);
-  const mask=document.createElement('canvas'),sample=mask.getContext('2d',{willReadFrequently:true});
-  if(!sample)return;
-  const font=getComputedStyle(heading),size=parseFloat(font.fontSize);
-  const scale=Math.min(.85,140/size);
-  const side=mask.width=mask.height=Math.ceil(1.35*size*scale)+12;
-  sample.font=font.fontWeight+' '+(size*scale)+'px '+font.fontFamily;
-  const edges=new Map();
-  for(const [i,g] of glyphs.entries()){
-   const ch=g.node.textContent;
-   if(!edges.has(ch)){
-    sample.clearRect(0,0,side,side);
-    const metric=sample.measureText(ch);
-    const base=(metric.fontBoundingBoxAscent-metric.fontBoundingBoxDescent)/2||size*scale*.37;
-    sample.fillText(ch,4,side/2+base);
-    const pixels=sample.getImageData(0,0,side,side).data, contour=[];
-    for(let j=1;j<side-1;j++)for(let k=1;k<side-1;k++){
-     const idx=4*(j*side+k)+3;
-     if(pixels[idx]<120)continue;
-     const dx=pixels[idx-4]-pixels[idx+4],dy=pixels[idx-4*side]-pixels[idx+4*side];
-     if(Math.abs(dx)+Math.abs(dy)>105)contour.push([(k-4)/scale,(j-side/2)/scale,Math.atan2(dy,dx)])
+  let moving=time<.72||!!tip||falling.length>0;
+  const friction=Math.exp(-14*dt);
+  for(const t of tiles){
+   let tx=0,ty=0;
+   if(tip){
+    const dx=t.x-tip.x,dy=t.y-tip.y,dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<7){
+     const mag=(1-dist/7)**2*(3+t.key*1.2)/(dist+.48);
+     tx=dx*mag;ty=dy*mag
     }
-    edges.set(ch,contour)
    }
-   const pool=edges.get(ch);
-   if(!pool.length)continue;
-   const count=Math.min(54,Math.max(20,Math.round(size*.21)));
-   for(let n=0;n<count;n++){
-    const [px,py,angle]=pool[Math.floor(Math.random()*pool.length)];
-    const a=angle+(Math.random()-.5)*1.1;
-    dust.push({g,x:cells[i].left-box.left+size*.06+px,y:g.cy+py,
-     nx:Math.cos(a),ny:Math.sin(a),phase:Math.random(),rate:.14+Math.random()*.19,
-     drift:Math.random(),radius:.42+Math.random()*.79,
-     color:Math.random()<.08?'#deff82':(i<7?'#fff9ee':'#c8baff')})
-   }
+   t.vx=(t.vx+(tx-t.dx)*175*dt)*friction;
+   t.vy=(t.vy+(ty-t.dy)*175*dt)*friction;
+   t.dx+=t.vx*dt;t.dy+=t.vy*dt;
+   if(Math.abs(t.dx)+Math.abs(t.dy)+Math.abs(t.vx)+Math.abs(t.vy)>.035)moving=true;
+   else{t.dx=0;t.dy=0;t.vx=0;t.vy=0}
+  }
+  if(falling.length)falling=falling.filter(f=>time-f.start<1);
+  paint();
+  if(moving)schedule();
+  else{
+   last=0;
+   const delay=Math.max(0,nextIdle-time);
+   wake=setTimeout(()=>{time=nextIdle;schedule()},delay*1000)
   }
  }
- function floatDust(){
-  if(!brush)return;
-  brush.clearRect(-rim,-rim,w+2*rim,h+2*rim);
-  const reach=Math.max(70,Math.min(180,h*.56));
-  for(const p of dust){
-   const t=(p.phase+clock*p.rate)%1;
-   const near=power*Math.max(0,1-((x-p.x)**2+(y-p.y)**2)/(reach**2));
-   if(p.drift<.48&&near<.02)continue;
-   const wind=Math.sin(clock*1.7+12*p.phase+2*t);
-   const spread=t*(5+13*p.drift+near*30);
-   const px=p.x+spread*p.nx+wind*t*5;
-   const py=p.y+p.g.shift+spread*p.ny-(5+near*12)*t;
-   brush.globalAlpha=Math.sin(Math.PI*t)*(.32+.23*p.drift+near*.4);
-   brush.fillStyle=p.color;brush.beginPath();
-   brush.arc(px,py,p.radius*(.9+near*.58),0,Math.PI*2);brush.fill()
-  }
- }
- function layout(){
-  const box=heading.getBoundingClientRect();
-  left=box.left;top=box.top+scrollY;w=box.width;h=box.height;
-  const rects=words.map(word=>word.getBoundingClientRect());
-  const cells=glyphs.map(g=>g.node.getBoundingClientRect());
-  glyphs.forEach((g,i)=>{
-   const b=rects[words.indexOf(g.word)],r=cells[i];
-   g.cx=r.left-left+r.width/2;g.cy=b.top-box.top+b.height/2;g.size=b.height;
-   g.node.style.setProperty('--offset',(b.left-r.left).toFixed(2)+'px');
-   g.node.style.setProperty('--wordWidth',b.width.toFixed(2)+'px');
-   g.node.style.setProperty('--rowY',(b.top-box.top).toFixed(2)+'px');
-   g.node.style.setProperty('--rowX',(b.left-left).toFixed(2)+'px')
-  });
-  cutGlass(cells);
-  if(!freeze)scatter(box,cells);
-  if(!last){x=w*.76;y=h*.58}
-  dirty=false
- }
- // A short stroke, sampled in heading coordinates. Keep native pan and pinch gestures.
- const ns='http://www.w3.org/2000/svg',pen=document.createElementNS(ns,'svg');
- pen.setAttribute('class','inkTrace');
- pen.setAttribute('aria-hidden','true');
- const nib=document.createElementNS(ns,'circle');
- const strokes=Array.from({length:14},(_,i)=>{
-  const path=document.createElementNS(ns,'path');
-  path.setAttribute('stroke',i<5?'#c6afff':i<10?'#f2ecff':'#d9ff50');
-  path.setAttribute('stroke-width',(.42+.18*i).toFixed(2));
-  pen.append(path);return path
- });
- nib.setAttribute('fill','#f4ffbb');
- pen.append(nib);heading.append(pen);
- let points=[],inked=false;
- function trace(px,py,time,down){
-  const p=points[points.length-1],distance=p?Math.hypot(px-p.x,py-p.y):0;
-  if(!p||down||time-p.t>120||distance>Math.min(160,w*.36))points=[];
-  else if(distance<1.5)return;
-  points.push({x:px,y:py,t:time});
-  if(points.length>48)points.shift()
- }
- function drawTrace(now){
-  if(!points.length&&!inked)return;
-  while(points.length&&now-points[0].t>340)points.shift();
-  inked=points.length>0;
-  if(!inked){pen.style.opacity=0;return}
-  const end=points[points.length-1],fade=Math.max(0,1-(now-end.t)/340);
-  pen.style.opacity=(fade*fade).toFixed(2);
-  nib.setAttribute('cx',end.x);nib.setAttribute('cy',end.y);nib.setAttribute('r',3*fade);
-  let pos=points.length-1,p=end,len=0;
-  const step=Math.min(10,w*.018);
-  for(let i=strokes.length-1;i>=0;i--){
-   const path=strokes[i];
-   let remaining=step,d='M'+p.x.toFixed(1)+' '+p.y.toFixed(1);
-   while(remaining>0&&pos>0){
-    const q=points[pos-1],dist=Math.hypot(q.x-p.x,q.y-p.y);
-    if(dist<=remaining){pos--;p=q;remaining-=dist}
-    else{const f=remaining/dist;p={x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,t:p.t+(q.t-p.t)*f};remaining=0}
-    d+='L'+p.x.toFixed(1)+' '+p.y.toFixed(1)
+ function paint(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // Snap shared boundaries to device pixels, keeping the strokes solid.
+  const draw=(x,y,color)=>{
+   const l=Math.round(originX+step*x),u=Math.round(originY+step*y);
+   const w=Math.round(originX+step*(x+1))-l,h=Math.round(originY+step*(y+1))-u;
+   ctx.fillStyle=color;ctx.fillRect(l,u,w,h);
+   if(step>=6){
+    ctx.fillStyle=ink;ctx.globalAlpha=.09;
+    ctx.fillRect(l,u,w,1);ctx.fillRect(l,u,1,h);ctx.globalAlpha=1
    }
-   len+=step-remaining;
-   path.setAttribute('d',d);
-   path.setAttribute('opacity',Math.max(0,(1-len/(step*15))*(1-(end.t-p.t)/340)).toFixed(2))
+  };
+  const loose=[];
+  for(const t of tiles){
+   const f=t.flight;
+   if(f){
+    const age=time-f.start;
+    if(age<.94){
+     const p=clamp(age/f.span),back=ease(clamp((age-.59)/.35));
+     const x=t.x+(f.x-t.x)*(1-(1-p)**3)*(1-back);
+     const y=t.y+((f.y-t.y)*p*p-2.6*p*(1-p))*(1-back);
+     loose.push([x,y,(t.key<.45||f.idle)&&age<.79?accent:paper]);continue
+    }
+    t.flight=null
+   }
+   if(time<t.entry){
+    const p=clamp(time/t.entry);
+    draw(t.x,t.y-(1-p*p)*(2+5*t.key),t.key<.035?accent:paper)
+   }else draw(t.x+t.dx,t.y+t.dy,paper)
   }
+  for(const tile of loose)draw(...tile)
+ }
+ let wake=0;
+ function schedule(){
+  if(disposed||freeze||frame)return;
+  clearTimeout(wake);frame=requestAnimationFrame(tick)
  }
  function point(e){
-  if(screenBox.open||!e.isPrimary)return;
-  if(dirty)layout();
-  u=e.clientX-left;v=e.clientY+scrollY-top;
-  trace(u,v,performance.now(),e.type==='pointerdown');
-  hold=performance.now()+(e.pointerType==='touch'?850:1800)
+  if(!e.isPrimary||screenBox.open)return;
+  const box=heading.getBoundingClientRect();
+  const pos={x:((e.clientX-box.left)*canvas.width/box.width-originX)/step-.5,
+   y:((e.clientY-box.top)*canvas.height/box.height-originY)/step-.5};
+  const now=performance.now(),prev=tip&&now<hold&&e.type!=='pointerdown'?tip:pos;
+  disturb(prev,pos);tip=pos;hold=now+(e.pointerType==='touch'?450:1150);
+  nextIdle=time+4.3;schedule()
  }
- function release(e){if(e.type==='pointercancel'||e.pointerType!=='touch')hold=0}
- function tick(now){
-  if(disposed)return;
-  raf=requestAnimationFrame(tick);
-  const active=now<hold;
-  if(document.hidden||screenBox.open||scrollY>innerHeight||now-last<(active||power>.05?14:32))return;
-  const dt=Math.min(.05,(now-last)/1000);
-  if(dirty)layout();
-  last=now;clock+=dt;
-  drawTrace(now);
-  const follow=1-Math.exp(-dt*14);
-  if(active){if(power<.01){x=u;y=v}else{x+=(u-x)*follow;y+=(v-y)*follow}}
-  power+=((active?1:0)-power)*(1-Math.exp(-dt*(active?11:4.8)));
-  if(!prepared)heading.style.setProperty('--tx',x.toFixed(1)+'px');
-  if(!prepared)heading.style.setProperty('--ty',y.toFixed(1)+'px');
-  if(!prepared)heading.style.setProperty('--light',power.toFixed(3));
-  glyphs.forEach((g,i)=>{
-   const dx=(g.cx-x)/g.size,dy=(g.cy-y)/g.size;
-   const lift=power*Math.exp(-1.8*dx*dx-3.3*dy*dy);
-   const wave=Math.min(2,g.size*.009)*Math.sin(clock*1.23-i*.59);
-   const target=wave-lift*Math.min(14,g.size*.062);
-   g.shift+=(target-g.shift)*(1-Math.exp(-dt*(target<g.shift?18:8.4)));
-   g.node.style.transform='translateY('+g.shift.toFixed(2)+'px)'
-  })
-  refract();floatDust()
+ function release(){tip=null;schedule()}
+ function resume(){if(!document.hidden&&scrollY<=innerHeight&&!screenBox.open)schedule()}
+ const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release,pointerup:release};
+ const resize=()=>{if(!disposed){build();schedule()}};
+ heading.append(canvas);build();
+ let ro;
+ if(window.ResizeObserver){ro=new ResizeObserver(resize);ro.observe(heading)}
+ else window.addEventListener('resize',resize);
+ if(!freeze){
+  for(const [key,handler] of Object.entries(events))heading.addEventListener(key,handler,{passive:true});
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('scroll',resume,{passive:true});screenBox.addEventListener('close',resume);
+  schedule()
  }
- const invalidate=()=>{
-  dirty=true;points=[];
-  if(freeze&&!disposed&&!frozenFrame)frozenFrame=requestAnimationFrame(()=>{frozenFrame=0;if(!disposed)layout()})
- };
- const ro=window.ResizeObserver?new ResizeObserver(invalidate):null;
- ro?.observe(heading);words.forEach(w=>ro?.observe(w));
- document.fonts?.ready.then(()=>{if(disposed)return;loaded=true;invalidate()});
- const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release};
- if(freeze)invalidate();
- else{
-  for(const [event,fn] of Object.entries(events))heading.addEventListener(event,fn,{passive:true});
-  raf=requestAnimationFrame(tick)
- }
- return ()=>{disposed=true;cancelAnimationFrame(frozenFrame);veil.remove();pen.remove();ro?.disconnect();cancelAnimationFrame(raf);
-  for(const [event,fn] of Object.entries(events))heading.removeEventListener(event,fn)
+ return ()=>{
+  disposed=true;clearTimeout(wake);cancelAnimationFrame(frame);ro?.disconnect();
+  window.removeEventListener('resize',resize);
+  for(const [key,handler] of Object.entries(events))heading.removeEventListener(key,handler);
+  window.removeEventListener('scroll',resume);document.removeEventListener('visibilitychange',resume);
+  screenBox.removeEventListener('close',resume);canvas.remove();heading.classList.remove('pixelReady')
  }
 }
-// Build a bevel from the font's actual coverage. Store optical coordinates once per size.
-// A small environment map is sampled through the front, chamfer and back wall.
-function opticalField(W,H,E,mask,index,center=index*.425){
- const n=W*H,d=new Float32Array(n),bend=new Float32Array(n);
- const clamp=a=>Math.max(0,Math.min(1,a)),half=Math.sqrt(2);
- for(let k=0;k<n;k++)d[k]=mask[4*k+3]===255?1e4:mask[4*k+3]/255;
- for(let j=1;j<H-1;j++)for(let k=j*W+1;k<(j+1)*W-1;k++)
-  if(d[k]>1)d[k]=Math.min(d[k],1+d[k-1],1+d[k-W],half+d[k-W-1],half+d[k-W+1]);
- for(let j=H-2;j>0;j--)for(let k=(j+1)*W-2;k>j*W;k--)
-  if(d[k]>1)d[k]=Math.min(d[k],1+d[k+1],1+d[k+W],half+d[k+W-1],half+d[k+W+1]);
- const r=Math.max(1,Math.round(E*.009));
- // Low-pass the normals, retaining the sharp silhouette.
- for(let j=0;j<H;j++){
-  let sum=0;
-  for(let x=-r;x<W;x++){
-   const k=j*W+x;
-   if(x+r<W)sum+=d[k+r];if(x-r>0)sum-=d[k-r-1];
-   if(x>=0)bend[k]=sum/(2*r+1)
-  }
- }
- const z=new Float32Array(n);
- for(let x=0;x<W;x++){
-  let sum=0;
-  for(let y=-r;y<H;y++){
-   const k=y*W+x;
-   if(y+r<H)sum+=bend[k+r*W];if(y-r>0)sum-=bend[k-(r+1)*W];
-   if(y>=0)z[k]=sum/(2*r+1)
-  }
- }
- // Store only covered pixels. Alpha is the optical density of the glass,
- // independent of glyph coverage. The moving background remains visible.
- const offset=new Uint32Array(n),rgba=new Uint8ClampedArray(n*4);
- const rayX=new Int16Array(n),rayY=new Int16Array(n),gain=new Uint8Array(n);
- const drop=Math.max(2,Math.round(E*.025)),side=Math.round(E*.007);
- const violet=index>=7,peak=(a,b)=>1/(1+(a/b)**2);
- const bevel=Math.max(3/E,.033),thin=Math.max(.0028,.66/E);
- let count=0;
- for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
-  const k=y*W+x,back=k-drop*W-side,mid=k-(drop>>1)*W-(side>>1);
-  const m=d[k]?k:d[back]?back:d[mid]?mid:-1;
-  if(m<0)continue;
-  const wall=m!==k,coverage=clamp(Math.max(d[k],d[back]||0,d[mid]||0));
-  const depth=d[m]/E,t=clamp(depth/bevel);
-  const gx=z[m-1]-z[m+1],gy=z[m-W]-z[m+W],norm=Math.sqrt(gx*gx+gy*gy)||1;
-  const nx=gx/norm,ny=gy/norm;
-  const a=(x-W/2)/E,b=(y-H/2)/E;
-  // A rounded edge bends the light more than the open, nearly flat face.
-  const turn=wall?.88:(1-t)*(1-t)*1.05;
-  const u=center+a+.16*nx*turn,v=b+.22*ny*turn;
-  const curve=v+.34*Math.sin(1.62*u-.83)-.045;
-  const cross=v-.27*Math.cos(1.86*u+.56)+.095;
-  const mist=peak(curve,.125),band=peak(cross,.064);
-  const line=peak(curve-.058,.006)*.19+peak(cross+.027,.009)*.14;
-  const incidence=clamp(.52-.36*nx-.4*ny);
-  const rim=peak(depth-.003,thin);
-  const catchLight=clamp(.48+.28*Math.sin(u*5.4+v*6+nx*2)+.24*incidence+.25*mist);
-  const inner=peak(depth-bevel*.92,thin*1.12);
-  const glint=peak(curve,.048)+.75*peak(cross,.085);
-  const reflected=peak(t-.37,.19)*(.22+.4*incidence+.36*glint);
-  const seam=peak((d[back]||0)/E-.002,thin)*.38;
-  let shine=(.47+.61*catchLight)*rim+(.19+.36*catchLight)*inner+reflected*(.46+.55*catchLight)+.62*seam+line;
-  let density=.16+.13*mist+.12*band+.08*peak(b+.4,.12)+.04*Math.cos(u*3.7+b*4);
-  let light=.74+.09*mist+.1*band;
-  let tint=violet?.76:.24;
-  if(wall){
-   shine=(.38+.48*catchLight)*rim+.38*glint+.19*peak(depth-.013,.004);
-   density=.34;light=.26;tint=.85
-  }else if(t<1){
-   const shadow=peak(t-.68,.16);
-   density+=.24*(1-t)+.29*shadow;
-   light-=.63*shadow+.16*(1-t);
-   tint+=.25*shadow
-  }
-  const cold=peak(curve+.04,.063)+turn*.48*(1-ny);
-  const warm=peak(cross-.054,.056)+turn*.41*(1+nx);
-  const j=count++,q=j*4;
-  offset[j]=k*4;
-  rgba[q]=255*(light*(1-.26*tint)+.38*shine+.19*warm-.17*cold);
-  rgba[q+1]=255*(light*(1-.43*tint)+.42*shine+.1*cold-.08*warm);
-  rgba[q+2]=255*(light+.32*shine+.23*tint+.18*cold);
-  rgba[q+3]=255*coverage*clamp(density+shine*.82);
-  rayX[j]=Math.round(512*(a+.17*nx*turn+.025*Math.sin(v*6+u*2)));
-  rayY[j]=Math.round(512*(b+.24*ny*turn+.047*Math.sin(4*u+v*3)));
-  gain[j]=255*coverage*clamp(.31+.43*turn+.32*inner+.14*mist+.13*band)
- }
- // Split a single spot of white light into three slightly offset lobes.
- // Keep the wavelength order fixed while the pointer moves across the bevel.
- const lut=new Float32Array(2049*3);
- for(let i=-1024;i<=1024;i++){
-  const s=i/512,p=(i+1024)*3;
-  lut[p]=Math.exp(-((s-.067)**2)/.014);
-  lut[p+1]=Math.exp(-((s+.013)**2)/.012);
-  lut[p+2]=Math.exp(-((s+.084)**2)/.017)
- }
- return (pixels,clock,heat,px,py)=>{
-  const cx=px*512,cy=py*512;
-  const drift=512*(.38*Math.sin(clock*.55+center*1.36));
-  if(heat<.004){
-   // No pointer nearby: skip all dispersion and distance calculations.
-   for(let j=0;j<count;j++){
-    const k=offset[j],q=j*4;
-    const sparkle=gain[j]*.058/(1+(.74*rayX[j]+.67*rayY[j]-drift)**2*.00041);
-    pixels[k]=rgba[q]+sparkle;
-    pixels[k+1]=rgba[q+1]+sparkle;
-    pixels[k+2]=rgba[q+2]+sparkle;
-    pixels[k+3]=rgba[q+3]+sparkle
-   }
-   return
-  }
-  const aim=.74*cx+.67*cy;
-  for(let j=0;j<count;j++){
-   const k=offset[j],q=j*4,x=rayX[j],y=rayY[j];
-   const dx=x-cx,dy=y-cy;
-   const spot=heat/(1+(dx*dx+dy*dy)*.000026);
-   const plane=.74*x+.67*y;
-   const s=Math.round(plane-aim);
-   const p=3*Math.min(2048,Math.max(0,s+1024));
-   const sparkle=gain[j]*.058/(1+(plane-drift)**2*.00041);
-   const glow=gain[j]*spot*1.36;
-   const r=lut[p],g=lut[p+1],b=lut[p+2];
-   pixels[k]=rgba[q]+sparkle+glow*(.56*r-.21*b+.11*spot);
-   pixels[k+1]=rgba[q+1]+sparkle+glow*(.37*g+.13*b-.14*r+.09*spot);
-   pixels[k+2]=rgba[q+2]+sparkle+glow*(.53*b-.22*r+.09*spot);
-   pixels[k+3]=rgba[q+3]+sparkle+glow*(.24*r+.18*g+.25*b+.27*spot)
-  }
- }
-}
-
 function animatePage(){
- const old=cleanup,letters=$('.letters'),stopType=letters?lightType(letters):null;
+ const old=cleanup,letters=$('.letters'),stopType=letters?pixelType(letters):null;
  const panels=Array.from(shell.querySelectorAll('.panel'));
  let nodes=Array.from(document.querySelectorAll('.project,.film,.spread,.portrait,.frames figure,.cvGroup,.otherReels'));
  let scrollFrame=0;

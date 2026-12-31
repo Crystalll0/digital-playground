@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r46'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r46';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r47'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r47';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -1542,10 +1542,56 @@ function lightType(heading){
   if(!last){x=w*.76;y=h*.58}
   dirty=false
  }
+ // A short stroke, sampled in heading coordinates. Keep native pan and pinch gestures.
+ const ns='http://www.w3.org/2000/svg',pen=document.createElementNS(ns,'svg');
+ pen.setAttribute('class','inkTrace');
+ pen.setAttribute('aria-hidden','true');
+ const nib=document.createElementNS(ns,'circle');
+ const strokes=Array.from({length:14},(_,i)=>{
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('stroke',i<5?'#c6afff':i<10?'#f2ecff':'#d9ff50');
+  path.setAttribute('stroke-width',(.42+.18*i).toFixed(2));
+  pen.append(path);return path
+ });
+ nib.setAttribute('fill','#f4ffbb');
+ pen.append(nib);heading.append(pen);
+ let points=[],inked=false;
+ function trace(px,py,time,down){
+  const p=points[points.length-1],distance=p?Math.hypot(px-p.x,py-p.y):0;
+  if(!p||down||time-p.t>120||distance>Math.min(160,w*.36))points=[];
+  else if(distance<1.5)return;
+  points.push({x:px,y:py,t:time});
+  if(points.length>48)points.shift()
+ }
+ function drawTrace(now){
+  if(!points.length&&!inked)return;
+  while(points.length&&now-points[0].t>340)points.shift();
+  inked=points.length>0;
+  if(!inked){pen.style.opacity=0;return}
+  const end=points[points.length-1],fade=Math.max(0,1-(now-end.t)/340);
+  pen.style.opacity=(fade*fade).toFixed(2);
+  nib.setAttribute('cx',end.x);nib.setAttribute('cy',end.y);nib.setAttribute('r',3*fade);
+  let pos=points.length-1,p=end,len=0;
+  const step=Math.min(10,w*.018);
+  for(let i=strokes.length-1;i>=0;i--){
+   const path=strokes[i];
+   let remaining=step,d='M'+p.x.toFixed(1)+' '+p.y.toFixed(1);
+   while(remaining>0&&pos>0){
+    const q=points[pos-1],dist=Math.hypot(q.x-p.x,q.y-p.y);
+    if(dist<=remaining){pos--;p=q;remaining-=dist}
+    else{const f=remaining/dist;p={x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,t:p.t+(q.t-p.t)*f};remaining=0}
+    d+='L'+p.x.toFixed(1)+' '+p.y.toFixed(1)
+   }
+   len+=step-remaining;
+   path.setAttribute('d',d);
+   path.setAttribute('opacity',Math.max(0,(1-len/(step*15))*(1-(end.t-p.t)/340)).toFixed(2))
+  }
+ }
  function point(e){
   if(screenBox.open||!e.isPrimary)return;
   if(dirty)layout();
   u=e.clientX-left;v=e.clientY+scrollY-top;
+  trace(u,v,performance.now(),e.type==='pointerdown');
   hold=performance.now()+(e.pointerType==='touch'?850:1800)
  }
  function release(e){if(e.type==='pointercancel'||e.pointerType!=='touch')hold=0}
@@ -1557,6 +1603,11 @@ function lightType(heading){
   const dt=Math.min(.05,(now-last)/1000);
   if(dirty)layout();
   last=now;clock+=dt;
+  drawTrace(now);
+  // Pass a single pearl highlight over the name, with a quiet pause between sweeps.
+  const phase=((clock+1.2)%8)/6.4;
+  const sweep=(w+h*.9)*Math.min(1,phase)-h*.29;
+  heading.style.setProperty('--sweep',sweep.toFixed(1)+'px');
   const follow=1-Math.exp(-dt*(active?18:2.1));
   x+=((active?u:w*(.68+.24*Math.sin(clock*.47)))-x)*follow;
   y+=((active?v:h*(h>w*.44 ? .69+.12*Math.sin(clock*.63) : .45+.21*Math.sin(clock*.63)))-y)*follow;
@@ -1573,14 +1624,14 @@ function lightType(heading){
    g.node.style.transform='translateY('+g.shift.toFixed(2)+'px)'
   })
  }
- const invalidate=()=>{dirty=true};
+ const invalidate=()=>{dirty=true;points=[]};
  const ro=window.ResizeObserver?new ResizeObserver(invalidate):null;
  ro?.observe(heading);words.forEach(w=>ro?.observe(w));
  document.fonts?.ready.then(invalidate);
  const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release};
  for(const [event,fn] of Object.entries(events))heading.addEventListener(event,fn,{passive:true});
  raf=requestAnimationFrame(tick);
- return ()=>{disposed=true;ro?.disconnect();cancelAnimationFrame(raf);
+ return ()=>{disposed=true;pen.remove();ro?.disconnect();cancelAnimationFrame(raf);
   for(const [event,fn] of Object.entries(events))heading.removeEventListener(event,fn)
  }
 }

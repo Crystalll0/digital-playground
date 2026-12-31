@@ -247,7 +247,7 @@ function about(){
  </section></main>`
 }
 function reels(){
- return `<main class="page detail reels"><div class="detailTop"><a href="#motion">←　${t('All motion','全部影像')}</a></div>
+ return `<main class="page detail reels"><div class="detailTop"><a href="#motion">←　${t('All motion','全部动态作品')}</a></div>
  <div class="spread">${watch('reel')}
  <article><small class="acid">DEMO REEL　/　00:44</small><h1>${t("SCREEN & PLAY","影像与互动")}</h1><p>${t('A burning playing card, a flower that follows your hand and a miniature wardrobe for pets. A selection of my motion design, interactive websites and AI experiments.','从一张燃烧的纸牌，到随手势盛开的花，再到为宠物设计的 AI 衣橱。这里收录了我的动态作品、互动网站和 AI 创作。')}</p><div class="actions">${launch('reel',triangle+t('Watch reel','播放作品集'))}<a class="btn" href="#playground">${t('Try the projects','体验互动作品')} ↗</a></div></article></div>
  <div class="otherReels"><section><small>00:23</small><h2>${t("Motion reel","动态设计集锦")}</h2>${launch('motion',triangle+t('Watch','播放'),'btn rose')}</section>
@@ -322,7 +322,26 @@ function accordion(e,summary){
  fx.onfinish=()=>{if(el.fx!==fx)return;el.open=opening;delete el.dataset.go;el.fx=null}
 }
 let transition;
-document.addEventListener('pointerdown',()=>transition?.skipTransition?.(),{capture:true,passive:true});
+// The browser may target the root snapshot until the page cut ends.
+let switchIntent;
+document.addEventListener('pointerdown',e=>{
+ switchIntent=null;
+ if(!transition)return;
+ if(!screenBox.open&&e.isPrimary&&e.button===0){
+  for(const el of shell.querySelectorAll('.langs [data-lang]')){
+   const {left,right,top,bottom}=el.getBoundingClientRect();
+   if(e.clientX>=left&&e.clientX<right&&e.clientY>=top&&e.clientY<bottom)
+    switchIntent={lang:el.dataset.lang,x:e.clientX,y:e.clientY,time:e.timeStamp};
+  }
+ }
+ transition.skipTransition?.()
+},{capture:true,passive:true});
+document.addEventListener('pointercancel',()=>{switchIntent=null});
+document.addEventListener('click',e=>{
+ const intent=switchIntent;switchIntent=null;
+ if(!intent||!e.detail||screenBox.open||e.target.closest('button,a')||e.timeStamp-intent.time>750||Math.hypot(e.clientX-intent.x,e.clientY-intent.y)>10)return;
+ shell.querySelector('.langs [data-lang="'+intent.lang+'"]')?.click();
+},true);
 function navigate(){
  if(still||document.hidden||screenBox.open||location.hash.startsWith('#playground/')&&view==='playground')return render();
  const step=pages.indexOf(location.hash.slice(1).split('/')[0])-pages.indexOf(view);
@@ -334,7 +353,10 @@ function navigate(){
  }
  transition?.skipTransition?.();
  transition=document.startViewTransition(()=>render());
- transition.ready.catch(()=>{});
+ const current=transition;
+ current.ready.catch(()=>{});
+ const done=()=>{if(transition===current)transition=null};
+ current.finished.then(done,done);
 }
 function openScreen(key){
  stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='motion'||i==='reel'||i>=16;

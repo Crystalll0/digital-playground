@@ -313,3 +313,54 @@ html:not(.still) .cvGroup h2{translate:calc((1 - var(--reveal,1))*min(15px,3vw))
 ::view-transition,::view-transition-group(root),::view-transition-image-pair(root),::view-transition-old(root),::view-transition-new(root){pointer-events:none}
 .detail article h1.latin{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:-.022em}
 @media(max-width:830px){.about article .actions{margin-top:12px}.cvGroup h2{max-width:96%}.about .email{font-size:clamp(16px,4.85vw,22px)}}
+
+/* Moving covers and project films */
+.detail .spread .poster.watch,.making .watch{display:block;aspect-ratio:16/9;width:100%;border:0;padding:0}
+.watch{background:#100f19;color:white;text-align:left;position:relative}
+.watchCue,.watchTime,.caseBoard span{position:absolute;z-index:2;display:grid;place-items:center;pointer-events:none}
+.watchCue{top:50%;left:50%;translate:-50% -50%;width:clamp(54px,6.1vw,108px);aspect-ratio:1;border:clamp(2px,.19vw,4px) solid currentColor;border-radius:50%;color:white;background:#100d1b41;box-shadow:0 1px 20px #0002;transition:scale .27s var(--e),background-color .25s,color .25s,border .25s}
+.watchCue svg{width:65%;aspect-ratio:1}
+.watchTime{bottom:5%;left:3%;background:#090816c9;font-size:clamp(11px,.89vw,16px);letter-spacing:.02em;font-weight:600;border:1px solid #fff5;padding:.6em 1em;border-radius:3em}
+.watch .thumb:after{display:none}
+.watch:is(:hover,:focus-visible) .watchCue,.caseBoard:is(:hover,:focus-visible) span{background:var(--acid);color:var(--ink);border-color:var(--acid);scale:1.09}
+.watch:active .watchCue{scale:.94}
+.detail p,.about p,.fold p{word-break:normal;line-break:strict;text-wrap:pretty}
+.detail article p,.caseHeading p,.detail article h1,.caseHeading h2,.film strong,.grid strong,.feature strong,.experience summary strong{text-wrap:balance;overflow-wrap:normal;word-break:normal}
+.detail p:lang(zh-Hans),.about p:lang(zh-Hans){letter-spacing:.005em;line-height:1.72}
+.keepEnd{white-space:nowrap}
+.detail .spread article{min-width:0}
+.making .caseBlock+.caseBlock{border-top:1px solid #fff9ed35;margin-top:clamp(42px,6vw,130px);padding-top:clamp(26px,3.6vw,84px)}
+.making .caseHeading h2{max-width:100%;line-height:1.12}
+.making .caseHeading p{margin:0;justify-self:start}
+.caseMedia{display:grid;gap:clamp(12px,1.25vw,30px);grid-template-columns:minmax(0,1fr);margin:clamp(20px,2.6vw,70px) 0}
+.caseMedia .frames{margin:0}
+.caseBoard{border:0;padding:0;position:relative;isolation:isolate;overflow:hidden;display:block;border-radius:clamp(10px,1.1vw,26px);background:#18161f}
+.caseBoard img{display:block;width:100%;height:auto;transition:transform .65s var(--e)}
+.caseBoard span{right:12px;bottom:12px;width:clamp(30px,2.8vw,56px);aspect-ratio:1;border-radius:50%;color:white;border:1px solid #fff8;background:#100d1bb8;font:500 clamp(18px,1.5vw,31px)/1 sans-serif;transition:.24s}
+@media(hover:hover){.caseBoard:hover img{transform:scale(1.018)}}
+.pair .caseMedia,.placements .caseMedia{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.placements .caseBoard:last-child{grid-column:1/-1}
+.asideFilm{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-items:center;gap:5vw}
+.asideFilm .caseHeading{display:grid;grid-template-columns:1fr;gap:1.6em}
+.asideFilm .caseMedia{margin:0}
+.asideFilm .watch:after{display:none}
+.asideFilm .watch .thumb>*{transform:none}
+.portraitFilm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.portraitFilm .watch{max-width:min(44svh,440px);aspect-ratio:9/16;justify-self:center}
+.stage.inspect{display:flex;overflow:auto;overscroll-behavior:contain;align-items:safe center;justify-content:safe center}
+.stage.inspect img{display:block;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.stage.inspect.large img{flex:none;max-width:none;max-height:none;width:max(150%,min(1700px,340vw));cursor:zoom-out}
+.panel .film .thumb>*{transform:scale(calc(1.028 + (1 - var(--unfold,1))*.08)) translateY(calc(var(--shift,0%) * .3));scale:1}
+.films .film .thumb>*,.grid .project .thumb>*{transform:scale(1.027) translateY(calc(var(--shift,0%) * .3))}
+html:not(.still) .panel .film:hover .thumb:after,.film:hover .thumb:after{opacity:.45}
+@media(max-width:830px){
+ .asideFilm,.pair .caseMedia,.placements .caseMedia{grid-template-columns:minmax(0,1fr)}
+ .asideFilm{gap:20px}.asideFilm .caseHeading{gap:12px}
+ .portraitFilm .watch{max-width:min(90vw,42svh)}
+ .detail .spread article h1{line-height:1.15}
+ .making .watch{border-radius:12px}
+ .caseBoard span{right:8px;bottom:8px}
+ .watchTime{font-size:11px;padding:.44em .78em}
+ html:not(.still) .shelf .panel{height:min(calc(92svh - var(--bar)),118vw)}
+ html:not(.still) .panel .film{height:min(calc(88svh - var(--bar)),112vw)}
+}

@@ -260,12 +260,12 @@ const works = [
   {
     "title": "Yellowjackets",
     "tag": "Motion branding",
-    "intro": "A playing card catches fire. A face slips out of focus. For the final season of Yellowjackets, we built a campaign around memories the survivors can’t bury.",
+    "intro": "A burning card and a face behind glass anchor our final-season concept for Yellowjackets. We carried the survivors’ memories from a broadcast spot into a series of social posts and outdoor ads.",
     "note": "I developed the storyboards, typography and social graphics. I also worked on props, shooting, sound and colour with Seamus O’Connor and Callie Blackwood.",
     "url": "https://www.yueruchen.online/yellowjackets",
     "zh": "Yellowjackets",
     "cn": [
-      "一张纸牌被点燃，一张脸在玻璃后失焦。《黄蜂》终季的视觉从幸存者挥之不去的记忆出发。",
+      "一张燃烧的纸牌，一张在玻璃后失焦的脸。我们把幸存者挥之不去的记忆做成《黄蜂》终季的整套视觉提案，从电视预告延伸到社交媒体和户外广告。",
       "我负责视觉开发、分镜、字体和社交媒体设计，与 Seamus O’Connor、Callie Blackwood 一起参与道具制作、拍摄、声音设计和调色。",
       "我们在镜头前用玻璃扭曲肖像，再点燃印刷照片。火光从边缘吞掉画面，最后只留下片名。"
     ],

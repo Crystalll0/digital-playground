@@ -12,7 +12,8 @@ const pages=['home','motion','playground','about'], filters=['all','gesture','ar
 const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8,10,11,14,15],[6,9,10,12,13,15]];
 const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
 const storage=location.pathname.startsWith('/studio/')?'/digital-playground/studio/':'./';
-const art=i=>i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
+const sharp=i=>['16','0'].includes(String(i));
+const art=i=>sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
 const projectURL=i=>works[i].url+(i<5?'?lang='+t('en','zh'):'');
 const movie=i=>storage+'media/'+(i==='reel'?'screen-play':i==='motion'?'reel':i)+'.mp4?v=2';
@@ -46,20 +47,98 @@ function gallery(){
  <section class="grid">${set.map((i,k)=>`<a href="${route(i)}" class="project" data-clip="${i}" style="--k:${Math.min(8,k)}"><div class="thumb">${pic(i,k>=8)}</div><strong>${title(i)} <em>↗</em></strong><small>${num(i+1)}　/　${tag(i)}</small></a>`).join('')}</section>
  <div class="actions">${link(archive+'?lang='+t('en','zh')+'#timeline',t('Process archive','创作历程'),'btn lavender')}${link('https://github.com/Crystalll0/digital-playground','GitHub')}</div></main>`
 }
+const bonusFilms={
+ 'y-making':{poster:'y-set',name:['Yellowjackets · Behind the scenes','Yellowjackets · 幕后特辑'],duration:'01:00'},
+ 'mao-making':{poster:'mao-set',name:['MAO GE PING · Studio time-lapse','毛戈平 · 布景延时'],duration:'00:27'}
+};
+const caseURL=key=>storage+'cases/'+key+'.jpg';
+function watch(key){
+ const b=bonusFilms[key],label=b?t(...b.name):t('Play full film','播放完整影片'),time=b?b.duration:clipTimes[key];
+ return `<button type="button" class="poster watch ${b?'bonus':''}" ${b?'':'data-clip="'+key+'"'} data-open="${key}" aria-label="${label} · ${time}">
+ <span class="thumb">${b?'<img loading="lazy" src="'+caseURL(b.poster)+'" alt="">':pic(key)}</span>
+ <span class="watchCue" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="currentColor" d="M16 9L40 24 16 39Z"/></svg></span>
+ <span class="watchTime">${b?t('Behind the scenes','幕后花絮'):label}　${time}</span></button>`
+}
+function board(key,en,zh){
+ const name=t(en,zh);
+ return `<button type="button" class="caseBoard" data-board="${key}" aria-label="${t('Enlarge','放大')} · ${name}"><img alt="${name}" loading="lazy" decoding="async" src="${caseURL(key)}"><span aria-hidden="true">＋</span></button>`
+}
+function inspectBoard(button){
+ stopPreview();
+ screenBox.innerHTML=`<div class="bar"><strong></strong><button class="btn" data-zoom aria-label="${t('Zoom','缩放')}">＋</button><button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage inspect"><img></div>`;
+ const img=screenBox.querySelector('img'),zoom=screenBox.querySelector('[data-zoom]');
+ screenBox.querySelector('strong').textContent=img.alt=button.querySelector('img').alt;
+ img.src=caseURL(button.dataset.board);
+ zoom.onclick=img.onclick=()=>{zoom.textContent=img.parentNode.classList.toggle('large')?'−':'＋'};
+ screenBox.showModal();document.body.classList.add('locked')
+}
+function caseStory(i,strip){
+ const note=(en,zh,copy,cnCopy,images,mod='')=>`<section class="caseBlock ${mod}"><div class="caseHeading"><h2>${t(en,zh)}</h2><p>${t(copy,cnCopy)}</p></div><div class="caseMedia">${images}</div></section>`;
+ const style=(key,copy,cnCopy)=>note('Style frames','风格帧',copy,cnCopy,board(key,'Style frames','风格帧'));
+ if(i===16)return note('In-camera effects','镜头内实拍',
+ 'How do you film a memory slipping away? We held glass in front of the lens to bend a face, then filmed printed portraits burning. A face is recognisable for a moment before the fire takes it.',
+ '怎样拍出一段正在消失的记忆？我们先让玻璃扭曲面孔，再拍下纸质肖像燃烧的过程。观众刚认出照片里的人，火就吞掉了那张脸。',strip)
+ +note('Behind the scenes','幕后特辑','Our sixty-second reel cuts between the setup and the finished shots. Look for the Queen of Hearts and the mark from the wilderness.',
+ '把现场拍摄和成片放在一起，就能看到红心皇后和林中符号，怎样从手里的道具变成画面里的线索。',watch('y-making'),'asideFilm')
+ +style('y-board','We kept faces close and backgrounds dark. A flash of amber is enough to connect a portrait, a playing card and a patch of burning leaves.',
+ '脸、纸牌和落叶原本互不相干。我们收紧景别，压暗背景，让同一束琥珀色火光把它们连起来。')
+ +note('Type & symbols','字体与符号','If every letter looked burnt, the words disappeared into the footage. I kept the shapes simple and roughed up the contours by hand. The forest symbol carries the same uneven line.',
+ '火焰本身已经很抢眼，字形再复杂，字幕就容易淹没在画面里。我保留清晰的字母骨架，只在轮廓上手工做旧，让笔画呼应刻在林间的符号。',board('y-type','Lettering and forest symbol','字母与林中符号')+board('y-identity','Title and colour system','片名与色彩系统'),'pair')
+ +note('Social series','社交媒体系列','The first three posts build a countdown. The next three pair a face with a single word. Read across the grid and the voices become a refrain. Prevail. Endure. Survive.',
+ '第一组用三张帖子铺开预告与日期。第二组把人物和动词配对，单看是角色海报，连起来就成了一句关于生存的宣言。',board('y-post1','Launch teasers','预告与日期')+board('y-post2','Character series','角色海报'),'pair')
+ +note('Campaign mockups','投放效果图','A billboard has a split second to register. The title and a single burn mark do the work there. On the streaming page, the same dark space leaves room for controls and episode artwork.',
+ '经过户外大屏时，观众可能只看一眼。我们把片名放大，留下一道烧痕。回到流媒体首页，同一片暗部又能给播放按钮和剧集缩略图让出位置。',board('y-outdoor','Outdoor billboard','户外大屏')+board('y-station','Passageway installation','通道灯箱')+board('y-stream','Streaming homepage','流媒体首页'),'placements');
+ if(i===17)return note('One point of focus','让视线有落点','My animation exercises each had their own rhythm. I kept the centre of the frame fixed across cuts and let one shape finish its turn before the next picked up the movement.',
+ '每段练习都有自己的节奏，连起来时，视线容易跟丢。我把交接点放在画面中央，等一个形状转稳，再让下一个沿着它的方向出发。',strip)
+ +note('Style frames','两版风格帧','In the first pass, light spilled in from the edges. I moved the colour into the geometry for the second pass. Now the blue diamond stays visible even as the space around it changes.',
+ '第一版让光从边缘渗进来，第二版把蓝紫色收进几何体。周围的空间从平面翻成立体，中心那枚菱形始终看得见。',board('level-16','First study','初版风格帧')+board('level-21','Revised study','第二版风格帧'),'pair')
+ +note('Motion tests','镜头与节奏测试','I separated the layers in After Effects and moved a virtual camera between them. I then adjusted the easing at each turn so the shape reads before the camera moves again.',
+ '我在 After Effects 里拉开图层的前后距离，让虚拟摄影机穿行其中。转向前再调整缓动，给眼睛几帧时间看清形状。',board('level-33','Camera study','摄影机运动测试')+board('level-38','Animation study','动画测试'),'pair');
+ if(i===18)return note('Lighting the compact','棚拍与布光','A direct reflection hid the lettering on the lid. Moving the light to one side picked out the relief and left the softer petals in shadow. I used refraction to let the next shot break apart.',
+ '光线正对盒面时，反光会盖住字样。我从侧面打出一道窄光，先勾出浮雕的起伏，再让花瓣落进阴影。切到下一个镜头时，折射镜片把完整的轮廓拆开。',strip)
+ +note('On set','搭景延时','The final frame is a tight close-up. A wider view of the studio shows how I set up the sweep and the space around the product.',
+ '成片里，粉盒占满画面。把镜头拉远，就能看见背景纸如何从墙面垂到地上，留出摆放产品和灯具的空间。',watch('mao-making'),'asideFilm portraitFilm')
+ +style('mao-board','I compared the same compositions in colour and in black and white. Without the gold, the rim of the compact still had to stand out against the petals.',
+ '我把彩色画面和黑白画面摆在一起看。拿掉金色之后，粉盒的轮廓还要能从花瓣里跳出来。');
+ return note('Clues in close-up','藏在特写里的线索','I wanted the audience to recognise the first film without replaying a scene. A playing card, chips and a plane each offer just enough of a clue. Tight framing holds back the rest.',
+ '怎样让观众想起第一部，又保留魔术揭晓前的悬念？我用特写截取牌面、筹码和飞机的局部，让每个道具只透露一条线索。',strip)
+ +style('now-board','I tested how far the colours could shift while the sequence still felt connected. Deep shadows hold the cuts together as the light moves from warm orange into red and violet.',
+ '换一种光色，镜头之间还能连起来吗？我保留相近的暗部，让光从暖橙过渡到红与紫。色彩在变，道具却像是藏在同一间暗室里。')
+}
+function fitTitles(){
+ for(const el of shell.querySelectorAll('.detail article h1,.film strong,.feature strong,.caseHeading h2,.grid strong')){
+  el.style.removeProperty('font-size');
+  const width=el.clientWidth;
+  if(!width)continue;
+  const natural=parseFloat(getComputedStyle(el).fontSize);
+  if(el.scrollWidth>width+1)el.style.fontSize=Math.floor(natural*(width-2)/el.scrollWidth*10)/10+'px'
+ }
+}
+function polishText(){
+ if(cn)for(const p of shell.querySelectorAll('.detail p,.about p')){
+  const last=p.lastChild;
+  if(last?.nodeType!==3)continue;
+  const end=last.data.match(/[\u3400-\u9fff]{3,6}[。！？）》」』]*$/u);
+  if(!end||!end.index)continue;
+  const span=document.createElement('span');span.className='keepEnd';
+  last.deleteData(end.index,end[0].length);span.textContent=end[0];p.append(span)
+ }
+ fitTitles();document.fonts?.ready.then(fitTitles)
+}
+addEventListener('resize',fitTitles);
 function detail(i){
  const w=works[i],film=i>=16,l=film?4:16,a=film?16:0,base=film?'#motion':'#playground/'+filters[filter];
  const prev=route(a+(i-a+l-1)%l),next=route(a+(i-a+1)%l);
  const label=film?triangle+t('Play film','播放影片'):t('Launch project','开始体验')+' ↗';
- const extra=film?`<section class="making"><div class="caseHeading"><h2>${t('Behind the frames','创作过程')}</h2><p>${t(w.process,w.cn[2])}</p></div>
- <div class="frames">${t(w.frames,w.stills).map((caption,k)=>`<figure><div><img loading="lazy" alt="" style="--part:${-100*k}%" src="${storage}loops/${i}.jpg"></div><figcaption><small>0${k+1}</small>${caption}</figcaption></figure>`).join('')}</div>
+ const extra=film?`<section class="making">${caseStory(i,`<div class="frames">${t(w.frames,w.stills).map((caption,k)=>`<figure><div><img loading="lazy" alt="" style="--part:${-100*k}%" src="${storage}loops/${i}.jpg"></div><figcaption><small>0${k+1}</small>${caption}</figcaption></figure>`).join('')}</div>`)}
  <a href="${next}" class="nextProject">${t('Next project','下一件作品')}　→　${title(a+(i-a+1)%l)}</a></section>`:'';
  return `<main class="page detail"><div class="detailTop"><a href="${base}">←　${film?t('All motion','全部影像'):t('Playground','互动游乐场')}</a><div class="step"><a aria-label="${t('Previous','上一个')}" class="btn" rel="prev" href="${prev}">←</a><small>${num(i-a+1)} / ${num(l)}</small><a aria-label="${t('Next','下一个')}" class="btn" rel="next" href="${next}">→</a></div></div>
  <div class="spread">
- <div class="poster" data-clip="${i}"><span class="thumb">${pic(i)}</span></div>
+ ${film?watch(i):`<button type="button" class="poster" data-clip="${i}" data-open="${i}" aria-label="${t("Launch project","开始体验")}"><span class="thumb">${pic(i)}</span></button>`}
  <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1 class="${/[A-Za-z]/.test(title(i))?'latin':''}">${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p>
  ${film?'<h3>'+t('My role','我的职责')+'</h3>':''}
  <p class="muted">${t(w.note,w.cn[1])}</p>
- <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Process','创作过程')+' ↓</a>':link(projectURL(i),t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
+ <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Case study','设计详解')+' ↓</a>':link(projectURL(i),t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
  </article></div>${extra}</main>`;
 }
 function outcomes(){
@@ -100,7 +179,7 @@ function about(){return `<main class="page about"><article><small class="acid">$
  </section></main>`}
 function reels(){
  return `<main class="page detail reels"><div class="detailTop"><a href="#motion">←　${t('All motion','全部影像')}</a></div>
- <div class="spread"><div class="poster" data-clip="reel"><span class="thumb">${pic('reel')}</span></div>
+ <div class="spread">${watch('reel')}
  <article><small class="acid">DEMO REEL　/　00:44</small><h1>${t("SCREEN & PLAY","影像与互动")}</h1><p>${t('A burning playing card, a flower that follows your hand and a miniature wardrobe for pets. A selection of my motion design, interactive websites and AI experiments.','从一张燃烧的纸牌，到随手势盛开的花，再到为宠物设计的 AI 衣橱。这里收录了我的动态影像、互动网站和 AI 创作。')}</p><div class="actions">${launch('reel',triangle+t('Watch reel','播放作品集'))}<a class="btn" href="#playground">${t('Try the projects','体验互动作品')} ↗</a></div></article></div>
  <div class="otherReels"><section><small>00:23</small><h2>${t("Motion reel","动态设计集锦")}</h2>${launch('motion',triangle+t('Watch','播放'),'btn rose')}</section>
  <section><small>00:56</small><h2>${t("Résumé reel","视频简历")}</h2>${launch('bio',t('Original player','原站播放器')+' ↗','btn lavender')}</section></div></main>`
@@ -135,7 +214,7 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=storage+'loops/'+id+'.mp4';
+  v.dataset.src=storage+(sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));
@@ -180,17 +259,17 @@ function navigate(){
  transition.ready.catch(()=>{});
 }
 function openScreen(key){
- stopPreview();const cv=key==='zh'||key==='en',bio=key==='bio',i=cv||bio||key==='reel'||key==='motion'?key:Number(key),film=i==='motion'||i==='reel'||i>=16;
- const name=cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
- const src=cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
+ stopPreview();const bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(key),film=!!bonus||i==='motion'||i==='reel'||i>=16;
+ const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
+ const src=bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
  const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20270101a" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':link(src,t('New tab','新窗口'));
- const body=film?`<video autoplay controls playsinline poster="${art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20270101a#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ const body=film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20270101a#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=`<div class="bar"><strong>${name}${bio?t(' · Scroll to Play Video',' · 下滑至播放按钮'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`;
  screenBox.showModal();document.body.classList.add('locked');
  const v=screenBox.querySelector('video');
  if(v){
- v.addEventListener('error',()=>{if(!v.isConnected)return;v.parentElement.innerHTML=link(bio?site+'about':i==='reel'||i==='motion'?site:works[i].url,t('Watch on original site','在原站观看'),'btn rose')},{once:true});
+ v.addEventListener('error',()=>{if(!v.isConnected)return;v.parentElement.innerHTML=link(bonus?src:bio?site+'about':i==='reel'||i==='motion'?site:works[i].url,bonus?t('Open video','打开视频'):t('Watch on original site','在原站观看'),'btn rose')},{once:true});
  v.play().catch(()=>{});
  }
 }
@@ -205,7 +284,7 @@ function highlights(){
  const stage=$('.story'),bar=$('.meter');
  function slide(n){
  j=(n+list.length)%list.length;let i=list[j];elapsed=0;start=performance.now();
- stage.innerHTML=`<div class="chapter">${pic(i)}${[17,2,0,18,4].includes(i)&&!still&&!navigator.connection?.saveData?'<video muted autoplay playsinline loop src="'+storage+'loops/'+i+'.mp4'+'"></video>':''}</div><section><small>${num(j+1)} / 06　　${tag(i)}</small><h1>${words[j]}</h1><a class="btn lime" href="${route(i)}">${title(i)} ↗</a></section>`;
+ stage.innerHTML=`<div class="chapter">${pic(i)}${[17,2,0,18,4].includes(i)&&!still&&!navigator.connection?.saveData?'<video muted autoplay playsinline loop src="'+storage+(sharp(i)?'hd/':'loops/')+i+'.mp4'+'"></video>':''}</div><section><small>${num(j+1)} / 06　　${tag(i)}</small><h1>${words[j]}</h1><a class="btn lime" href="${route(i)}">${title(i)} ↗</a></section>`;
  bar.innerHTML=list.map((v,k)=>`<button aria-label="${title(v)}" data-chapter="${k}"><i style="transform:scaleX(${k<j?1:0})"></i></button>`).join('');
  if(!playing)stage.querySelector('video')?.pause();
  }
@@ -242,6 +321,7 @@ document.addEventListener('click',e=>{
  const s=e.target.closest('.experience summary');if(s){accordion(e,s);return}
  if(e.target.closest('[data-process]')){e.preventDefault();$('.making')?.scrollIntoView({behavior:still?'instant':'smooth'});return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('board'in d){inspectBoard(b);return}
  if('open'in d){transition?.skipTransition?.();openScreen(d.open)}
  if('close'in d)closeScreen();
  if('full'in d){let v=screenBox.querySelector('video');if(v?.requestFullscreen)v.requestFullscreen().catch(()=>{});else v?.webkitEnterFullscreen?.()}
@@ -285,6 +365,7 @@ function render(keep=false){
  document.title=(view==='work'?title(id):view==='home'?'Screen & Play':view[0].toUpperCase()+view.slice(1))+' — Yueru (Crystal) Chen';
  const make={home,motion,playground:gallery,about,reels,work:()=>detail(id),highlights:storyPage};
  shell.innerHTML=(view==='highlights'?'':topbar(active))+make[view]()+(view==='home'?shelf():'');
+ polishText();
  if(keep)shell.querySelectorAll('details').forEach((el,k)=>el.open=!!openRows[k]);
  const main=$('main');main.tabIndex=-1;main.focus({preventScroll:true});
  scrollTo(0,keep?scrollY:old.startsWith('#work/')&&view!=='work'?(scrollMap.get(lastHash)||0):0);

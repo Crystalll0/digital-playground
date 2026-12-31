@@ -526,15 +526,22 @@ body.locked .kinetic *,body.locked .kinetic *:before,body.locked .kinetic *:afte
 /* Persistent navigation. Keep layout height independent of the scroll state. */
 :root{--mastH:clamp(86px,7.3vw,125px);--lowH:clamp(67px,5.7vw,96px);--safe:env(safe-area-inset-top,0px);scroll-padding-top:calc(var(--mastH) + var(--safe) + 10px)}
 body:not([data-view=home]) #shell{padding-top:calc(var(--mastH) + var(--safe))}
-#shell>header.mast{--rise:var(--mastH);position:fixed;z-index:32;inset:0 0 auto;box-sizing:border-box;width:100%;height:calc(var(--rise) + var(--safe));padding:var(--safe) var(--g) 0;background:linear-gradient(115deg,#141121bf,#110f1aa6);-webkit-backdrop-filter:saturate(145%) blur(21px);backdrop-filter:saturate(145%) blur(21px);border-bottom:1px solid #fff9ed24;view-transition-name:sitebar;transition:height .32s var(--e),background-color .24s,border-color .24s}
+#shell>header.mast{--rise:var(--mastH);position:fixed;z-index:32;inset:0 0 auto;box-sizing:border-box;width:100%;height:calc(var(--rise) + var(--safe));padding:var(--safe) var(--g) 0;background:linear-gradient(115deg,rgba(20,17,33,.11),rgba(17,15,26,0)),rgba(17,15,26,.66);-webkit-backdrop-filter:saturate(145%) blur(21px);backdrop-filter:saturate(145%) blur(21px);border-bottom:1px solid #fff9ed24;view-transition-name:sitebar;transition:height .32s var(--e),background-color .24s,border-color .24s,backdrop-filter .24s,-webkit-backdrop-filter .24s}
 .mast .tools,.mast nav,.mast .wordmark{transition:scale .32s var(--e),opacity .24s,background-color .24s}
 .mast .tools{transform-origin:right}
 .mast .wordmark{transform-origin:left;white-space:nowrap}
 .mast .contact svg{display:none;width:19px;height:19px}
 .mast nav{background:#0b08173d}
-.compact #shell>header.mast:not(:hover):not(:focus-within){--rise:var(--lowH);border-bottom-color:#ffffff17;background-color:#0d0b173d}
-.compact .mast:not(:hover):not(:focus-within) :is(.tools,nav,.wordmark){scale:.94;opacity:.9}
-#shell>header.mast:is(:hover,:focus-within){background-color:#0d091ade;border-bottom-color:#fff9ed4a}
+.compact #shell>header.mast:not(:hover):not(:focus-within){--rise:var(--lowH);border-bottom-color:#ffffff27;background-color:rgba(13,11,23,.43)}
+.compact .mast:not(:hover):not(:focus-within) :is(.tools,nav,.wordmark){scale:.94;opacity:1}
+#shell>header.mast:is(:hover,:focus-within){background-color:rgba(13,9,26,.72);border-bottom-color:#fff9ed4a}
+.compact #shell>header.mast{background-color:rgba(13,11,23,.43);-webkit-backdrop-filter:saturate(125%) blur(10px);backdrop-filter:saturate(125%) blur(10px)}
+.compact #shell>header.mast:is(:hover,:focus-within){background-color:rgba(13,11,23,.52)}
+.compact .mast :is(.wordmark,nav a:not([aria-current]),.tools>button,.langs button[aria-pressed=false]){text-shadow:0 1px 4px #0e0b1bcc}
+.compact .mast nav{background-color:rgba(13,11,23,.27)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .compact #shell>header.mast:not(:hover):not(:focus-within){background-color:#100e1bca}
+}
 .mast :focus-visible{outline:2px solid var(--acid);outline-offset:2px}
 ::view-transition-group(sitebar){z-index:50;animation-duration:.22s}
 ::view-transition-new(sitebar),::view-transition-old(sitebar){mix-blend-mode:normal}
@@ -551,7 +558,7 @@ body:not([data-view=home]) #shell{padding-top:calc(var(--mastH) + var(--safe))}
  .mast nav a{min-height:36px;padding:0 .2em;flex:1;font-size:clamp(13px,3.35vw,16px)}
  .mast nav a:nth-child(3):lang(en){flex:1.42}
  .mast .tools .contact{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;margin-left:4px;min-height:36px}
- .compact .mast:not(:hover):not(:focus-within) :is(.tools,nav,.wordmark){scale:.975;opacity:.94}
+ .compact .mast:not(:hover):not(:focus-within) :is(.tools,nav,.wordmark){scale:.975;opacity:1}
  .home{padding-top:calc(var(--mastH) + var(--safe) + 27px);min-height:max(100svh,700px);margin-bottom:0}
  .page,.shelf{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
  html:not(.still) .shelf .panel{top:calc(var(--lowH) + var(--safe) + 6px);max-height:calc(100svh - var(--lowH) - var(--safe) - 10px)}
@@ -718,7 +725,11 @@ html:not(.still) .shelf .litFrame .film{background:#070610}
  .home .intro .reelNow{gap:.45em}
 }
 @media(max-width:480px){.home .intro .actions .btn{padding-inline:3.5vw;font-size:clamp(13px,3.6vw,16px)}}
-@media(max-width:364px){.home .intro .reelNow small{display:none}}
+@media(max-width:830px){
+ .home .feature>div+div{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;background:linear-gradient(transparent 12%,#070417ee)}
+ .home .feature small{display:block;font:600 clamp(8px,2.2vw,12px)/1.1 DM,system-ui,sans-serif;letter-spacing:.01em;color:#ece8f5;text-align:left;text-wrap:balance}
+}
+@media(max-width:364px){.home .intro .actions .btn{padding-inline:2.35vw;font-size:12px}.home .intro .reelNow small{display:inline}}
 
 /* The ring follows the NFC bead just before the cut to the concert. */
 .thumb>.nfcWave{inset:36% auto auto 33%;width:12%;height:auto;aspect-ratio:1;border-radius:50%;border:1.5px solid #fff9fe;transform:translate(-50%,-50%) scale(var(--ring,.48))!important;box-shadow:0 0 13px #fff3fe,inset 0 0 14px #ffaaffb9;opacity:0;transition:none;pointer-events:none}
@@ -732,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r26}
+:root{--studio-release:r27}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -804,15 +815,17 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .labItem .pairRow .btn{font-size:clamp(11px,3.7cqw,15px);min-height:clamp(34px,11cqw,46px);padding:0 2.9cqw}
 .labItem .project:has(~.pairRow) small{padding-right:0}
 @container(max-width:340px){
- .labItem .pairRow .journalFull{width:32px;min-width:32px;padding:0;order:3}
- .labItem .pairRow .journalFull span{display:none}
+ .labItem .pairRow .journalFull{width:49px;min-width:49px;padding:0;order:3}
+ .labItem .pairRow .journalFull span:not(.logCount){display:none}
+ .labItem .pairRow .journalFull .logCount{font-size:10px;letter-spacing:0}
+ .labItem .pairRow .journalFull{gap:3px}
  .labItem .pairRow .journalFull svg{display:block;width:15px}
  .labItem .pairRow .btn{padding-inline:1.2cqw;font-size:clamp(10px,5.7cqw,13px)}
 }
 @container(max-width:230px){
  .labItem .pairRow{grid-template-columns:repeat(2,minmax(0,1fr))}
- .labItem .pairRow .journalFull{position:absolute;right:0;bottom:46px;min-height:28px;min-width:28px;width:28px}
- .labItem .project:has(~.pairRow) small{padding-right:30px}
+ .labItem .pairRow .journalFull{position:absolute;right:0;bottom:46px;min-height:28px;min-width:46px;width:46px}
+ .labItem .project:has(~.pairRow) small{padding-right:48px}
  .labItem .pairRow .btn{min-height:34px}
  .labItem .pairRow .optionBtn{font-size:clamp(10px,6.9cqw,13px)}
  .accessTag{padding-inline:.54em}
@@ -825,4 +838,12 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
  .detail .pairRow .journalFull{grid-column:1/-1}
 }
 @media(max-width:650px){.detail .pairRow{width:100%}.detail .pairRow .btn{min-height:44px;padding:0 .85em;white-space:nowrap;font-size:clamp(12px,3.5vw,15px)}}
-@media(max-width:385px){.detail .pairRow .logCount{display:none}}
+
+@media(max-width:380px){
+ .lab:lang(en) .categories a.btn{padding-inline:1.05vw;font-size:clamp(11px,3.25vw,12px);min-height:36px}
+}
+@container(max-width:230px){
+ .labItem .project:has(~.pairRow) small{min-height:28px;display:flex;align-items:center}
+ .labItem .pairRow .journalFull{bottom:47px}
+ .labItem .pairRow .optionBtn{font-size:clamp(11px,7cqw,14px)}
+}

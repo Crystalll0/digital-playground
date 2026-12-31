@@ -22,7 +22,7 @@ const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fi
 const pages=['home','motion','playground','about'], filters=['all','gesture','art','games','web','tools'];
 const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8,10,11,14,15],[6,9,10,12,13,15]];
 const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
-const storage=document.currentScript?.src && location.protocol==='https:' ? new URL('.',document.currentScript.src).href : './';
+const storage=document.currentScript?.src && (location.protocol==='https:'||location.protocol==='http:') ? new URL('.',document.currentScript.src).href : './';
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
 const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r26'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r26';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r27'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r27';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -584,8 +584,8 @@ const versions=[[["2026-11-10","","V1.0",["手势控制花朵开合","Gesture-co
 // Access information follows the original Playground's project list.
 function accessInfo(i){
  const say=(en,zh,hk)=>locale==='zh-Hant'?hk:t(en,zh);
- const geo=say('Regional restrictions may apply','部分地区可能访问受限','部分地區可能受限');
- const dual=say('Regional restrictions may apply','部分地区可能访问受限','部分地區可能受限');
+ const geo=say('Regional limits','部分地区可能访问受限','部分地區可能受限');
+ const dual=say('Regional limits','部分地区可能访问受限','部分地區可能受限');
  if(i>=0&&i<4)return [say('Camera access required','需要摄像头权限','需要相機權限'),say('Hand tracking may take a little longer to load the first time. Allow camera access when prompted.','首次加载手势识别模型可能需要较长时间。请按提示允许使用摄像头。','首次載入手勢辨識模型可能需要較長時間。請按提示允許使用相機。')];
  if(i===5)return [say('Web / App','网页 / App','網頁 / App'), ''];
  if(i===14)return [dual,say('Option 1 uses OpenAI. Option 2 uses DeepSeek. Availability varies by region. If one fails, try the other.','入口一使用 OpenAI，入口二使用 DeepSeek。部分地区可能访问受限，可切换入口重试。','入口一使用 OpenAI，入口二使用 DeepSeek。部分地區可能受限，可切換入口再試。')];
@@ -1441,4 +1441,16 @@ function animatePage(){
  cleanup=()=>{dead=true;cancelAnimationFrame(scrollFrame);removeEventListener('scroll',adjust);removeEventListener('resize',adjust);cancelAnimationFrame(frame);gfx?.dispose();old()}
 }
 render();
-if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.pathname.endsWith('/preview.html'))navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:' && !location.pathname.endsWith('/preview.html')){
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+  let checked=Date.now();
+  const check=()=>{
+   if(document.hidden||!navigator.onLine||Date.now()-checked<60000)return;
+   checked=Date.now();
+   reg.update().catch(()=>{});
+  };
+  document.addEventListener('visibilitychange',check);
+  addEventListener('online',check);
+  addEventListener('pageshow',check);
+ }).catch(()=>{});
+}

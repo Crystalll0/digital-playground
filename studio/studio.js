@@ -6,7 +6,7 @@ const requested=(lang||prefs.get('lang')||navigator.language||'en').toLowerCase(
 let locale=/^(tw|tc|yue|zh[-_](hant|tw|hk|mo))/.test(requested)?'zh-Hant':/^(zh|cn|sc)/.test(requested)?'zh':'en';
 let cn=locale!=='en', still=(prefs.get('motion')|| (matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'on'))==='off';
 const t=(en,zh)=>cn?zh:en, num=i=>String(i).padStart(2,'0');
-const tradMap={"验":"驗","业":"業","队":"隊","专":"專","与":"與","传":"傳","播":"播","内":"內","写":"寫","简":"簡","万":"萬","与":"與","专":"專","业":"業","东":"東","丢":"丟","两":"兩","个":"個","丰":"豐","为":"為","么":"麼","义":"義","乐":"樂","习":"習","书":"書","买":"買","于":"於","云":"雲","产":"產","仅":"僅","从":"從","仓":"倉","仪":"儀","们":"們","价":"價","众":"眾","优":"優","会":"會","传":"傳","体":"體","侧":"側","储":"儲","兑":"兌","关":"關","兴":"興","内":"內","册":"冊","写":"寫","决":"決","况":"況","减":"減","几":"幾","击":"擊","则":"則","刚":"剛","创":"創","删":"刪","别":"別","剧":"劇","务":"務","动":"動","势":"勢","区":"區","协":"協","单":"單","占":"佔","却":"卻","厅":"廳","历":"歷","压":"壓","厨":"廚","参":"參","双":"雙","发":"發","变":"變","叙":"敘","叠":"疊","叶":"葉","号":"號","后":"後","吗":"嗎","听":"聽","启":"啓","员":"員","响":"響","唤":"喚","团":"團","园":"園","围":"圍","国":"國","图":"圖","圆":"圓","圣":"聖","场":"場","块":"塊","墙":"牆","声":"聲","处":"處","备":"備","复":"復","够":"夠","头":"頭","奖":"獎","妆":"妝","娱":"娛","学":"學","宝":"寶","实":"實","宠":"寵","审":"審","宾":"賓","对":"對","寻":"尋","导":"導","将":"將","尽":"盡","层":"層","属":"屬","币":"幣","师":"師","帘":"簾","带":"帶","帧":"幀","帮":"幫","干":"乾","并":"並","广":"廣","库":"庫","应":"應","开":"開","异":"異","弃":"棄","张":"張","弹":"彈","强":"強","归":"歸","当":"當","录":"錄","彻":"徹","征":"徵","径":"徑","忆":"憶","态":"態","总":"總","悬":"懸","惊":"驚","愿":"願","戏":"戲","战":"戰","户":"戶","扩":"擴","扫":"掃","扰":"擾","抠":"摳","抢":"搶","护":"護","报":"報","担":"擔","拟":"擬","拢":"攏","择":"擇","挡":"擋","挥":"揮","换":"換","据":"據","携":"攜","摄":"攝","摆":"擺","摇":"搖","摊":"攤","敛":"斂","数":"數","斗":"鬥","断":"斷","无":"無","旧":"舊","时":"時","昵":"暱","显":"顯","晋":"晉","晓":"曉","暂":"暫","术":"術","机":"機","杂":"雜","权":"權","杆":"桿","条":"條","来":"來","构":"構","标":"標","栏":"欄","树":"樹","样":"樣","档":"檔","梦":"夢","检":"檢","橱":"櫥","欢":"歡","残":"殘","毕":"畢","氢":"氫","汤":"湯","沉":"沈","没":"沒","泄":"洩","泽":"澤","浅":"淺","测":"測","浏":"瀏","浓":"濃","涡":"渦","渐":"漸","渗":"滲","滚":"滾","满":"滿","滤":"濾","潜":"潛","灯":"燈","灵":"靈","点":"點","烛":"燭","烧":"燒","热":"熱","状":"狀","独":"獨","猫":"貓","猬":"蝟","环":"環","现":"現","电":"電","画":"畫","畅":"暢","盖":"蓋","盗":"盜","盘":"盤","着":"著","矿":"礦","码":"碼","础":"礎","硕":"碩","确":"確","礼":"禮","离":"離","种":"種","积":"積","称":"稱","稳":"穩","竞":"競","笔":"筆","筛":"篩","筹":"籌","签":"簽","简":"簡","篮":"籃","类":"類","粤":"粵","紧":"緊","红":"紅","级":"級","纪":"紀","纳":"納","纸":"紙","纹":"紋","线":"線","练":"練","组":"組","细":"細","终":"終","绍":"紹","经":"經","绑":"綁","结":"結","绕":"繞","绘":"繪","给":"給","络":"絡","统":"統","继":"繼","绩":"績","续":"續","绽":"綻","绿":"綠","缎":"緞","缓":"緩","编":"編","缘":"緣","缩":"縮","网":"網","职":"職","联":"聯","肤":"膚","胶":"膠","脑":"腦","脚":"腳","脸":"臉","腾":"騰","艺":"藝","节":"節","范":"範","荐":"薦","荣":"榮","获":"獲","营":"營","萨":"薩","蓝":"藍","虚":"虛","虫":"蟲","虽":"雖","蜡":"蠟","衔":"銜","补":"補","衬":"襯","装":"裝","见":"見","观":"觀","规":"規","视":"視","览":"覽","觉":"覺","触":"觸","誉":"譽","计":"計","订":"訂","认":"認","让":"讓","训":"訓","议":"議","讯":"訊","记":"記","讲":"講","许":"許","设":"設","访":"訪","证":"證","评":"評","识":"識","词":"詞","译":"譯","试":"試","询":"詢","该":"該","详":"詳","语":"語","误":"誤","说":"說","请":"請","读":"讀","课":"課","调":"調","谜":"謎","谢":"謝","负":"負","责":"責","败":"敗","账":"賬","质":"質","购":"購","贴":"貼","资":"資","赛":"賽","轨":"軌","转":"轉","轮":"輪","轻":"輕","载":"載","较":"較","辅":"輔","辑":"輯","输":"輸","边":"邊","达":"達","迁":"遷","过":"過","运":"運","还":"還","这":"這","进":"進","远":"遠","连":"連","迟":"遲","迹":"跡","适":"適","选":"選","递":"遞","逻":"邏","邮":"郵","采":"採","释":"釋","针":"針","钉":"釘","钥":"鑰","钮":"鈕","铰":"鉸","银":"銀","铺":"鋪","链":"鏈","销":"銷","锁":"鎖","错":"錯","锦":"錦","键":"鍵","镜":"鏡","长":"長","闭":"閉","问":"問","闯":"闖","间":"間","阅":"閱","队":"隊","阴":"陰","阶":"階","际":"際","陈":"陳","险":"險","随":"隨","隐":"隱","难":"難","静":"靜","页":"頁","顶":"頂","项":"項","顺":"順","顾":"顧","顿":"頓","预":"預","领":"領","频":"頻","颗":"顆","题":"題","颜":"顏","额":"額","风":"風","飘":"飄","飞":"飛","饭":"飯","饰":"飾","饼":"餅","馆":"館","馈":"饋","驱":"驅","驻":"駐","验":"驗","鲜":"鮮","鸟":"鳥","鸡":"雞","黄":"黃","齐":"齊","龟":"龜"},regional={"游戏":"遊戲","游玩":"遊玩","试玩":"試玩","旅游":"旅遊","后期":"後期","用户":"用戶","搜索":"搜尋","支持":"支援","通过":"透過","添加":"加入","点击":"點擊","创建":"建立","默认值":"預設值","按钮":"按鈕","文案":"文案","录制":"錄製","影片剪辑":"影片剪輯","视频":"影片","屏幕":"螢幕","屏保":"螢幕保護","全屏":"全螢幕","摄像头":"鏡頭","摄像机":"攝影機","简历":"履歷","文件夹":"資料夾","文件":"檔案","内存":"記憶體","软件":"軟件","程序":"程式","进度条":"進度列","信息":"資訊","界面":"介面","链接":"連結","激活":"啟用","设置":"設定","默认":"預設","反馈":"回饋","鼠标":"滑鼠","加载":"載入","登录":"登入","注册":"註冊","图标":"圖示","保存":"儲存","导出":"匯出","导入":"匯入","打印":"列印","菜单":"餐牌","照片":"相片","数字礼物":"數碼禮物","在线":"線上","服务器":"伺服器","缓存":"快取","算法":"演算法","变量":"變數","代码":"程式碼","联系我":"聯絡我","网飞":"Netflix","奈飞":"網飛","汇报":"匯報","制作":"製作","重复":"重複","复盘":"回顧","实时":"即時","一只":"一隻","里面":"裏面","这里":"這裏","里":"裏","周末":"週末","日历":"日曆","日历里":"日曆裏","头发":"頭髮","发布":"發佈","冲突":"衝突","着":"着","干扰":"干擾","出租车":"的士","布局":"佈局","补丁":"修補程式","质量":"質素","标志":"標誌","联系":"聯絡","单击":"按一下","双击":"按兩下","打印照片":"沖印相片","制作人":"製作人","移动端":"流動版","音频":"音訊","卡顿":"停頓","文档":"文件","回放":"重播","模块":"模組","工具栏":"工具列","选项卡":"分頁","机子":"機","新建":"新增","交互":"互動","菜单栏":"選單列","合作伙伴":"合作夥伴","菜单快照":"餐牌快照","设计文档":"設計文件","墨迹":"墨跡","只要":"只要","开发者":"開發者","一张":"一張","表格":"表格","照相机":"相機","访问":"瀏覽","复用":"重用","恢复":"恢復","构建":"建立","退出":"離開","薯饼":"薯餅","生日":"生日","系数":"係數","系统":"系統","咨询":"諮詢","获取":"取得","包裹":"包裹","毛孩子日历":"毛孩子日曆","行迹":"行跡"};
+const tradMap={"验":"驗","业":"業","队":"隊","专":"專","与":"與","传":"傳","播":"播","内":"內","写":"寫","简":"簡","万":"萬","与":"與","专":"專","业":"業","东":"東","丢":"丟","两":"兩","个":"個","丰":"豐","为":"為","么":"麼","义":"義","乐":"樂","习":"習","书":"書","买":"買","于":"於","云":"雲","产":"產","仅":"僅","从":"從","仓":"倉","仪":"儀","们":"們","价":"價","众":"眾","优":"優","会":"會","传":"傳","体":"體","侧":"側","储":"儲","兑":"兌","关":"關","兴":"興","内":"內","册":"冊","写":"寫","决":"決","况":"況","减":"減","几":"幾","击":"擊","则":"則","刚":"剛","创":"創","删":"刪","别":"別","剧":"劇","务":"務","动":"動","势":"勢","区":"區","协":"協","单":"單","占":"佔","却":"卻","厅":"廳","历":"歷","压":"壓","厨":"廚","参":"參","双":"雙","发":"發","变":"變","叙":"敘","叠":"疊","叶":"葉","号":"號","后":"後","吗":"嗎","听":"聽","启":"啓","员":"員","响":"響","唤":"喚","团":"團","园":"園","围":"圍","国":"國","图":"圖","圆":"圓","圣":"聖","场":"場","块":"塊","墙":"牆","声":"聲","处":"處","备":"備","复":"復","够":"夠","头":"頭","奖":"獎","妆":"妝","娱":"娛","学":"學","宝":"寶","实":"實","宠":"寵","审":"審","宾":"賓","对":"對","寻":"尋","导":"導","将":"將","尽":"盡","层":"層","属":"屬","币":"幣","师":"師","帘":"簾","带":"帶","帧":"幀","帮":"幫","干":"乾","并":"並","广":"廣","库":"庫","应":"應","开":"開","异":"異","弃":"棄","张":"張","弹":"彈","强":"強","归":"歸","当":"當","录":"錄","彻":"徹","征":"徵","径":"徑","忆":"憶","态":"態","总":"總","悬":"懸","惊":"驚","愿":"願","戏":"戲","战":"戰","户":"戶","扩":"擴","扫":"掃","扰":"擾","抠":"摳","抢":"搶","护":"護","报":"報","担":"擔","拟":"擬","拢":"攏","择":"擇","挡":"擋","挥":"揮","换":"換","据":"據","携":"攜","摄":"攝","摆":"擺","摇":"搖","摊":"攤","敛":"斂","数":"數","斗":"鬥","断":"斷","无":"無","旧":"舊","时":"時","昵":"暱","显":"顯","晋":"晉","晓":"曉","暂":"暫","术":"術","机":"機","杂":"雜","权":"權","杆":"桿","条":"條","来":"來","构":"構","标":"標","栏":"欄","树":"樹","样":"樣","档":"檔","梦":"夢","检":"檢","橱":"櫥","欢":"歡","残":"殘","毕":"畢","氢":"氫","汤":"湯","沉":"沈","没":"沒","泄":"洩","泽":"澤","浅":"淺","测":"測","浏":"瀏","浓":"濃","涡":"渦","渐":"漸","渗":"滲","滚":"滾","满":"滿","滤":"濾","潜":"潛","灯":"燈","灵":"靈","点":"點","烛":"燭","烧":"燒","热":"熱","状":"狀","独":"獨","猫":"貓","猬":"蝟","环":"環","现":"現","电":"電","画":"畫","畅":"暢","盖":"蓋","盗":"盜","盘":"盤","着":"著","矿":"礦","码":"碼","础":"礎","硕":"碩","确":"確","礼":"禮","离":"離","种":"種","积":"積","称":"稱","稳":"穩","竞":"競","笔":"筆","筛":"篩","筹":"籌","签":"簽","简":"簡","篮":"籃","类":"類","粤":"粵","紧":"緊","红":"紅","级":"級","纪":"紀","纳":"納","纸":"紙","纹":"紋","线":"線","练":"練","组":"組","细":"細","终":"終","绍":"紹","经":"經","绑":"綁","结":"結","绕":"繞","绘":"繪","给":"給","络":"絡","统":"統","继":"繼","绩":"績","续":"續","绽":"綻","绿":"綠","缎":"緞","缓":"緩","编":"編","缘":"緣","缩":"縮","网":"網","职":"職","联":"聯","肤":"膚","胶":"膠","脑":"腦","脚":"腳","脸":"臉","腾":"騰","艺":"藝","节":"節","范":"範","荐":"薦","荣":"榮","获":"獲","营":"營","萨":"薩","蓝":"藍","虚":"虛","虫":"蟲","虽":"雖","蜡":"蠟","衔":"銜","补":"補","衬":"襯","装":"裝","见":"見","观":"觀","规":"規","视":"視","览":"覽","觉":"覺","触":"觸","誉":"譽","计":"計","订":"訂","认":"認","让":"讓","训":"訓","议":"議","讯":"訊","记":"記","讲":"講","许":"許","设":"設","访":"訪","证":"證","评":"評","识":"識","词":"詞","译":"譯","试":"試","询":"詢","该":"該","详":"詳","语":"語","误":"誤","说":"說","请":"請","读":"讀","课":"課","调":"調","谜":"謎","谢":"謝","负":"負","责":"責","败":"敗","账":"賬","质":"質","购":"購","贴":"貼","资":"資","赛":"賽","轨":"軌","转":"轉","轮":"輪","轻":"輕","载":"載","较":"較","辅":"輔","辑":"輯","输":"輸","边":"邊","达":"達","迁":"遷","过":"過","运":"運","还":"還","这":"這","进":"進","远":"遠","连":"連","迟":"遲","迹":"跡","适":"適","选":"選","递":"遞","逻":"邏","邮":"郵","采":"採","释":"釋","针":"針","钉":"釘","钥":"鑰","钮":"鈕","铰":"鉸","银":"銀","铺":"鋪","链":"鏈","销":"銷","锁":"鎖","错":"錯","锦":"錦","键":"鍵","镜":"鏡","长":"長","闭":"閉","问":"問","闯":"闖","间":"間","阅":"閱","队":"隊","阴":"陰","阶":"階","际":"際","陈":"陳","险":"險","随":"隨","隐":"隱","难":"難","静":"靜","页":"頁","顶":"頂","项":"項","顺":"順","顾":"顧","顿":"頓","预":"預","领":"領","频":"頻","颗":"顆","题":"題","颜":"顏","额":"額","风":"風","飘":"飄","飞":"飛","饭":"飯","饰":"飾","饼":"餅","馆":"館","馈":"饋","驱":"驅","驻":"駐","验":"驗","鲜":"鮮","鸟":"鳥","鸡":"雞","黄":"黃","齐":"齊","龟":"龜"},regional={"标准":"標準","准":"準","访谈":"訪談","谈":"談","策划":"策劃","余款":"餘款","演示文稿":"簡報","兼容":"相容","信息流":"動態消息","模板":"範本","参与":"參與","贴图":"貼圖","模特图":"模特兒圖片","选字":"選字","游戏":"遊戲","游玩":"遊玩","试玩":"試玩","旅游":"旅遊","后期":"後期","用户":"用戶","搜索":"搜尋","支持":"支援","通过":"透過","添加":"加入","点击":"點擊","创建":"建立","默认值":"預設值","按钮":"按鈕","文案":"文案","录制":"錄製","影片剪辑":"影片剪輯","视频":"影片","屏幕":"螢幕","屏保":"螢幕保護","全屏":"全螢幕","摄像头":"鏡頭","摄像机":"攝影機","简历":"履歷","文件夹":"資料夾","文件":"檔案","内存":"記憶體","软件":"軟件","程序":"程式","进度条":"進度列","信息":"資訊","界面":"介面","链接":"連結","激活":"啟用","设置":"設定","默认":"預設","反馈":"回饋","鼠标":"滑鼠","加载":"載入","登录":"登入","注册":"註冊","图标":"圖示","保存":"儲存","导出":"匯出","导入":"匯入","打印":"列印","菜单":"餐牌","照片":"相片","数字礼物":"數碼禮物","在线":"線上","服务器":"伺服器","缓存":"快取","算法":"演算法","变量":"變數","代码":"程式碼","联系我":"聯絡我","网飞":"Netflix","奈飞":"網飛","汇报":"匯報","制作":"製作","重复":"重複","复盘":"回顧","实时":"即時","一只":"一隻","里面":"裏面","这里":"這裏","里":"裏","周末":"週末","日历":"日曆","日历里":"日曆裏","头发":"頭髮","发布":"發佈","冲突":"衝突","着":"着","干扰":"干擾","出租车":"的士","布局":"佈局","补丁":"修補程式","质量":"質素","标志":"標誌","联系":"聯絡","单击":"按一下","双击":"按兩下","打印照片":"沖印相片","制作人":"製作人","移动端":"流動版","音频":"音訊","卡顿":"停頓","文档":"文件","回放":"重播","模块":"模組","工具栏":"工具列","选项卡":"分頁","机子":"機","新建":"新增","交互":"互動","菜单栏":"選單列","合作伙伴":"合作夥伴","菜单快照":"餐牌快照","设计文档":"設計文件","墨迹":"墨跡","只要":"只要","开发者":"開發者","一张":"一張","表格":"表格","照相机":"相機","访问":"瀏覽","复用":"重用","恢复":"恢復","构建":"建立","退出":"離開","薯饼":"薯餅","生日":"生日","系数":"係數","系统":"系統","咨询":"諮詢","获取":"取得","包裹":"包裹","毛孩子日历":"毛孩子日曆","行迹":"行跡"};
 const regionalPattern=new RegExp(Object.keys(regional).sort((a,b)=>b.length-a.length).join('|'),'g');
 function localize(markup){
  if(locale!=='zh-Hant')return markup
@@ -33,12 +33,16 @@ const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:44'};
 const launch=(i,label,cl='btn lime')=>`<button class="${cl}" data-open="${i}">${label}</button>`;
 let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
+function fitBar(){
+ document.documentElement.classList.toggle('compact',scrollY>40);
+}
+addEventListener('scroll',fitBar,{passive:true});
 function topbar(active){
  const labels=cn?['首页','动态作品','互动实验','关于我']:['Home','Motion','Playground','About'];
- return `<header>
+ return `<header class="mast">
  <a href="#home" class="wordmark">${icon}${t("Yueru Chen","陈玥如")}</a>
  <nav aria-label="${t('Main','主导航')}">${pages.map((p,j)=>`<a href="#${p}" ${active===j?'aria-current="page"':''}>${labels[j]}</a>`).join('')}</nav>
- <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button>${switcher()}<a class="btn" href="mailto:${mail}">${t('Contact','联系我')} ↗</a></div></header>`;
+ <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button>${switcher()}<a class="btn contact" href="mailto:${mail}" aria-label="${t('Contact','联系我')}"><span>${t('Contact','联系我')} ↗</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg></a></div></header>`;
 }
 function home(){return `<main class="home">
  <div class="sky"><img class="bloom" alt="" src="${storage}assets/bloom.jpg" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
@@ -102,7 +106,7 @@ function mountScenes(){
    loadSet().then(images=>{
     if(!alive)return;
     s.paint=makeScene(el,i,images);
-    s.paint(still?pose:.045);s.p=.045;el.style.opacity='1';
+    s.paint(still?pose:i===11?0:.045);s.p=i===11?0:.045;el.style.opacity='1';
     if(still)return;
     if(s.on){running.add(s);wake()}
     const parent=el.closest('[data-clip]');
@@ -235,7 +239,7 @@ function makeScene(canvas,id,imgs){
   }
   const edges=Array.from({length:N+1},(_,j)=>{
    const x=800*j/N,dx=x-400;
-   return {x,dx,y:250-dx*.21+15*sin(dx*.041)+6*sin(j*2.53)+12*(rand(j)-.5),j}
+   return {x,dx,y:250-dx*.21+15*sin(dx*.041)+3.2*sin(j*1.78)+10*(rand(j)-.5),j}
   });
   const web=Array.from({length:10},(_,y)=>Array.from({length:15},(_,x)=>[x*55+rand(y*44+x)*52,y*47+rand(y+x*83)*47]));
   function tunnel(p){
@@ -257,7 +261,7 @@ function makeScene(canvas,id,imgs){
     let last;
     for(const {x,dx,y,j} of edges){
      const v=abs(dx)/356,behind=clamp(1-v),split=ease(-.02,.16,front*1.05-v)*sqrt(behind)*front;
-     const local=split*(.86+.13*sin(j*.36+side)+.068*sin(j*.92)+.083*rand(j+side*781));
+     const local=split*(.86+.13*sin(j*.36+side)+.068*sin(j*.92)+.048*rand(j+side*781));
      const pull=spread*local,wr=sin(dx*.107+side)*.64+.36*cos(dx*.225);
      const row=levels.map((u,k)=>{
       const Y=y+u*((side>0?500:0)-y);
@@ -530,9 +534,9 @@ function makeScene(canvas,id,imgs){
    if(turn<0)lid(true);
    // Clip the lower edge to the pocket, with the front planes always on top.
    c.save();c.beginPath();c.rect(-183,-213,366,430);c.clip();
-   at(0,17-176*letter,0,1,()=>{
-    c.shadowColor='#480e2c77';c.shadowBlur=11;box(-170,0,340,199,ivory,6);c.shadowColor='transparent';
-    for(let j of [10,15]){c.lineWidth=1.6;c.strokeStyle='#b07336';c.strokeRect(-170+j,j,340-2*j,199-2*j)}
+   at(0,17-166*letter,0,1,()=>{
+    c.shadowColor='#480e2c77';c.shadowBlur=11;box(-170,0,340,267,ivory,6);c.shadowColor='transparent';
+    for(let j of [10,15]){c.lineWidth=1.6;c.strokeStyle='#b07336';c.strokeRect(-170+j,j,340-2*j,267-2*j)}
     for(let x of [-138,138])glow(x,35,10,ink);
     // Celestial motif and engraved rays
     for(let j=0;j<36;j++){let a=A*j/36,r=54+(j%3?1:16);line([[47*cos(a),91+47*sin(a)],[r*cos(a),91+r*sin(a)]],'#dc9342',1.45)}
@@ -541,7 +545,7 @@ function makeScene(canvas,id,imgs){
      line([[73*d,91],[98*d,91]],'#cd8a43',1.4);glow(112*d,91,11,ink);
      for(let r of [0,1,2])disk((74+r*19)*d,120-r*30,2.6,'#d99854')
     }
-    box(-170,0,340,199,grain)
+    box(-170,0,340,267,grain)
    });
    c.restore();
    poly([[-206,0],[0,130],[206,0],[206,226],[-206,226]],grad(-200,160,200,120,'#e56771','#ca435d','#ff9690'));
@@ -704,10 +708,10 @@ function outcomes(){
 }
 function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
 function metrics(s){
- return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d[\d,]*(?:[MK]?\+|\s?多?[万项份个套款人次学季]+)?/gi,word=>'<mark>'+word+'</mark>')
+ return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d+(?:,\d{3})*(?:[MK]\+?|[%+]|[ ]?(?:余|多)?(?:万次|万人|个学季|套|款|人|次|组|类|个|份))?/gi,word=>'<mark>'+word+'</mark>')
 }
 function row(date,org,role,description,addon='',id=''){
- return `<details ${id?'id="'+id+'"':''}><summary><small>${date.replace('Now',t('Now','至今')).replace('Current',t('Current','现任'))}</small><strong>${org}</strong><span>${role}</span></summary><div class="fold"><p>${metrics(description)}</p>${addon}</div></details>`
+ return `<section class="cvEntry" ${id?'id="'+id+'"':''}><small>${date.replace('Now',t('Now','至今')).replace('Current',t('Current','现任'))}</small><h3>${org}</h3><span class="role">${role}</span><div class="fold"><p>${metrics(description)}</p>${addon}</div></section>`
 }
 function resumeGroup(n,en,zh,items){
  const pictograms=['M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M2 12l6-6 6 6-6 6z M10 12l6-6 6 6-6 6z','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 9l10-5 10 5-10 5z M6 12v5l6 3 6-3v-5 M22 9v8'];
@@ -804,15 +808,6 @@ function arrowTip(el){
   thumb.style.setProperty('--rx',((.5-y)*5)+'deg');thumb.style.setProperty('--ry',((x-.5)*6)+'deg')
  },{passive:true});
  el.addEventListener('pointerleave',()=>{thumb.style.removeProperty('--rx');thumb.style.removeProperty('--ry')});
-}
-function accordion(e,summary){
- if(still||!summary.parentElement.animate)return;
- e.preventDefault();
- const el=summary.parentElement,first=el.offsetHeight,opening=el.dataset.go?el.dataset.go==='close':!el.open;
- el.fx?.cancel();el.open=true;el.dataset.go=opening?'open':'close';
- const end=opening?el.scrollHeight+1:summary.offsetHeight+parseFloat(getComputedStyle(el).paddingTop)*2+1;
- const fx=el.fx=el.animate([{height:first+'px'},{height:end+'px'}],{duration:opening?350:240,easing:'cubic-bezier(.22,.77,.22,1)'});
- fx.onfinish=()=>{if(el.fx!==fx)return;el.open=opening;delete el.dataset.go;el.fx=null}
 }
 let transition;
 // The browser may target the root snapshot until the page cut ends.
@@ -911,7 +906,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Space'&&story&&e.target===document.body){e.preventDefault();story.toggle()}
 });
 document.addEventListener('click',e=>{
- const s=e.target.closest('.experience summary');if(s){accordion(e,s);return}
+ 
  if(e.target.closest('[data-process]')){e.preventDefault();$('.making')?.scrollIntoView({behavior:still?'instant':'smooth'});return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('board'in d){inspectBoard(b);return}
@@ -932,13 +927,13 @@ function release(){if(mag){mag.style.translate='';mag=null}}
 document.addEventListener('pointermove',e=>{
  px=e.clientX/innerWidth;py=e.clientY/innerHeight;
  if(e.pointerType!=='mouse'||still||screenBox.open)return;
- let hit=e.target.closest('a,button,summary'),m=e.target.closest('.btn,.wordmark,.tools>button');
+ let hit=e.target.closest('a,button'),m=e.target.closest('.btn,.wordmark,.tools>button');
  pointer.style.translate=e.clientX+'px '+e.clientY+'px';pointer.className='cursor live'+(hit?' over':'');
  if(mag!==m)release();
  if(m){mag=m;let r=m.getBoundingClientRect();m.style.translate=(e.clientX-r.left-r.width/2)*.12+'px '+(e.clientY-r.top-r.height/2)*.15+'px'}
 },{passive:true});
 document.addEventListener('pointerdown',e=>{
- if(still||screenBox.open||e.target.closest('a,button,summary'))return;
+ if(still||screenBox.open||e.target.closest('a,button'))return;
  px=e.clientX/innerWidth;py=e.clientY/innerHeight;
  const mark=document.querySelector('.intro .flower');
  if(mark)mark.animate([{scale:1,rotate:'0deg'},{scale:1.18,offset:.3},{scale:1,rotate:'90deg'}],{duration:440,easing:'cubic-bezier(.2,.72,.23,1)'})
@@ -947,7 +942,6 @@ document.addEventListener('pointerleave',()=>{pointer.className='cursor';release
 document.addEventListener('visibilitychange',()=>{syncCovers()});
 let lastHash='';
 function render(keep=false){
- const openRows=keep?Array.from(shell.querySelectorAll('details')).map(el=>el.open):[];
  cleanup();clearCovers();closeScreen();release();pointer.className='cursor';
  const old=lastHash;scrollMap.set(old,scrollY);lastHash=location.hash;
  let [key,part]=lastHash.slice(1).split('/');
@@ -959,11 +953,11 @@ function render(keep=false){
  document.body.dataset.view=view;
  document.title=localize((view==='work'?title(id):({home:'Screen & Play',playground:t('Playground','互动实验'),motion:t('Motion','动态作品'),about:t('About','关于我'),reels:t('Reels','作品集'),highlights:t('Highlights','精选')})[view])+' — '+t('Yueru (Crystal) Chen','陈玥如'));
  const make={home,motion,playground:gallery,about,reels,work:()=>detail(id),highlights:storyPage};
- shell.innerHTML=localize((view==='highlights'?'':topbar(active))+make[view]()+(view==='home'?shelf():''));
+ shell.innerHTML=localize(topbar(view==='highlights'?0:active)+make[view]()+(view==='home'?shelf():''));
  polishText();
- if(keep)shell.querySelectorAll('details').forEach((el,k)=>el.open=!!openRows[k]);
  const main=$('main');main.tabIndex=-1;main.focus({preventScroll:true});
  scrollTo(0,keep?scrollY:old.startsWith('#work/')&&view!=='work'?(scrollMap.get(lastHash)||0):0);
+ fitBar();
  if(view==='highlights')highlights();
  if(view==='about'&&['en','zh'].includes(part))openScreen(part);
  if(view==='about'&&part==='cssa')requestAnimationFrame(()=>document.querySelector('#cssa')?.scrollIntoView({block:'start'}));

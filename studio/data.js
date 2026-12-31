@@ -376,24 +376,24 @@ const experience = [
     "SCADpro × Netflix",
     "Motion Designer & Documentation Lead",
     "动态设计师、项目文档负责人",
-    "I led the process book and turned complex workflows into motion graphics and interface sequences.",
-    "主导项目过程手册，用动态图形与界面转场呈现工作流程。"
+    "I mapped handoffs across 7 roles for developers and internal studios. I produced workflow animations, 50 supporting icons and visuals, and decks for 5 project reviews. Feedback from content, research and game development teams shaped how I presented each decision.",
+    "梳理开发者与内部工作室之间 7 类角色的分工与交接节点，制作流程动画及 50 个配套图标与视觉素材。为 5 次项目评审设计演示文稿，根据内容、研究与游戏开发团队的反馈调整信息层级。"
   ],
   [
     "2025.06 — 09",
     "rednote",
     "Visual Design Intern",
     "视觉设计实习生",
-    "I designed 138 ads, 21 video templates and 7 motion assets. The ads generated 30M+ impressions and brought in or reactivated 50K+ users.",
-    "完成 138 份广告素材、21 款视频模板和 7 项动效。广告曝光超 3,000 万次，拉新及召回超 5 万人。"
+    "I used AI to explore lettering for campaign headlines and speed up layout iterations. My 138 ad creatives generated 30M impressions and brought in or reactivated 50,000 users. I also delivered 21 video templates and 7 sets of animated ads.",
+    "用 AI 生成广告标题的字体方案，加快选字与排版试稿。为美妆、时尚和旅行等品类设计 138 份广告素材，累计曝光 3,000 万次，拉新及召回 5 万人。另交付 21 款视频模板与 7 组动态广告素材。"
   ],
   [
     "2025.03 — 05",
     "SCADpro × Deloitte",
     "Design Team Lead",
     "设计组长",
-    "I led the design team from user research through prototyping and usability testing.",
-    "带领团队完成用户研究、原型设计与可用性测试。"
+    "I led an 18-person team in user research and app design. We turned survey responses and user interviews into prototypes, then refined the flows through multiple rounds of usability testing. I set visual standards and coordinated reviews across teams.",
+    "带领 18 人团队开展用户研究与应用设计，协调跨组分工与进度，制定视觉和验收标准。将问卷、访谈与竞品分析中的发现转化为交互原型，通过多轮用户测试优化操作流程。"
   ],
   [
     "2025.01 — Now",
@@ -408,16 +408,16 @@ const experience = [
     "Tencent",
     "Multimedia Design Intern",
     "多媒体设计实习生",
-    "I created 30+ motion effects and led a CG animation from concept to final delivery.",
-    "完成 30 多项动效，主导一支 CG 动画的策划、制作与交付。"
+    "I made 30+ reusable motion templates and contributed to commercial CG animation from planning to delivery. Integrating After Effects and Photoshop improved cross-platform production efficiency by 60%. Fixing an internal plug-in conflict improved template production efficiency by 40%.",
+    "制作 30 余款可直接套用的商业动效模板。整合 After Effects 与 Photoshop 工作流程，跨平台制作效率提升 60%。修复内部插件兼容问题，模板制作效率提升 40%。参与商业 CG 动画的策划、制作与交付。"
   ],
   [
     "2024.06 — 10",
     "Meitu",
     "Design & Operations Intern",
     "设计与运营助理实习生",
-    "I designed 130+ AR packs and 50+ app graphics for overseas markets.",
-    "为海外市场制作 130 多套 AR 素材包和 50 多份应用视觉素材。"
+    "I used AI to generate model images and textures for overseas campaigns. I published 130 AR packs for MakeupPlus, including makeup effects, filters and stickers, and designed 50 promotional assets for the home screen, feeds and App Store.",
+    "用 AI 生成海外推广所需的模特图与贴图，结合 Stable Diffusion、Whee 和 Tripo AI 探索视觉方案。为 MakeupPlus 制作并上线 130 套 AR 妆效、滤镜与贴纸，为首页、信息流及 App Store 设计 50 份推广素材。"
   ],
   [
     "2024.03",
@@ -438,7 +438,7 @@ const experience = [
 ];
 const education = [
   [
-    "2026.08 — 2027.10",
+    "2026.09 — 2027.10",
     [
       "The Hong Kong Polytechnic University",
       "香港理工大学"

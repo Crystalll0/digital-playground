@@ -502,3 +502,8 @@ const outreach = [
   ["Cantonese Corner","粤语角",695,6,75],
   ["Hiking club","徒步社",1515,8,81]
 ];
+
+const contactInfo={
+ phone:"+86 136 8268 8149",
+ linkedin:"https://www.linkedin.com/in/yuerucrystalchen2004"
+};

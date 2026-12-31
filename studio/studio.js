@@ -15,7 +15,7 @@ function localize(markup){
 function switcher(){
  return '<div role="group" class="langs" aria-label="'+t('Language','语言')+'">'+[['en','English','EN'],['zh','简体中文','简'],['zh-Hant','繁體中文','繁']].map(([code,label,short])=>'<button data-lang="'+code+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(locale===code)+'" lang="'+(code==='zh'?'zh-Hans':code)+'">'+short+'</button>').join('')+'</div>'
 }
-const site='https://www.yueruchen.online/', mail='crystal.chen04@outlook.com';
+const site='https://www.yueruchen.online/', mail=contactInfo.email||'crystal.chen04@outlook.com';
 const link=(url,txt,cl='btn')=>'<a target="_blank" rel="noopener" href="'+url+'" class="'+cl+'">'+txt+' ↗</a>';
 const icon='<svg aria-hidden="true" class="flower" viewBox="-50 -50 100 100">'+Array.from({length:12},(_,i)=>'<ellipse rx="5.8" ry="25.4" cy="-23.5" fill="currentColor" transform="rotate('+30*i+')"/>').join('')+'</svg>';
 const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>';
@@ -821,7 +821,7 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=storage+(id==='reel'||sharp(id)?'hd/':'loops/')+id+'.mp4';
+  v.dataset.src=storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));
@@ -904,21 +904,24 @@ function highlights(){
  const stage=$('.story'),bar=$('.meter');let activeMedia,waitSince,queued;
  function slide(n){
  j=(n+list.length)%list.length;let i=list[j];elapsed=0;start=performance.now();
- stage.innerHTML=localize(`<div class="chapter">${pic(i)}${!still&&!navigator.connection?.saveData?'<video muted autoplay playsinline loop src="'+storage+((sharp(i)||Number(i)===2)?'hd/':'loops/')+i+'.mp4'+'"></video>':''}</div><section><small>${num(j+1)} / 06　　${tag(i)}</small><h1>${words[j]}</h1><a class="btn lime" href="${route(i)}">${title(i)} ↗</a></section>`);
+ stage.innerHTML=localize(`<div class="chapter${i===2?' orbit':''}">${pic(i)}</div><section><small>${num(j+1)} / 06　　${tag(i)}</small><h1>${words[j]}</h1><a class="btn lime" href="${route(i)}">${title(i)} ↗</a></section>`);
  bar.innerHTML=localize(list.map((v,k)=>`<button aria-label="${title(v)}" data-chapter="${k}"><i style="transform:scaleX(${k<j?1:0})"></i></button>`).join(''));
- activeMedia=stage.querySelector('video');waitSince=performance.now();
- if(activeMedia){
-  if(queued?.dataset.id===String(i)){
-   activeMedia.replaceWith(queued);activeMedia=queued;
-  }
+ activeMedia=null;waitSince=performance.now();
+ if(!still&&!navigator.connection?.saveData){
+  activeMedia=queued?.dataset.id===String(i)?queued:makeVideo(i);
+  stage.querySelector('.chapter').append(activeMedia);
   if(!playing)activeMedia.pause();
   else activeMedia.play().catch(()=>{});
   const next=list[(j+1)%list.length];
-  queued=document.createElement('video');
-  queued.muted=true;queued.defaultMuted=true;queued.playsInline=true;queued.loop=true;
-  queued.preload="auto";queued.dataset.id=String(next);
-  queued.src=storage+'hd/'+next+'.mp4';
+  queued=makeVideo(next);
  }
+ }
+ function makeVideo(key){
+  const node=document.createElement('video');
+  node.muted=true;node.defaultMuted=true;node.playsInline=true;node.loop=true;
+  node.setAttribute('aria-hidden','true');node.preload="auto";node.dataset.id=String(key);
+  node.src=storage+'hd/'+key+'.mp4';
+  return node
  }
  function toggle(){
  playing=!playing;start=performance.now();const v=stage.querySelector('video');

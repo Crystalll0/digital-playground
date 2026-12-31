@@ -12,16 +12,22 @@
 
 | 位置 | 用途 |
 | --- | --- |
-| media/reel.mp4 | Demo Reel |
+| media/screen-play-v3.mp4 | 首页作品集，三种语言共用一个视频 |
+| media/reel.mp4 | 动态设计作品集 |
 | media/16.mp4 | Yellowjackets |
 | media/17.mp4 | Level Up |
 | media/18.mp4 | MAO GE PING |
 | media/19.mp4 | Now You See Me |
-| assets/p16.jpg 至 assets/p19.jpg | 对应海报 |
+| hd/16.jpg 至 hd/19.jpg | 动态作品封面图 |
+| hd/ 下对应编号的 .mp4 | 首页、作品卡与精选短循环，替换完整版时请同步更新 |
+| micro/coast.webp | 手势取景框里的原始风景 |
+| data.js → contactInfo | 联系页的邮箱、手机号和 LinkedIn。更换号码后，请确认可用于添加微信；如需修改提示，编辑 studio.js 的 contact() |
 | data.js → works | 作品名、简介、操作提示和外部体验链接 |
 | data.js → experience | 关于我的个人经历 |
 | data.js → outreach | 推文英文名、中文名、阅读次数、点赞数、转发次数。页面自动合计与计算单篇转发阅读比 |
-| studio.js | 页面布局、教育经历、交互、影片时长和视频简历入口 |
+| data.js → education | 教育经历 |
+| studio.js → shelf() / highlights() | 首页下拉卡片顺序与光晕配色、播放精选顺序与文案 |
+| studio.js | 页面布局、交互、影片时长和视频简历入口 |
 | studio.css | 颜色、字号、间距和手机布局 |
 
 原网站视频简历仍使用 Wix 的 About 播放器。它和 Demo Reel 分开维护。更换片长后需同步调整界面中的时长。

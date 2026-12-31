@@ -368,7 +368,8 @@ html:not(.still) .panel .film:hover .thumb:after,.film:hover .thumb:after{opacit
 /* Language, journal & professional profile */
 .langs{display:flex;align-items:center;border-radius:99px;border:1px solid #fff9ed59;padding:3px;gap:1px;flex-shrink:0}
 .langs button{height:31px;min-width:32px;padding:0 6px;border-radius:99px;font-size:14px;font-weight:650;line-height:1;letter-spacing:0;transition:background .2s}
-.langs button:hover{background:#fff2}
+.langs button[aria-pressed=false]:hover{background:#fff2}
+.mast nav a[aria-current]:hover{background:var(--acid);color:var(--ink)}
 .langs [aria-pressed=true]{color:var(--ink);background:var(--acid)}
 :lang(zh-Hant){font-variant-east-asian:traditional}
 .about .portrait{isolation:isolate;align-self:center;aspect-ratio:1/1;max-height:100%;width:100%;min-height:0;background:#201d28;overflow:hidden}
@@ -650,5 +651,19 @@ html:not(.still) .litFrame{
  html:not(.still) .shelf .panel .film{height:min(calc(100svh - var(--lowH) - var(--safe) - 38px),120vw)}
 }
 .story .chapter video{animation:none}
-.story .chapter video[src$="/2.mp4"]{object-fit:contain;background:#060610}
-.story .chapter:has(video[src$="/2.mp4"]):after{background:linear-gradient(45deg,#08031ab3,transparent 50%)}
+.story .chapter.orbit{background:#060610}
+.story .chapter.orbit>*{object-fit:contain;background:#060610;animation:none}
+.story .chapter.orbit:after{background:linear-gradient(45deg,#08031ab3,transparent 50%)}
+@media(orientation:portrait){
+ .story .chapter.orbit>*{inset:0 auto auto 50%;width:clamp(114vw,102svh,200vw);height:65%;transform:translateX(-50%);object-fit:contain}
+ .story .chapter.orbit:after{background:linear-gradient(0deg,#0b0919 0%,transparent 50%)}
+ .story section{bottom:18%}
+}
+@media(max-height:570px){
+ .story section{bottom:5%}
+ .story h1{font-size:min(14vw,24svh)}
+ .showcase .exit{top:32px;min-height:36px}
+ .story section .btn{min-height:36px}
+ .slideControls{gap:6px;bottom:5%}
+ .slideControls button.btn{width:38px}
+}

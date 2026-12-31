@@ -504,6 +504,7 @@ const outreach = [
 ];
 
 const contactInfo={
+ email:"crystal.chen04@outlook.com",
  phone:"+86 136 8268 8149",
  linkedin:"https://www.linkedin.com/in/yuerucrystalchen2004"
 };

@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r36'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r36';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r37'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r37';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -98,7 +98,7 @@ function conveyor(){
 }
 
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=36" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=37" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>

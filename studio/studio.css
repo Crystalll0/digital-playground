@@ -743,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r36}
+:root{--studio-release:r37}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -1003,6 +1003,6 @@ main.about .cvlinks .btn,.reels .actions .btn.lavender{--frost:#afa0ff29;border-
 
 /* Wix's shared film uses a fixed 980px player below its 106px header. */
 .stage.resumeVideo{display:block;overflow:hidden}
-.bioFrame{width:980px;height:551.25px;position:absolute;top:50%;left:50%;overflow:hidden;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center;background:#090711}
-.stage .bioFrame iframe{width:1025px;height:768px;max-width:none;max-height:none;inset:-106px auto auto -15px;border:none}
+.bioFrame{width:980px;height:551.25px;position:absolute;top:50%;left:50%;overflow:clip;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center;background:#090711}
+.stage .bioFrame iframe{width:1025px;height:898px;max-width:none;max-height:none;inset:-106px auto auto -15px;border:none}
 body[data-view=home] .shelf{overflow-x:clip}

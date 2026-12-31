@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r30'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r30';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r31'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r31';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -55,7 +55,7 @@ function topbar(active){
 }
 const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=30" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=31" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -603,10 +603,9 @@ function accessTag(i){
  if(!hint)return '';
  return `<div class="accessSpot"><button type="button" aria-expanded="false" aria-controls="tip-${i}" class="accessTag" data-hint><span aria-hidden="true">ⓘ</span> ${tag}</button><div class="accessTip" id="tip-${i}" hidden>${hint}</div></div>`;
 }
-function paired(i,grid=false){
- const action=grid?'data-entry':'data-open';
- const option=alt=>`<button type="button" class="btn lime optionBtn" ${action}="${alt?'alt':''}${i}"${i===14?' aria-label="'+entryLabel(i,alt)+' · '+(alt?'DeepSeek':'OpenAI')+'"':''}>${entryLabel(i,alt)} <span aria-hidden="true">↗</span></button>`;
- return '<div class="pairRow">'+option(false)+option(true)+historyLink(i,true)+'</div>'
+function paired(i){
+ const option=alt=>`<button type="button" class="btn lime optionBtn" data-open="${alt?'alt':''}${i}"${i===14?' aria-label="'+entryLabel(i,alt)+' · '+(alt?'DeepSeek':'OpenAI')+'"':''}>${entryLabel(i,alt)} <span aria-hidden="true">↗</span></button>`;
+ return '<div class="pairRow">'+option(false)+option(true)+historyLink(i)+'</div>'
 }
 let shownHint;
 function toggleHint(b){
@@ -648,12 +647,12 @@ function accessBar(i,alt,src){
  const hint=i===14?(alt?'DeepSeek':'OpenAI'):works[i].alt?entryLabel(i,alt):'';
  return '<div class="accessBar"><span role="status">'+hint+'</span>'+another+original+'<a href="'+src+'" target="_blank" rel="noopener noreferrer">'+t('Open in new tab','新窗口打开')+' ↗</a></div>';
 }
-function historyLink(i,full=false){
+function historyLink(i){
  const label=t('Version history','版本记录')
- return `<button type="button" class="${full?'btn journalFull':'journalPin'}" data-journal="${i}" title="${label}" aria-label="${title(i)} · ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3.6 2.3"/></svg>${full?'<span>'+label+'</span>'+(works[i].alt?'<span class="logCount">'+versions[i].length+t('',' 条')+'</span>':''):''}</button>`
+ return `<button type="button" class="btn journalFull" data-journal="${i}" title="${label}" aria-label="${title(i)} · ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3.6 2.3"/></svg><span>${label}</span>${(works[i].alt?'<span class="logCount">'+versions[i].length+t('',' 条')+'</span>':'')}</button>`
 }
 function endNote(withContact=true){
- return `<footer class="afterword"><small>${icon}${t("More to come","未完待续")}</small>${withContact?`<a href="#contact">${t("Want to see more work? Get in touch","想看更多作品？联系我")} <span aria-hidden="true">↗</span></a>`:''}</footer>`
+ return `<footer class="afterword"><small>${t("To be continued","未完待续")}</small>${withContact?`<a href="#contact">${t("Want to see more? Get in touch","想看更多作品？联系我")} <span aria-hidden="true">↗</span></a>`:''}</footer>`
 }
 function contact(){
  const copy=(val,label)=>`<button class="copyContact" data-copy-value="${val}" title="${t("Copy ","复制") + label}" aria-label="${t("Copy ","复制") + label}"><svg viewBox="0 0 24 24" stroke-width="1.65" fill="none" stroke="currentColor" aria-hidden="true"><rect x="8" y="8" width="12.5" height="13" rx="3"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 2.5 3"/></svg><span role="status"></span></button>`;
@@ -686,10 +685,10 @@ function timeline(){
  const sorted=versions.map((rows,i)=>({i,rows,start:rows[0][0],end:rows.at(-1)[1]||rows.at(-1)[0]})).sort((a,b)=>a.start.localeCompare(b.start)||a.i-b.i)
  const pos=date=>(Date.parse(date)-Date.UTC(2026,8,1))/(Date.UTC(2026,11,1)-Date.UTC(2026,8,1))*100
  return `<section id="timeline" class="chronicle"><div class="when"><h2>${t("Project timeline","项目历程")}</h2><small>2026</small></div>
- <div class="trackHead"><span>${t('Project','项目')}</span><div>${t(['Sep','Oct','Nov'],['9 月','10 月','11 月']).map(m=>`<span>${m}</span>`).join('')}</div><span>${t('Versions','版本')}</span></div>
+ <div class="trackHead"><span>${t('Project','项目')}</span><div>${t(['Sep','Oct','Nov'],['9 月','10 月','11 月']).map(m=>`<span>${m}</span>`).join('')}</div><span>${t('View','查看')}</span></div>
  ${sorted.map(({i,rows,start,end})=>{
  const days=[...new Set(rows.map(r=>r[0]))];
- return `<button class="timeRow" data-journal="${i}" style="--tone:${['#d9ff50','#ffa7d4','#beaaff','#92ddff'][i%4]}" aria-label="${title(i)} · ${start} — ${end} · ${t('View history','查看版本记录')}"><span>${title(i)}</span><span class="period"><i style="left:${pos(start)}%;width:${pos(end)-pos(start)}%"></i>${days.map(day=>`<b style="left:${pos(day)}%" title="${day}"></b>`).join('')}</span><span>${num(rows.length)}　↗</span></button>`}).join('')}
+ return `<a class="timeRow" href="${route(i)}" style="--tone:${['#d9ff50','#ffa7d4','#beaaff','#92ddff'][i%4]}" aria-label="${title(i)} · ${start} — ${end} · ${t('View project','查看作品')}"><span>${title(i)}</span><span class="period"><i style="left:${pos(start)}%;width:${pos(end)-pos(start)}%"></i>${days.map(day=>`<b style="left:${pos(day)}%" title="${day}"></b>`).join('')}</span><span aria-hidden="true">↗</span></a>`}).join('')}
  </section>`
 }
 function journal(i){
@@ -706,7 +705,7 @@ function gallery(){
  const set=groups[filter];
  return `<main class="page lab"><div class="pageHead"><h1>${t("PLAYGROUND","互动实验")}</h1><small class="acid">( ${num(set.length)} )</small></div>
  <div class="categories">${filters.map((v,j)=>`<a href="#playground/${v}" class="btn ${j===filter?'lime':''}" ${j===filter?'aria-current="true"':''}>${cn?['全部','手势','艺术','游戏','网页','工具'][j]:v[0].toUpperCase()+v.slice(1)}</a>`).join('')}</div>
- <section class="grid">${set.map((i,k)=>`<div class="labItem"><a href="${route(i)}" class="project" data-clip="${i}" style="--k:${Math.min(8,k)}"><div class="thumb">${cover(i,k>=8)}</div><strong>${title(i)} <em>↗</em></strong><small>${num(i+1)}　/　${tag(i)}</small></a>${accessTag(i)}${works[i].alt?paired(i,true):historyLink(i)}</div>`).join('')}</section>
+ <section class="grid">${set.map((i,k)=>`<div class="labItem"><a href="${route(i)}" class="project" data-clip="${i}" style="--k:${Math.min(8,k)}"><div class="thumb">${cover(i,k>=8)}</div><strong>${title(i)} <em>↗</em></strong><small>${num(i+1)}　/　${tag(i)}</small></a>${accessTag(i)}</div>`).join('')}</section>
  ${timeline()}${endNote()}</main>`
 }
 const bonusFilms={
@@ -800,7 +799,7 @@ function detail(i){
  <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1 class="${/[A-Za-z]/.test(title(i))?'latin':''}">${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p>
  ${film?'<h3>'+t('My role','我的职责')+'</h3>':''}
  <p class="muted">${t(w.note,w.cn[1])}</p>
- ${accessNote(i)}<div class="actions">${w.alt?paired(i):launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Case study','设计详解')+' ↓</a>':w.alt?'':historyLink(i,true)}</div>
+ ${accessNote(i)}<div class="actions">${w.alt?paired(i):launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Case study','设计详解')+' ↓</a>':w.alt?'':historyLink(i)}</div>
  </article></div>${extra}</main>`;
 }
 function outcomes(){
@@ -1096,7 +1095,10 @@ async function recordCV(key,entry,form){
  try{
   const preview=new Image();
   preview.src=storage+'cv/'+key+'0.preview.png';
-  await preview.decode();
+  // Image.decode ignores AbortSignal. Do not leave the form locked on a stalled download.
+  await Promise.race([preview.decode(),new Promise((_,reject)=>{
+   signal.addEventListener('abort',()=>{preview.removeAttribute('src');reject(Error('cancelled'))},{once:true})
+  })]);
   if(signal.aborted)throw Error('cancelled');
   await saveVisit({...entry,edition:key},signal);
   if(!form.isConnected)return;
@@ -1159,18 +1161,19 @@ function askVisitor(key){
  const form=screenBox.querySelector('.visitor'),role=form.querySelector('select'),contact=form.querySelector('#visitorContact'),status=form.querySelector('[role=alert]');
  const l=cvL;
  const note=form.querySelector('textarea'),org=form.querySelector('#visitorOrg');
- let method='email';
+ let method='email';const inputs={email:'',phone:''};
  const reset=()=>{status.textContent='';for(const x of [contact,role,note]){x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')}};
  form.addEventListener('input',reset);
  const buttons=form.querySelectorAll('[data-method]');
  buttons.forEach(btn=>btn.addEventListener('click',()=>{
   if(method===btn.dataset.method)return;
-  method=btn.dataset.method;reset();contact.value='';
+  inputs[method]=contact.value;
+  method=btn.dataset.method;reset();
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
   const tel=method==='phone';
   contact.type=contact.autocomplete=tel?'tel':'email';contact.maxLength=tel?32:254;
   contact.placeholder=tel?l('8–15 digits, country code optional','8–15 位数字，可带国际区号','8–15 位數字，可加國際區號'):'name@example.com';
-  contact.focus()
+  contact.value=inputs[method];contact.focus()
  }));
  if(cvVisitor){
   form.classList.add('cvRepeat');
@@ -1306,7 +1309,6 @@ document.addEventListener('click',e=>{
   openScreen(d.gestureStart,true);screenBox.querySelector('[data-close]')?.focus();return
  }
  if('hint'in d){toggleHint(shownHint===b&&e.pointerType!=='mouse'?null:b);return}
- if('entry'in d){transition?.skipTransition?.();openScreen(d.entry);return}
  if('board'in d){inspectBoard(b);return}
  if('open'in d){transition?.skipTransition?.();openScreen(d.open)}
  if('close'in d)closeScreen();

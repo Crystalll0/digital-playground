@@ -743,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r30}
+:root{--studio-release:r31}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -879,3 +879,13 @@ dialog:has(.cameraPrompt)::backdrop{background:rgba(8,5,18,.58);backdrop-filter:
  .shelf .film .thumb,.shelf .film .thumb video{border-radius:inherit}
 }
 @media(prefers-reduced-transparency:reduce){.compact #shell>header.mast{background:#100e1bf2;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Consistent covers and a two-line sign-off in every language. */
+.labItem .project small{padding-right:0}
+.chronicle .timeRow>span:last-child{font-size:1.15em;color:var(--tone)}
+.afterword{flex-direction:column;align-items:center;gap:5px;text-align:center}
+.afterword small{gap:16px;font-weight:600;letter-spacing:.05em}
+.afterword small::before,.afterword small::after{content:"";height:6px;width:6px;background:var(--acid);border-radius:50%;box-shadow:11px 0 0 -1px #d9ff5099,21px 0 0 -1.5px #d9ff5055}
+.afterword small::before{transform:rotate(180deg)}
+.afterword a{gap:7px;justify-content:center;line-height:1.5;min-height:44px;text-wrap:balance}
+.afterword a span{font-size:1.18em}

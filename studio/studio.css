@@ -743,7 +743,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r33}
+:root{--studio-release:r34}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -942,3 +942,37 @@ main.about .experience .figures b{font-size:clamp(24px,3.02vw,50px)}
  main.about .cvEntry>h3{margin:12px 0 0}
  }
 }
+/* Let the heading, count and link size independently. */
+.page .pageHead{flex-wrap:wrap;align-items:center}
+.page .pageHead small,.page .pageHead h1{white-space:nowrap;flex:none}
+.page .pageHead small{align-self:flex-start;margin-top:.52em;letter-spacing:0}
+.page .pageHead .btn{flex:none;min-height:44px}
+@media(max-width:900px){
+ .page .pageHead{gap:clamp(6px,1.9vw,13px)}
+ .page .pageHead h1:lang(zh){font-size:clamp(26px,10.25vw,76px);letter-spacing:-.04em;line-height:1.14}
+ .page .pageHead h1:lang(en){font-size:clamp(31px,12vw,78px)}
+ .page .pageHead small{font-size:clamp(11px,3.05vw,16px)}
+ .page .pageHead .btn{font-size:clamp(12px,3.15vw,15px);padding:0 .95em}
+}
+main.about .cvlinks,main.about article .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,31rem);gap:10px}
+main.about .cvlinks .btn,main.about article .actions .btn{min-width:0;padding:0 .45em;font-size:clamp(.81rem,1.13vw,1.18rem);min-height:clamp(44px,3.9vw,70px)}
+main.about .cvlinks [data-open=bio]{grid-column:1/-1}
+main.about article .actions{margin-top:10px}
+main.about .cvlinks .btn,main.about .actions .btn,.pageHead .btn[href="#reels"],.reels .actions .btn:not(.lime),.film .play,.watch .watchCue,.watch .watchTime,.bar .btn,.bar .close{
+ --frost:rgba(35,31,52,.48);
+ background:linear-gradient(145deg,#ffffff20 0%,#ffffff04 57%,#ffffff0b),var(--frost);
+ border:1px solid #f7f5ff50;box-shadow:inset 0 1px 0 #ffffff27,inset 0 -1px 0 #ffffff09,0 5px 15px #0602121c;
+ color:var(--paper);-webkit-backdrop-filter:blur(13px) saturate(145%);backdrop-filter:blur(13px) saturate(145%)
+}
+main.about .cvlinks .btn,.reels .actions .btn.lavender{--frost:#afa0ff29;border-color:#cfbeff71}
+.pageHead .btn[href="#reels"]{--frost:#ff9bc834;color:#ffd5ec;border-color:#ffaaD477}
+.watch .watchTime{--frost:#08051991}
+.watch .watchCue,.film .play{border-color:#ffffff93;--frost:#14111e47}
+@media(hover:hover){
+ main.about .btn:is(:hover,:focus-visible),.pageHead .btn[href="#reels"]:hover,.reels .actions .btn:not(.lime):hover,.film:hover .play,.bar :is(.btn,.close):hover{background:var(--paper);color:var(--ink)}
+ .watch:hover .watchCue{background:var(--acid);color:var(--ink)}
+}
+.reels .resumeReel{border-top:1px solid #ffffff30;margin-top:clamp(38px,5vw,100px);padding-top:clamp(38px,5vw,100px)}
+.reels .resumeReel h2{font-size:clamp(34px,5.5vw,110px);line-height:1.1;margin:.18em 0 .33em;letter-spacing:-.035em}
+.reels .spread article :is(h1,h2):lang(zh){font-size:clamp(32px,min(10vw,6.2rem),100px)}
+@media(min-width:801px){.reels .spread article :is(h1,h2):lang(zh){font-size:clamp(40px,5.9vw,120px)}}

@@ -21,14 +21,14 @@ const icon='<svg aria-hidden="true" class="flower" viewBox="-50 -50 100 100">'+A
 const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>';
 const pages=['home','motion','playground','about'], filters=['all','gesture','art','games','web','tools'];
 const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8,10,11,14,15],[6,9,10,12,13,15]];
-const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
+const title=i=>i>=16?works[i].title:t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
 const storage=document.currentScript?.src && (location.protocol==='https:'||location.protocol==='http:') ? new URL('.',document.currentScript.src).href : './';
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
 const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
-const biography=site+'about';
+const biography=site+'about?wix-vod-video-id=6bd0f07f530848d69fbe4561249533f6&wix-vod-comp-id=comp-muobtalo';
 const portable={9:'paper',10:'atlas',12:'prologue'};
 const projectURL=i=>portable[i]?storage+'local/'+portable[i]+'.html?lang='+locale:i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
-const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v3':i==='motion'?'reel':i)+'.mp4?v=2';
+const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v4':i)+'.mp4?v=2';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:44'};
@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r33'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r33';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r34'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r34';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -55,7 +55,7 @@ function topbar(active){
 }
 const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=33" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=34" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -714,11 +714,11 @@ const bonusFilms={
 };
 const caseURL=key=>storage+'cases/'+key+'.jpg';
 function watch(key){
- const b=bonusFilms[key],label=b?t(...b.name):t('Play full film','播放完整影片'),time=b?b.duration:clipTimes[key];
+ const b=key==='bio'?{name:['Video résumé','视频简历'],duration:'00:56'}:bonusFilms[key],label=b?t(...b.name):t('Play full film','播放完整影片'),time=b?b.duration:clipTimes[key];
  return `<button type="button" class="poster watch ${b?'bonus':''}" ${b?'':'data-clip="'+key+'"'} data-open="${key}" aria-label="${label} · ${time}">
- <span class="thumb">${b?'<img loading="lazy" src="'+caseURL(b.poster)+'" alt="">':pic(key)}</span>
+ <span class="thumb">${key==='bio'?'<img loading="lazy" src="https://static.wixstatic.com/media/cf458c_0aae2948e2524c38b6bfe96d19ed0120f001.jpg/v1/fill/w_980,h_551,enc_auto/file.jpeg" alt="">':b?'<img loading="lazy" src="'+caseURL(b.poster)+'" alt="">':pic(key)}</span>
  <span class="watchCue" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="currentColor" d="M16 9L40 24 16 39Z"/></svg></span>
- <span class="watchTime">${b?t('Behind the scenes','幕后花絮'):label}　${time}</span></button>`
+ <span class="watchTime">${b&&key!=='bio'?t('Behind the scenes','幕后花絮'):label}　${time}</span></button>`
 }
 function board(key,en,zh){
  const name=t(en,zh);
@@ -816,7 +816,7 @@ function campaignImpact(stats){
 function figureRow(results){
  return '<div class="impact"><div class="figures">'+results.map(([n,label])=>'<div><b>'+String(n).replace(/^(Nearly |近 )| [万萬]$/g,'<i>$&</i>')+'</b><small>'+label+'</small></div>').join('')+'</div></div>'
 }
-function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
+function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+launch('bio',triangle+t('Video résumé','视频简历')+'　00:56','btn')+'</div>'}
 function metrics(s){
  return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d+(?:,\d{3})*(?:[MK]\+?|[%+]|[ ]?(?:余|多)?(?:万次|万人|个学季|套|款|人|名|次|组|类|个|份))?/gi,word=>'<mark>'+word+'</mark>')
 }
@@ -869,8 +869,10 @@ function reels(){
  return `<main class="page detail reels"><div class="detailTop"><a href="#motion">←　${t('All motion','全部动态作品')}</a></div>
  <div class="spread">${watch('reel')}
  <article><small class="acid">DEMO REEL　/　00:44</small><h1>${t("SCREEN & PLAY","影像与互动")}</h1><p>${t('A burning playing card, a flower that follows your hand and a miniature wardrobe for pets. A selection of my motion design, interactive websites and AI experiments.','从一张燃烧的纸牌，到随手势盛开的花，再到为宠物设计的 AI 衣橱。这里收录了我的动态作品、互动网站和 AI 创作。')}</p><div class="actions">${launch('reel',triangle+t('Watch reel','播放作品集'))}<a class="btn" href="#playground">${t('Try the projects','体验互动作品')} ↗</a></div></article></div>
- <div class="otherReels"><section><small>00:23</small><h2>${t("Motion reel","动态设计集锦")}</h2>${launch('motion',triangle+t('Watch','播放'),'btn rose')}</section>
- <section><small>00:56</small><h2>${t("Résumé reel","视频简历")}</h2>${launch('bio',triangle+t('Watch','播放'),'btn lavender')}</section></div></main>`
+ <div class="spread resumeReel">${watch('bio')}
+ <article><small class="acid">RÉSUMÉ REEL　/　00:56</small><h2>${t('Video résumé','视频简历')}</h2>
+ <p>${t('Meet the person behind the work. In 56 seconds, I’ll take you through my background and what I do.','作品背后，是怎样的一个我？用 56 秒，和你聊聊我的经历和创作。')}</p>
+ <div class="actions">${launch('bio',triangle+t('Play résumé','播放视频简历'),'btn lavender')}<a class="btn" href="#about">${t('About me','关于我')} ↗</a></div></article></div></main>`
 }
 function shelf(){
  
@@ -1206,16 +1208,16 @@ function gestureNotice(i){
  document.body.classList.add('locked');
 }
 function openScreen(key,confirmed=false){
- stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='motion'||i==='reel'||i>=16;
+ stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='reel'||i>=16;
  if(Number.isInteger(i)&&i>=0&&i<4&&!confirmed&&prefs.get('skipGesture')!=='1')return gestureNotice(i);
  screenBox.removeAttribute?.('aria-describedby');screenBox.setAttribute('aria-label','Screen & Play');
  if(cv&&!cvOpened.has(key))return askVisitor(key);
- const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
+ const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
  const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?link(biography,t('Open in new tab','新窗口打开')):'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
- const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
- screenBox.innerHTML=localize(`<div class="bar"><strong>${name}${bio?t(' · Scroll to the video',' · 下滑至影片'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
+ const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ screenBox.innerHTML=localize(`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
  if(cv){
   const pages=screenBox.querySelector('.cvPages'),z=screenBox.querySelector('.cvZoom');

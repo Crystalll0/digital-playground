@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r19'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r19';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r20'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r20';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -960,7 +960,67 @@ function navigate(){
  const done=()=>{if(transition===current)transition=null};
  current.finished.then(done,done);
 }
-let cvVisited=false;
+// The Wix client and form IDs are public. No site-owner credentials are used by visitors.
+function makeResumeRegistry(clientId,formId){
+ const post=async(path,body,signal,visitorToken)=>{
+   const headers={'Content-Type':'application/json'};
+   if(visitorToken)headers.Authorization=visitorToken;
+   const response=await fetch('https://www.wixapis.com/'+path,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers,body:JSON.stringify(body),signal});
+   if(!response.ok)throw Error('Registration unavailable');
+   return response.json()
+ };
+ return async function registerResume({role,method,contact,organization,edition,message},signal){
+   if(!clientId||!formId||!['zh','en'].includes(edition)||!role||!['phone','email'].includes(method)||!contact)throw Error('Missing field');
+   const {access_token}=await post('oauth2/token',{clientId,grantType:'anonymous'},signal);
+   if(!access_token)throw Error('Visitor session unavailable');
+   const submissions={role,contact,resume_language:edition==='zh'?'中文简历':'English Résumé'};
+   if(organization)submissions.organization=organization;
+   if(message)submissions.message=message;
+   const {submission}=await post('form-submission-service/v4/submissions',{submission:{formId,submissions}},signal,access_token);
+   if(!submission?.id||submission.status!=='CONFIRMED')throw Error('Submission not confirmed');
+   return true
+ }
+}
+const saveVisit=makeResumeRegistry('b85a2b15-ffd4-4f25-98ed-a3b015db3a86','1e4feddb-beb6-4a7b-94c3-779fc6c3af00');
+let cvVisitor=null,cvExpiry=0,cvSaving=null;
+const cvOpened=new Set();
+function forgetCV(){clearTimeout(cvExpiry);cvVisitor=null;cvOpened.clear()}
+addEventListener('pagehide',()=>{forgetCV();cvSaving?.abort()});
+function noteLength(s){return Array.from(s.replace(/[\s\p{Cf}]/gu,'')).length}
+async function recordCV(key,entry,form){
+ if(cvSaving)return;
+ const ctrl=cvSaving=new AbortController(),signal=ctrl.signal;
+ const timeout=setTimeout(()=>ctrl.abort(),18000);
+ const status=form.querySelector('[role=alert]'),submit=form.querySelector('[type=submit]');
+ const l=cvL;
+ form.setAttribute('aria-busy','true');
+ for(const el of form.elements)el.disabled=true;
+ submit.textContent=l('Opening…','正在打开…','正在開啟…');
+ try{
+  const preview=new Image();
+  preview.src=storage+'cv/'+key+'0.preview.png';
+  await preview.decode();
+  if(signal.aborted)throw Error('cancelled');
+  await saveVisit({...entry,edition:key},signal);
+  if(!form.isConnected)return;
+  if(signal.aborted)throw Error('cancelled');
+  if(!cvVisitor)cvExpiry=setTimeout(forgetCV,15*60*1000);
+  cvVisitor={...entry,message:''};cvOpened.add(key);
+  form.reset();openScreen(key)
+ }catch(err){
+  if(!form.isConnected)return;
+  if(form.classList.contains('cvRepeat')){form.classList.remove('cvRepeat');form.reset()}
+  for(const el of form.elements)el.disabled=false;
+  form.removeAttribute('aria-busy');
+  status.textContent=l('Could not confirm your entry. Check your connection and retry.','未能确认登记，请检查网络后重试。','未能確認登記，請檢查網絡後重試。');
+  submit.textContent=l('Try again','重新提交','重新提交');
+  submit.focus()
+ }finally{
+  clearTimeout(timeout);
+  if(cvSaving===ctrl)cvSaving=null
+ }
+}
+
 const cvL=(en,zh,hant)=>locale==='zh-Hant'?hant:t(en,zh);
 function cleanCVContact(method,value){
  const s=value.trim();
@@ -992,15 +1052,17 @@ function cvForm(key){
  '<input type="email" autocomplete="email" id="visitorContact" required maxlength="254" autocapitalize="off" spellcheck="false" placeholder="name@example.com">'+
  '<label for="visitorOrg">'+l('Company, organization or school','公司、机构或学校','公司、機構或學校')+' <span>'+l('(optional)','（选填）','（選填）')+'</span></label>'+
  '<input id="visitorOrg" autocomplete="organization" maxlength="100" placeholder="'+l('Organization name','请输入名称','請輸入名稱')+'">'+
- '<p id="visitorStatus" role="alert"></p><button type="submit" class="btn lime">'+l('View résumé','查看简历','查看履歷')+' ↗</button></form></div>'
+ '<details class="cvNote"><summary>'+l('Message (optional)','留言（选填）','留言（選填）')+'</summary><textarea aria-label="'+l('Message','留言','留言')+'" maxlength="400" placeholder="'+l('Briefly describe your reason for visiting (10 or more characters).','可以简单说说你的来意，或想了解的工作经历（至少 10 个字）。','可以簡單說說你的來意，或想了解的工作經歷（至少 10 個字）。')+'"></textarea></details>'+
+ '<p id="visitorStatus" role="alert"></p><button type="submit" class="btn lime">'+l('Register & view résumé','登记并查看简历','登記並查看履歷')+' ↗</button></form></div>'
 }
 function askVisitor(key){
  screenBox.innerHTML=cvForm(key);
  screenBox.showModal();document.body.classList.add('locked');
  const form=screenBox.querySelector('.visitor'),role=form.querySelector('select'),contact=form.querySelector('#visitorContact'),status=form.querySelector('[role=alert]');
  const l=cvL;
+ const note=form.querySelector('textarea'),org=form.querySelector('#visitorOrg');
  let method='email';
- const reset=()=>{status.textContent='';for(const x of [contact,role]){x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')}};
+ const reset=()=>{status.textContent='';for(const x of [contact,role,note]){x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')}};
  form.addEventListener('input',reset);
  const buttons=form.querySelectorAll('[data-method]');
  buttons.forEach(btn=>btn.addEventListener('click',()=>{
@@ -1012,19 +1074,25 @@ function askVisitor(key){
   contact.placeholder=tel?l('8–15 digits, country code optional','8–15 位数字，可带国际区号','8–15 位數字，可加國際區號'):'name@example.com';
   contact.focus()
  }));
+ if(cvVisitor){
+  form.classList.add('cvRepeat');
+  recordCV(key,cvVisitor,form)
+ }
  const invalid=(field,message)=>{field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','visitorStatus');status.textContent=message;field.focus()};
  form.addEventListener('submit',event=>{
   event.preventDefault();reset();
   if(!role.value)return invalid(role,l('Select your role.','请选择身份。','請選擇身份。'));
   const value=cleanCVContact(method,contact.value);
   if(!value)return invalid(contact,method==='email'?l('Enter a valid email address.','请输入完整的邮箱地址。','請輸入有效的電郵地址。'):l('Enter a valid mobile number with 8–15 digits.','请输入有效的手机号，含 8–15 位数字。','請輸入有效的手提電話號碼，含 8–15 位數字。'));
-  cvVisited=true;form.reset();openScreen(key);
+  const message=note.value.trim();
+  if(message&&noteLength(message)<10){note.closest('details').open=true;return invalid(note,l('Write at least 10 characters or leave the message blank.','留言请至少填写 10 个字，也可以留空。','留言請至少填寫 10 個字，也可以留空。'))}
+  recordCV(key,{role:role.selectedOptions[0].textContent,roleKey:role.value,method,contact:value,organization:org.value.trim(),message},form);
  });
 }
 
 function openScreen(key){
  stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='motion'||i==='reel'||i>=16;
- if(cv&&!cvVisited)return askVisitor(key);
+ if(cv&&!cvOpened.has(key))return askVisitor(key);
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
@@ -1055,6 +1123,7 @@ function openScreen(key){
  }
 }
 function closeScreen(){
+ cvSaving?.abort();cvSaving=null;
  if(!screenBox.open)return;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  screenBox.close();screenBox.replaceChildren();document.body.classList.remove('locked');syncCovers();if(/^#(about|reels)\//.test(location.hash))history.replaceState(null,'','#'+view)

@@ -53,22 +53,21 @@ function detail(i){
  return `<main class="page detail"><div class="detailTop"><a href="${base}">←　${film?t('All motion','全部影像'):t('Playground','互动游乐场')}</a><div class="step"><a aria-label="${t('Previous','上一个')}" class="btn" rel="prev" href="${prev}">←</a><small>${num(i-a+1)} / ${num(l)}</small><a aria-label="${t('Next','下一个')}" class="btn" rel="next" href="${next}">→</a></div></div>
  <div class="spread">
  <button class="poster" data-open="${i}" ${film?'data-clip="'+i+'"':''} aria-label="${film?t('Watch','观看'):t('Launch','体验')} ${title(i)}"><span class="thumb">${pic(i)}</span><span class="play">${film?triangle:'↗'}</span></button>
- <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1>${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p><p class="muted">${t(w.note,w.cn[1])}</p>
+ <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1>${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p>${film?'<p class="muted">'+t(w.note,w.cn[1])+'</p>':''}
  <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${link(projectURL(i),film?t('Case study','项目过程'):t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
- ${film?'':'<aside>ⓘ '+t('Access varies by region. If it won’t open, try another network or a new tab.','部分地区访问受限。若无法打开，请尝试切换网络或在新窗口体验。')+'</aside>'}</article></div></main>`;
+ </article></div></main>`;
 }
 function outcomes(){
- const totals=outreach.reduce((a,v)=>[a[0]+v[2],a[1]+v[4]],[0,0]);
- const top=outreach.reduce((a,v)=>v[4]/v[2]>a[4]/a[2]?v:a);
- const rate=(top[4]*100/top[2]).toFixed(1)+'%';
- const format=n=>n.toLocaleString('en-US');
- return `<div class="impact"><div class="figures">${[[outreach.length,t('WeChat posts','公众号推文')],[format(totals[0]),t('Reads','累计阅读')],[format(totals[1]),t('Shares','累计转发')]].map(([n,label])=>'<div><b>'+n+'</b><small>'+label+'</small></div>').join('')}</div>
- <p>${t('Cantonese Corner had the highest share-to-read ratio of the five posts.', '五篇中，粤语角的转发与阅读之比最高。')} <strong>${top[4]} ${t('shares from','次转发 /')} ${top[2]} ${t('reads','次阅读')} · ${rate}</strong></p></div>`
+ const [reads,shares]=outreach.reduce(([r,s],v)=>[r+v[2],s+v[4]],[0,0]);
+ const rounded=Math.ceil(reads/1000)*1000;
+ const reach=reads<rounded && reads>=rounded*.95?t('Nearly ','近 ')+rounded.toLocaleString('en-US'):reads.toLocaleString('en-US');
+ const results=[[outreach.length,t('WeChat posts','公众号推文')],[reach,t('Reads','累计阅读')],[Math.floor(shares/50)*50+'+',t('Shares','累计转发')]];
+ return '<div class="impact"><div class="figures">'+results.map(([n,label])=>'<div><b>'+String(n).replace(/^(Nearly |近 )/,'<i>$1</i>')+'</b><small>'+label+'</small></div>').join('')+'</div></div>'
 }
 function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
 function about(){return `<main class="page about"><article><small class="acid">${t('ABOUT　 /　 HONG KONG','关于我　 /　 香港')}　 UTC +8</small><h1>${t('YUERU CHEN','陈玥如')}</h1>
- <p>${t('Call me Crystal. I’m a multimedia designer and photographer from China.','我是 Crystal，来自中国的多媒体设计师与摄影师。')}</p>
- <p class="muted">${t('I studied motion media design and photography at SCAD and now study Innovative Multimedia Entertainment at Hong Kong PolyU. I’m looking for projects that bring storytelling, design and new technology together.','我在萨凡纳艺术与设计学院主修动态媒体设计，辅修摄影，目前在香港理工大学攻读创新多媒体娱乐硕士。我期待参与将设计、叙事和新技术结合起来的项目。')}</p>
+ <p>${t('Multimedia designer & photographer','多媒体设计师 · 摄影师')}</p>
+ <p class="muted">${t('Hong Kong PolyU　/　SCAD','香港理工大学　/　萨凡纳艺术与设计学院')}</p>
  ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品集')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
  <small class="acid">${t('GET IN TOUCH','联系我')}</small><a class="email" href="mailto:${mail}">${mail} ↗</a></article><div class="portrait">${icon}</div>
  <section class="experience"><h2>${t('Internships & experience','实习与经历')}</h2>${experience.map(([date,org,role,job,en,zh],k)=>`<details ${k===0?'open':''}><summary><small>${date.replace('Now',t('Now','至今')).replace('Current',t('Current','现任'))}</small><strong>${cn?(['','','小红书','','腾讯','腾讯','美图'][k]||org):org}</strong><span>${t(role,job)}</span></summary><p>${t(en,zh)}</p>${k===0?outcomes():""}</details>`).join('')}
@@ -95,8 +94,8 @@ function openScreen(key){
  const name=cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?'Demo Reel':title(i);
  const src=cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20261231c" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':link(src,t('New tab','新窗口'));
- const body=film?`<video autoplay controls playsinline poster="${art(bio?2:i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20261231c#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20270101a" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':link(src,t('New tab','新窗口'));
+ const body=film?`<video autoplay controls playsinline poster="${art(bio?2:i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20270101a#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=`<div class="bar"><strong>${name}${bio?t(' · Scroll to Play Video',' · 下滑至播放按钮'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`;
  screenBox.showModal();document.body.classList.add('locked');
  const v=screenBox.querySelector('video');
@@ -170,10 +169,16 @@ function release(){if(mag){mag.style.translate='';mag=null}}
 document.addEventListener('pointermove',e=>{
  px=e.clientX/innerWidth;py=e.clientY/innerHeight;
  if(e.pointerType!=='mouse'||still||screenBox.open)return;
- let hit=e.target.closest('a,button'),m=e.target.closest('.btn,.wordmark,.tools>button');
- pointer.style.left=e.clientX+'px';pointer.style.top=e.clientY+'px';pointer.className='cursor live'+(hit?' over':'');
+ let hit=e.target.closest('a,button,summary'),m=e.target.closest('.btn,.wordmark,.tools>button');
+ pointer.style.translate=e.clientX+'px '+e.clientY+'px';pointer.className='cursor live'+(hit?' over':'');
  if(mag!==m)release();
- if(m){mag=m;let r=m.getBoundingClientRect();m.style.translate=(e.clientX-r.left-r.width/2)*.15+'px '+(e.clientY-r.top-r.height/2)*.21+'px'}
+ if(m){mag=m;let r=m.getBoundingClientRect();m.style.translate=(e.clientX-r.left-r.width/2)*.12+'px '+(e.clientY-r.top-r.height/2)*.15+'px'}
+},{passive:true});
+document.addEventListener('pointerdown',e=>{
+ if(still||screenBox.open||e.target.closest('a,button,summary'))return;
+ px=e.clientX/innerWidth;py=e.clientY/innerHeight;
+ const mark=document.querySelector('.intro .flower');
+ if(mark)mark.animate([{scale:1,rotate:'0deg'},{scale:1.18,offset:.3},{scale:1,rotate:'90deg'}],{duration:440,easing:'cubic-bezier(.2,.72,.23,1)'})
 },{passive:true});
 document.addEventListener('pointerleave',()=>{pointer.className='cursor';release()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()});
@@ -251,11 +256,14 @@ function glass(canvas,image){
  vec3 refr=refract(eye,n,0.69);
  vec2 uv=screenUV*crop+offset;
  vec3 reflectColor=texture(env,vec2(.66,.51)+r.xy*vec2(.32,.42)).rgb;
- vec3 light=vec3(texture(env,uv+refr.xy*.100).r,texture(env,uv+refr.xy*.090).g,texture(env,uv+refr.xy*.076).b);
+ vec3 light=textureLod(env,uv+refr.xy*.009,0.).rgb;
  float spec=pow(max(dot(r,normalize(vec3(.24+mouse.x*.21,.58+mouse.y*.24,1.))),0.),34.);
  float edge=pow(1.-abs(dot(n,eye)),2.);
  float opacity=smoothstep(.12,.36,along)*(1.-smoothstep(.81,1.,along));
- color=vec4(mix(light,reflectColor,.25+edge*.68)+spec*.91+edge*.14,opacity*(.24+edge*.5+spec*.25+length(mouse)*.10));
+ float rim=smoothstep(.1,.85,edge);
+ vec2 cursor=vec2(.5)+mouse*.5;
+ float glint=exp(-14.*dot(screenUV-cursor,screenUV-cursor));
+ color=vec4(mix(light,reflectColor,.055+rim*.48)+spec*(.44+glint*.76)+rim*.15,opacity*min(.94,.18+rim*.58+spec*.46+glint*.28));
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  let mesh=[],indices=[];
@@ -271,9 +279,9 @@ function glass(canvas,image){
  gl.enable(gl.DEPTH_TEST);const loc={};for(const k of ['clock','crop','offset','mouse','origin','viewport','radius'])loc[k]=gl.getUniformLocation(program,k);
  function draw(time,x,y){
  let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- let ratio=Math.min(devicePixelRatio,1.35,1850/w),W=Math.floor(w*ratio),H=Math.floor(h*ratio);
+ let ratio=Math.min(devicePixelRatio,2,Math.sqrt(4200000/(w*h))),W=Math.floor(w*ratio),H=Math.floor(h*ratio);
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H)}
- let sw=Math.max(w,1.5*h),sh=sw/1.5,ox=(sw-w)*(innerWidth<=740?.62:.5),oy=(sh-h)*.47;
+ let sw=Math.max(w,1.5*h),sh=sw/1.5,ox=(sw-w)*(innerWidth<=830?.62:.5),oy=(sh-h)*.47;
  gl.uniform1f(loc.clock,time*.00085);gl.uniform2f(loc.mouse,x,y);gl.uniform2f(loc.viewport,w,h);
  gl.uniform2f(loc.crop,w/sw,h/sh);gl.uniform2f(loc.offset,ox/sw,oy/sh);gl.uniform2f(loc.origin,(.784*sw-ox)/w,(.503*sh-oy)/h);gl.uniform1f(loc.radius,sw*.47);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
@@ -284,24 +292,29 @@ function animatePage(){
  const sky=$('.sky'),img=$('.bloom'),canvas=$('.sky canvas'),old=cleanup;let gfx,dead=false,x=0,y=0,frame,then=0;
  let nodes=Array.from(document.querySelectorAll('.project,.film,.spread,.portrait,.reels .poster'));
  if(img)img.decode().then(()=>{if(!dead)gfx=glass(canvas,img)}).catch(()=>canvas.hidden=true);
- function adjust(){
- for(let el of nodes){
- let r=el.getBoundingClientRect(),v=Math.min(1,Math.max(0,(innerHeight-r.top)/Math.min(260,innerHeight*.36)));
+ let scrollFrame=0;
+ function adjust(){if(!scrollFrame)scrollFrame=requestAnimationFrame(update)}
+ function update(){scrollFrame=0;
+ const rects=nodes.map(el=>el.getBoundingClientRect());
+ for(let i=0;i<nodes.length;i++){
+ let el=nodes[i],r=rects[i];if(r.bottom<0||r.top>innerHeight+60)continue;
+ let v=Math.min(1,Math.max(0,(innerHeight-r.top)/Math.min(260,innerHeight*.36)));
  let delta=Math.min(1,Math.max(-1,(r.top+r.height/2-innerHeight/2)/innerHeight));
- el.style.setProperty('--reveal',v);el.style.setProperty('--shift',(-delta*5)+'%')
+ el.style.setProperty('--reveal',v);el.style.setProperty('--shift',(-delta*2.5)+'%')
  }
  }
  function tick(now){
  if(dead)return;
  frame=requestAnimationFrame(tick);
- if(screenBox.open||document.hidden||scrollY>=innerHeight*1.4||now-then<15)return;
- then=now;x+=((px-.5)*2-x)*.068;y+=((.5-py)*2-y)*.068;
- sky.style.transform='translate3d('+(-x*1.2)+'%,'+(scrollY*.32+y*10)+'px,0) scale('+(1.04+scrollY/innerHeight*.09)+') rotate('+x*1.45+'deg)';
+ if(screenBox.open||document.hidden||scrollY>=innerHeight*1.4)return;
+ const a=1-Math.exp(-Math.min(now-then,48)/62);then=now;
+ x+=((px-.5)*2-x)*a;y+=((.5-py)*2-y)*a;
+ sky.style.transform='translate3d('+(-x*.78)+'%,'+(scrollY*.24+y*6)+'px,0) scale('+(1.029+scrollY/innerHeight*.055)+') rotate('+x*.68+'deg)';
  gfx?.draw(now,x,y)
  }
  if(nodes.length){adjust();addEventListener('scroll',adjust,{passive:true});addEventListener('resize',adjust)}
  if(sky)frame=requestAnimationFrame(tick);
- cleanup=()=>{dead=true;removeEventListener('scroll',adjust);removeEventListener('resize',adjust);cancelAnimationFrame(frame);gfx?.dispose();old()}
+ cleanup=()=>{dead=true;cancelAnimationFrame(scrollFrame);removeEventListener('scroll',adjust);removeEventListener('resize',adjust);cancelAnimationFrame(frame);gfx?.dispose();old()}
 }
 render();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});

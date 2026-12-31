@@ -321,56 +321,56 @@ const experience = [
     "PolyU CSSA",
     "Head of New Media and Creative Teams",
     "新创部长 · 新媒体部、创意部",
-    "I lead design reviews and assign work across the New Media and Creative teams. I coordinate with External Relations and the arts and sports teams to publish event campaigns and recaps on WeChat, Xiaohongshu, Douyin and Instagram. Before becoming head, I designed visuals and layouts for five WeChat posts, including an interactive SVG for a Halloween treasure hunt and mascot artwork for Lantern Festival recruitment.",
-    "在香港理工大学内地学生学者联合会，我与外联部、文体部等部门沟通需求，确定视觉方向，统筹设计素材和成员分工，负责微信公众号、小红书、抖音和 Instagram 的活动宣传与回顾。担任部长前，我参与了 5 篇公众号推文的视觉设计与排版，其中万圣节寻宝采用 SVG 互动设计，元宵晚会招募融入了小梨 IP。"
+    "I lead design and production across WeChat, Xiaohongshu, Douyin and Instagram. Selected work includes an interactive SVG treasure hunt and a Lantern Festival mascot campaign.",
+    "统筹跨部门设计与团队分工，负责微信、小红书、抖音及 Instagram 宣发。代表作包括万圣节 SVG 互动寻宝和元宵晚会小梨 IP 设计。"
   ],
   [
     "2026.01 — 03",
     "SCADpro × Netflix",
     "Motion Designer & Documentation Lead",
     "动态设计师、项目文档负责人",
-    "I led the project process book, working with the team to connect research, design decisions and outcomes through graphics, UI and animated transitions.",
-    "我主导了项目过程手册的设计，与不同专业的成员整理研究、设计与成果，用图形、界面和动态转场把工作流程讲清楚。"
+    "I led the process book and turned complex workflows into motion graphics and interface sequences.",
+    "主导项目过程手册，用动态图形与界面转场呈现工作流程。"
   ],
   [
     "2025.06 — 09",
     "rednote",
     "Visual Design Intern",
     "视觉设计实习生",
-    "I made 138 ads across beauty, fashion and travel. They reached 30M+ impressions and brought in or reactivated 50K+ users. I also designed 21 video templates and seven motion assets for the team.",
-    "在小红书，我为美妆、时尚和旅行等品类制作了 138 份广告素材，累计获得超过 3,000 万次曝光，带来超过 5 万名新增和回流用户。我还设计了 21 款视频模板和 7 项动态素材。"
+    "I designed 138 ads, 21 video templates and seven motion assets. The ads generated 30M+ impressions and brought in or reactivated 50K+ users.",
+    "完成 138 份广告素材、21 款视频模板和 7 项动效。广告曝光超 3,000 万次，拉新及召回超 5 万人。"
   ],
   [
     "2025.03 — 05",
     "SCADpro × Deloitte",
     "Design Lead",
     "设计负责人",
-    "I coordinated design standards and resources, then worked with Deloitte to turn user research and usability tests into changes to the product.",
-    "我负责团队协作和设计标准，与德勤一起研究用户需求和同类产品，通过测试调整设计，并权衡开发时间、成本与可行性。"
+    "I led the design team from user research through prototyping and usability testing.",
+    "带领团队完成用户研究、原型设计与可用性测试。"
   ],
   [
     "2025.01 — Now",
     "Tencent",
     "Global Campus Ambassador · North America",
     "全球校园大使 · 北美",
-    "I manage a community of 1,000+ students, share hiring opportunities and help organize online and in-person campus events.",
-    "我为腾讯运营覆盖 1,000 多名学生的社群，为同学提供求职信息，整理学校活动和校历，协助开展线上线下校园活动。"
+    "I manage a community of 1,000+ students and coordinate recruitment events.",
+    "运营 1,000+ 人的学生社群，统筹校园招聘活动。"
   ],
   [
     "2024.11 — 12",
     "Tencent",
     "Multimedia Design Intern",
     "多媒体设计实习生",
-    "I created 30+ motion effects in Photoshop and After Effects and led a CG animation from planning to delivery.",
-    "在腾讯，我使用 Photoshop 和 After Effects 完成了 30 多项动效，并负责一部 CG 动画从策划到交付的制作。"
+    "I produced 30+ motion effects and led a CG animation from concept to delivery.",
+    "制作 30 多项动效，负责 CG 动画从策划到交付的全过程。"
   ],
   [
     "2024.06 — 10",
     "Meitu",
     "Design & Operations Intern",
     "设计与运营助理实习生",
-    "I designed 130+ AR packs and 50+ app graphics, and used performance data to inform our design and AI trend reports.",
-    "在美图，我制作了 130 多套 AR 素材包和 50 多份应用视觉素材，也参与了设计与 AI 趋势报告的整理。"
+    "I designed 130+ AR packs and 50+ app graphics for overseas markets.",
+    "为海外市场制作 130 多套 AR 素材包和 50 多份应用视觉素材。"
   ],
   [
     "2024.03",

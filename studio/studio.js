@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r37'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r37';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r38'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r38';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -98,7 +98,7 @@ function conveyor(){
 }
 
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=37" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=38" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -203,7 +203,6 @@ function makeScene(canvas,id,imgs){
 
  if(id===1){
   // The photo and its prints share a single crop and camera transform.
-  const left=new Path2D('M-2 349 Q77 321 105 275 L148 207 Q169 161 169 131 Q170 118 184 116 Q197 112 200 139 L208 174 Q210 183 200 214 L185 262 Q181 293 228 304 Q280 316 374 312 L495 316 Q535 314 525 343 Q522 359 491 359 L343 364 Q228 368 201 385 Q180 384 176 401 Q176 422 205 430 L-3 430Z');
   const right=new Path2D('M354 -2 L656 -2 L656 113 Q600 150 565 217 L539 301 Q532 328 515 306 Q495 276 503 230 L512 176 Q511 130 456 120 Q400 104 279 118 L209 120 Q184 121 189 98 Q194 89 212 88 L335 68 Q328 48 347 38 L358 36 Q344 23 354 -2Z');
   const photo=paper(1000,625),ctx=photo.getContext('2d');
   ctx.drawImage(imgs[1],0,0,1000,625);
@@ -222,14 +221,20 @@ function makeScene(canvas,id,imgs){
    }
    b.putImageData(rgb,0,0);return d
   });
-  const layers=[right,left].map(path=>{
-   const e=paper(652,428),a=e.getContext('2d');a.clip(path);a.drawImage(im,0,0,652,428);return e
-  });
-  // Each hand keeps the original aspect ratio as the two corners meet.
+  // Rotate the upper-hand cutout for the opposite corner. Extend only the
+  // wrist beyond the photograph, leaving every finger on one rigid plane.
+  const hand=paper(840,552),g=hand.getContext('2d');
+  g.translate(0,124);
+  const cut=paper(652,428),cg=cut.getContext('2d');
+  cg.clip(right);cg.drawImage(im,0,0,652,428);
+  g.drawImage(cut,0,0);
+  g.drawImage(cut,0,0,652,16,0,-124,652,124.5);
+  g.drawImage(cut,621,0,31,428,651.5,0,188.5,428);
+  g.drawImage(cut,621,0,31,16,651.5,-124,188.5,124.5);
   return p=>{
-   const open=beat(p,.056,.322,.80,.975),snap=sin(ease(.31,.36,p)*Math.PI);
-   const centerX=400+7*sin(p*A),centerY=250+4*sin(p*A*2);
-   const scale=1.32+.012*snap,dx=154*scale,dy=96*scale;
+   const open=beat(p,.045,.315,.80,.97),snap=sin(ease(.306,.36,p)*Math.PI);
+   const centerX=400+5*sin(p*A),centerY=250+3*sin(p*A*2);
+   const scale=1.31,dx=49+157*open+2*snap,dy=34+93*open+2*snap;
    const x0=centerX-dx,x1=centerX+dx,y0=centerY-dy,y1=centerY+dy;
    const print=layer=>c.drawImage(layer,4*sin(A*p)-10,-6-5*cos(A*p),820,513);
    print(photo);
@@ -243,12 +248,9 @@ function makeScene(canvas,id,imgs){
     if(snap>.01){c.globalAlpha=.42*snap;box(0,0,800,500,'#ffffed')}
     c.restore()
    }
-   const approach=1-open;
-   for(const [h,plane] of layers.entries()){
-    const side=h===0?1:-1;
-    at(centerX+side*approach*90,centerY-side*approach*57,side*.042*approach,scale,
-       ()=>c.drawImage(plane,-355,-216))
-   }
+   const tilt=.03*(1-open);
+   at(x1,y0,tilt,scale,()=>c.drawImage(hand,-510,-240));
+   at(x0,y1,Math.PI-tilt*.8-.009,scale,()=>c.drawImage(hand,-510,-240));
   }
  }
  if(id===3){
@@ -1084,7 +1086,7 @@ function navigate(){
  document.documentElement.dataset.direction=step<0?'back':'forward';
  if(!document.startViewTransition){
   render();
-  if(shell.animate)shell.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:330,easing:'cubic-bezier(.22,.72,.24,1)'});
+  if(shell.animate)shell.animate([{filter:'blur(6px)',opacity:.55},{filter:'none',opacity:1}],{duration:330,easing:'cubic-bezier(.22,.72,.24,1)'});
   return
  }
  transition?.skipTransition?.();
@@ -1395,6 +1397,20 @@ document.addEventListener('pointerleave',()=>{pointer.className='cursor';release
 document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')settleBloom()},{passive:true});
 document.addEventListener('pointercancel',settleBloom,{passive:true});
 document.addEventListener('visibilitychange',()=>{syncCovers()});
+function inviteScroll(page){
+ if(still||screenBox.open||scrollY>8||!['home','about'].includes(page))return;
+ const host=$(page==='home'?'.rotation':'.about'),key='studio-scroll-'+page;
+ if(!host||!document.createElementNS||document.documentElement.scrollHeight<=innerHeight+35)return;
+ try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch{}
+ const cue=document.createElement('span');
+ cue.className='scrollCue';cue.setAttribute('aria-hidden','true');
+ cue.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+ host.append(cue);
+ const remove=()=>{cue.remove();removeEventListener('scroll',remove)};
+ addEventListener('scroll',remove,{passive:true,once:true});cue.addEventListener('animationend',e=>{if(e.target===cue)remove()});
+ const previous=cleanup;cleanup=()=>{remove();previous()}
+}
+
 let lastHash='';
 function render(keep=false){
  cleanup();clearCovers();closeScreen();release();pointer.className='cursor';
@@ -1420,6 +1436,7 @@ function render(keep=false){
  if(view==='home')conveyor();
  mountCovers();
  if(!still)shell.querySelectorAll('.project,.poster,.film,.feature').forEach(arrowTip);
+ if(!keep&&!part)inviteScroll(view);
  if(!still)animatePage()
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);

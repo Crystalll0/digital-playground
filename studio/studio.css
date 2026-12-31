@@ -406,14 +406,14 @@ html:not(.still) .panel .film:hover .thumb:after,.film:hover .thumb:after{opacit
 .when small,.logHead small{color:var(--acid)}
 .trackHead,.timeRow{display:grid;grid-template-columns:var(--columns);align-items:stretch;width:100%;border-bottom:1px solid #fff2}
 .trackHead{font-size:13px;color:var(--ash);padding:2em 0 .85em;letter-spacing:.03em}
-.trackHead>div{display:grid;grid-template-columns:30fr 31fr 30fr}
-.trackHead>div span{padding-left:.7em;border-left:1px solid #fff3}
+.trackHead>div{display:grid;grid-template-columns:repeat(var(--months),minmax(0,1fr))}
+.trackHead>div span{white-space:nowrap;text-align:center;border-left:1px solid #fff3}
 .timeRow{font-size:clamp(16px,1.4vw,26px);text-align:left;min-height:clamp(50px,4.2vw,80px)}
 .timeRow>span:not(.period){align-self:center;padding:.6em .2em .6em 0}
 .timeRow>:first-child{padding-right:12px;font-weight:650}
 .trackHead>:last-child,.timeRow>:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .timeRow>:last-child{font-size:.8em;color:var(--ash)}
-.period{position:relative;border-inline:1px solid #fff2;background:linear-gradient(90deg,transparent calc(32.97% - .5px),#fff2 32.97%,transparent calc(32.97% + .5px) calc(67.03% - .5px),#fff2 67.03%,transparent calc(67.03% + .5px))}
+.period{position:relative;border-inline-end:1px solid #fff2;background:linear-gradient(90deg,#fff2 1px,transparent 1px) 0 0 / calc(100% / var(--months)) 100%}
 .period>*{position:absolute;top:50%;background:var(--tone)}
 .period i{height:2px;translate:0 -50%;opacity:.6}
 .period b{width:9px;height:9px;translate:-50% -50%;border-radius:100%;box-shadow:0 0 0 2px var(--ink);transition:scale .22s var(--e)}
@@ -741,7 +741,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r55}
+:root{--studio-release:r56}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -787,7 +787,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .accessNote{max-width:48em;margin:1.15em 0}
 .accessNote>span:first-child{color:var(--acid);font:600 1.05em system-ui}
 .accessBar{flex:none;align-items:center;gap:1.4em;background:#171421;padding:6px var(--g);border-block:1px solid #ffffff1c}
-.accessBar span{flex:1;min-width:0}
+.accessBar>span{flex:1;min-width:0}
 .accessBar a,.accessBar button{font:inherit;color:var(--acid);white-space:nowrap;display:inline-flex;align-items:center;min-height:36px;background:none;border:none;padding:0}
 .accessBar a:is(:hover,:focus-visible),.accessBar button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
 @media(max-width:620px){.accessBar{font-size:12px;gap:12px;line-height:1.45}.accessBar a,.accessBar button{min-height:40px}}
@@ -1089,3 +1089,7 @@ body[data-view=home] .shelf{overflow-x:clip}
 .reels .watch[data-clip="reel"] .watchCue{left:84%;top:69%;width:clamp(52px,14.6%,104px);color:var(--paper);border-color:currentColor}
 .reels .watch[data-clip="reel"]:is(:hover,:focus-visible) .watchCue{color:var(--ink);border-color:var(--acid)}
 .reels .watch[data-clip="reel"] .watchTime{display:none}
+
+.accessBar .entrySwap{gap:.28em}
+
+@media(max-width:540px){.chronicle{--columns:36% minmax(0,1fr) 7%}.chronicle .trackHead>div span{font-size:clamp(10px,2.8vw,12px);letter-spacing:0}.chronicle .trackHead>:last-child{font-size:0}.chronicle .period b{width:6px;height:6px;box-shadow:0 0 0 1px var(--ink)}}

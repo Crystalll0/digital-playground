@@ -183,8 +183,8 @@ summary .st{font-weight:700;color:var(--fg);font-size:inherit;margin:0}
 <div class="wrap" id="app">
   <div class="topbar">
     <nav class="tabs" aria-label="Pages">
-      <a href="#" id="tabSlot" data-i18n="tabSlot">帮我拣</a>
-      <a href="#search" id="tabSearch" data-i18n="tabSearch">搜菜式</a>
+      <a href="#" id="tabSlot" data-i18n="tabSlot">帮我选</a>
+      <a href="#search" id="tabSearch" data-i18n="tabSearch">搜菜品</a>
     </nav>
     <div class="langsw" role="group" aria-label="Language">
       <button type="button" data-lang="sc" aria-pressed="true">简</button>
@@ -197,26 +197,26 @@ summary .st{font-weight:700;color:var(--fg);font-size:inherit;margin:0}
   <div id="viewSlot" class="wrap" style="max-width:none">
     <header>
       <div class="eyebrow" data-i18n="slotEyebrow">PolyU · 红磡 · 黄埔</div>
-      <h1 data-i18n="slotH1">理大今日食乜</h1>
-      <p data-i18n="slotSub">三个转轮：校内还是校外 → 吃哪一类 → 去哪家</p>
+      <h1 data-i18n="slotH1">理大今天吃什么？</h1>
+      <p data-i18n="slotSub">转动四个转轮，选地点、类别、餐厅和菜品。</p>
     </header>
     <div class="stage">
       <div class="machine">
         <div class="marquee" id="marquee" aria-hidden="true"></div>
-        <div class="sign"><span data-i18n="sign">今 日 食 乜</span><small>LUNCH · DINNER · SUPPER</small></div>
+        <div class="sign"><span data-i18n="sign">今天吃什么</span><small>LUNCH · DINNER · SUPPER</small></div>
         <div class="reels">
-          <div class="col"><div class="label" data-i18n="lbl0">去边</div><div class="win r0"><div class="track"></div></div><button class="lock" id="lock0" aria-pressed="false">锁定</button></div>
-          <div class="col"><div class="label" data-i18n="lbl1">食咩</div><div class="win r1"><div class="track"></div></div><button class="lock" id="lock1" aria-pressed="false">锁定</button></div>
-          <div class="col"><div class="label" data-i18n="lbl2">边间</div><div class="win r2"><div class="track"></div></div><button class="lock" id="lock2" aria-pressed="false">锁定</button></div>
-          <div class="col"><div class="label" data-i18n="lbl3">食乜菜</div><div class="win r3"><div class="track"></div></div><button class="lock" disabled aria-hidden="true">锁定</button></div>
+          <div class="col"><div class="label" data-i18n="lbl0">去哪儿</div><div class="win r0"><div class="track"></div></div><button class="lock" id="lock0" aria-pressed="false">锁定</button></div>
+          <div class="col"><div class="label" data-i18n="lbl1">吃哪类</div><div class="win r1"><div class="track"></div></div><button class="lock" id="lock1" aria-pressed="false">锁定</button></div>
+          <div class="col"><div class="label" data-i18n="lbl2">选哪家</div><div class="win r2"><div class="track"></div></div><button class="lock" id="lock2" aria-pressed="false">锁定</button></div>
+          <div class="col"><div class="label" data-i18n="lbl3">点什么</div><div class="win r3"><div class="track"></div></div><button class="lock" disabled aria-hidden="true">锁定</button></div>
         </div>
-        <button class="go" id="go" data-i18n="go">拉！</button>
+        <button class="go" id="go" data-i18n="go">转一转</button>
       </div>
       <button class="lever" id="lever" aria-label="Lever"><span class="base"></span><span class="arm"><span class="ball"></span></span></button>
     </div>
     <div class="bar">
-      <label class="toggle"><input type="checkbox" id="avoid" checked> <span data-i18n="avoid">避开最近吃过的 3 家</span></label>
-      <button class="btn2" id="again" data-i18n="again">同类换一家</button>
+      <label class="toggle"><input type="checkbox" id="avoid" checked> <span data-i18n="avoid">跳过最近抽到的 3 家</span></label>
+      <button class="btn2" id="again" data-i18n="again">换家同类餐厅</button>
     </div>
     <section class="ticket idle" id="ticket" aria-live="polite"></section>
     <details class="box" id="listBox">
@@ -224,7 +224,7 @@ summary .st{font-weight:700;color:var(--fg);font-size:inherit;margin:0}
       <div class="inner" id="list"></div>
     </details>
     <details class="box" open>
-      <summary><span class="st" data-i18n="histT">最近吃过</span></summary>
+      <summary><span class="st" data-i18n="histT">最近抽到</span></summary>
       <div class="inner"><ul class="hist" id="hist"></ul><p class="empty" id="histEmpty" data-i18n="histEmpty">还没有记录。</p><div class="histbar"><button type="button" class="btn2" id="clearHist" data-i18n="clearHist">清空记录</button></div></div>
     </details>
   </div>
@@ -233,8 +233,8 @@ summary .st{font-weight:700;color:var(--fg);font-size:inherit;margin:0}
   <div id="viewSearch" class="wrap" style="max-width:none" hidden>
     <header>
       <div class="eyebrow" data-i18n="sEyebrow">校内 + 红磡黄埔一带</div>
-      <h1 data-i18n="sH1">想食乜，搜一搜</h1>
-      <p data-i18n="sSub">按菜式找：在哪里吃得到、多少钱、在哪栋楼。</p>
+      <h1 data-i18n="sH1">想吃什么？搜一搜</h1>
+      <p data-i18n="sSub">输入菜名，查找附近的餐厅、地址和价格。</p>
     </header>
     <div class="searchbar">
       <label for="q" hidden>Search</label>
@@ -251,7 +251,7 @@ summary .st{font-weight:700;color:var(--fg);font-size:inherit;margin:0}
     </div>
     <div id="results"></div>
     <details class="box" id="addBox">
-      <summary><span class="st" data-i18n="addT">加一道菜</span><span data-i18n="addSub">看到餐牌就顺手补上，所有人都能看到</span></summary>
+      <summary><span class="st" data-i18n="addT">加一道菜</span><span data-i18n="addSub">看到新菜单？也可以补充菜品。</span></summary>
       <form class="inner" id="addForm">
         <div class="formgrid">
           <label class="field"><span data-i18n="fName">菜名</span><input id="fName" required maxlength="40"></label>
@@ -293,37 +293,37 @@ function toast(msg){
 let LANG = new Map([["en","en"],["zh","sc"],["zh-Hant","tc"]]).get(new URLSearchParams(location.search).get("lang")) || LS.get("polyu-lang", "sc");
 if (!["sc","tc","en"].includes(LANG)) LANG = "sc";
 const I = {
-  tabSlot:["帮我拣","幫我揀","Pick for me"], tabSearch:["搜菜式","搜菜式","Find dishes"],
+  tabSlot:["帮我选","幫我揀","Pick for me"], tabSearch:["搜菜品","搜菜式","Find dishes"],
   slotEyebrow:["PolyU · 红磡 · 黄埔","PolyU · 紅磡 · 黃埔","PolyU · Hung Hom · Whampoa"],
-  slotH1:["理大今日食乜","理大今日食乜","What's for lunch at PolyU?"],
-  slotSub:["四个转轮：校内还是校外 → 吃哪一类 → 去哪家 → 吃哪道菜","四個轉輪：校內還是校外 → 食哪一類 → 去邊間 → 食邊道餸","Four reels: on or off campus → what kind → which place → which dish"],
-  sign:["今 日 食 乜","今 日 食 乜","WHAT TO EAT"],
-  lbl0:["去边","去邊","Where"], lbl1:["食咩","食咩","What"], lbl2:["边间","邊間","Which"], lbl3:["食乜菜","食乜餸","Dish"], clearHist:["清空记录","清空記錄","Clear history"], clearSure:["再点一次确认清空","再按一次確認清空","Tap again to clear"], tCleared:["已清空记录","已清空記錄","History cleared"], dishL:["抽到的菜","抽到嘅餸","Dish"], noDish:["看餐牌","睇餐牌","See menu"],
-  lock:["锁定","鎖定","Lock"], locked:["已锁","已鎖","Locked"], go:["拉！","拉！","PULL!"],
-  avoid:["避开最近吃过的 3 家","避開最近食過的 3 間","Skip my last 3 places"], again:["同类换一家","同類換一間","Another place, same type"],
-  ticketTag:["今日饭票","今日飯票","Today's meal ticket"], ticketIdle:["拉一下，让机器替你决定。","拉一下，讓機器幫你決定。","Pull the lever and let the machine decide."],
+  slotH1:["理大今天吃什么？","理大今日食乜","What's for lunch at PolyU?"],
+  slotSub:["转动四个转轮，选地点、类别、餐厅和菜品。","四個轉輪：校內還是校外 → 食哪一類 → 去邊間 → 食邊道餸","Four reels: on or off campus → what kind → which place → which dish"],
+  sign:["今天吃什么","今 日 食 乜","WHAT TO EAT"],
+  lbl0:["去哪儿","去邊","Where"], lbl1:["吃哪类","食咩","What"], lbl2:["选哪家","邊間","Which"], lbl3:["点什么","食乜餸","Dish"], clearHist:["清空记录","清空記錄","Clear history"], clearSure:["再点一次确认清空","再按一次確認清空","Tap again to clear"], tCleared:["已清空记录","已清空記錄","History cleared"], dishL:["抽到的菜","抽到嘅餸","Dish"], noDish:["查看菜单","睇餐牌","See menu"],
+  lock:["锁定","鎖定","Lock"], locked:["已锁","已鎖","Locked"], go:["转一转","拉！","PULL!"],
+  avoid:["跳过最近抽到的 3 家","避開最近食過的 3 間","Skip my last 3 places"], again:["换家同类餐厅","同類換一間","Another place, same type"],
+  ticketTag:["今日饭票","今日飯票","Today's meal ticket"], ticketIdle:["点「转一转」或拉动摇杆，看看今天吃什么。","拉一下，讓機器幫你決定。","Pull the lever and let the machine decide."],
   tipT:["小技巧","小技巧","Tip"],
-  tipD:["锁定「边间」再拉，就只换菜。先锁定「校内」，就只在校园里转；不想吃的店可以在下面的名单里关掉。想按菜式找，去「搜菜式」。","鎖定「邊間」再拉，就只換餸。先鎖定「校內」，就只在校園裡轉；不想食的店可以在下面的名單裡關掉。想按菜式找，去「搜菜式」。","Lock \"Which\" and pull again to change only the dish. Lock \"Campus\" to spin only campus places. Turn off places you don't want in the list below. To look up dishes, go to Find dishes."],
-  whereL:["位置","位置","Where"], whatL:["吃什么","食乜","Food"], mapL:["在地图上看 ↗","在地圖上看 ↗","View on map ↗"], menuL:["看这家的菜式 →","看這間的菜式 →","See this place's dishes →"],
+  tipD:["锁定「选哪家」，就能在同一家餐厅换道菜。只想在校内吃？等「去哪儿」转到校内再锁定。还可以在「选店名单」里取消不想去的餐厅。","鎖定「邊間」再拉，就只換餸。先鎖定「校內」，就只在校園裡轉；不想食的店可以在下面的名單裡關掉。想按菜式找，去「搜菜式」。","Lock \"Which\" and pull again to change only the dish. Lock \"Campus\" to spin only campus places. Turn off places you don't want in the list below. To look up dishes, go to Find dishes."],
+  whereL:["位置","位置","Where"], whatL:["吃什么","食乜","Food"], mapL:["在地图上看 ↗","在地圖上看 ↗","View on map ↗"], menuL:["查看这家餐厅的菜单 →","看這間的菜式 →","See this place's dishes →"],
   emptyH:["名单里的店都被关掉了。","名單裡的店都被關掉了。","Every place in the list is turned off."], emptyD:["打开「选店名单」，至少勾回一家。","打開「選店名單」，至少勾回一間。","Open \"Places in the draw\" and turn at least one back on."], fixL:["怎么办","點算","What to do"],
-  listT:["选店名单","選店名單","Places in the draw"], listCount:["已选 {on} / {all} 家，点店名可以关掉","已選 {on} / {all} 間，點店名可以關掉","{on} of {all} on — tap a name to turn it off"],
-  histT:["最近吃过","最近食過","Recently eaten"], histEmpty:["还没有记录。转出结果后会自动记在这里（只存在你这台设备上）。","還沒有記錄。轉出結果後會自動記在這裡（只存在你這部裝置上）。","Nothing yet. Results are saved here automatically (on this device only)."],
-  sEyebrow:["校内 + 红磡黄埔一带","校內 + 紅磡黃埔一帶","Campus + Hung Hom & Whampoa"], sH1:["想食乜，搜一搜","想食乜，搜一搜","Find a dish"],
-  sSub:["按菜式找：在哪里吃得到、多少钱、在哪栋楼。大家可以一起补菜和改价。","按菜式找：喺邊度食得到、幾多錢、喺邊座樓。大家可以一齊補菜同改價。","Search by dish: where to get it, how much, which building. Anyone can add dishes and fix prices."],
+  listT:["选店名单","選店名單","Places in the draw"], listCount:["已选 {on} / {all} 家，点击店名即可切换","已選 {on} / {all} 間，點店名可以關掉","{on} of {all} on — tap a name to turn it off"],
+  histT:["最近抽到","最近食過","Recently eaten"], histEmpty:["还没有记录。转出结果后会自动记在这里（只存在你这台设备上）。","還沒有記錄。轉出結果後會自動記在這裡（只存在你這部裝置上）。","Nothing yet. Results are saved here automatically (on this device only)."],
+  sEyebrow:["校内 + 红磡黄埔一带","校內 + 紅磡黃埔一帶","Campus + Hung Hom & Whampoa"], sH1:["想吃什么？搜一搜","想食乜，搜一搜","Find a dish"],
+  sSub:["输入菜名，查找附近的餐厅、地址和价格。","按菜式找：喺邊度食得到、幾多錢、喺邊座樓。大家可以一齊補菜同改價。","Search by dish: where to get it, how much, which building. Anyone can add dishes and fix prices."],
   qPh:["例如：饭、粉/面、烧卖、咖啡、清真","例如：飯、粉/麵、燒賣、咖啡、清真","e.g. rice, noodles, siu mai, coffee, halal"],
   pick:["抽一道","抽一道","Pick one"], tryL:["试试：","試試：","Try:"],
-  fZone:["地点","地點","Where"], fCatL:["类别","類別","Type"], fCuis:["菜系","菜系","Cuisine"], fDietL:["荤素","葷素","Diet"], fPriceL:["价钱","價錢","Price"], all:["全部","全部","All"],
+  fZone:["地点","地點","Where"], fCatL:["类别","類別","Type"], fCuis:["菜系","菜系","Cuisine"], fDietL:["荤素","葷素","Diet"], fPriceL:["价格","價錢","Price"], all:["全部","全部","All"],
   zMain:["校内主校园","校內主校園","Main campus"], zHall:["红磡宿舍","紅磡宿舍","Hung Hom halls"], zOut:["校外 2km 内","校外 2km 內","Off campus (2 km)"],
   tCampus:["校内","校內","Campus"], tHall:["红磡宿舍","紅磡宿舍","HH halls"], tOut:["校外","校外","Off campus"],
   meat:["荤","葷","Meat"], veg:["素","素","Veg"],
-  pHas:["只看有价钱","只看有價錢","Has a price"], p30:["$30 以内","$30 以內","Under $30"], p60:["$60 以内","$60 以內","Under $60"], p100:["$100 以内","$100 以內","Under $100"],
-  allShops:["全部餐厅","全部餐廳","All places"], sortDef:["默认排序","預設排序","Default order"], sortAsc:["价钱 低→高","價錢 低→高","Price: low → high"], sortDesc:["价钱 高→低","價錢 高→低","Price: high → low"],
-  sum:["找到 <b>{n}</b> 道菜 · <b>{p}</b> 道有价钱 · 共 {s} 家店","找到 <b>{n}</b> 道菜 · <b>{p}</b> 道有價錢 · 共 {s} 間店","<b>{n}</b> dishes · <b>{p}</b> with prices · {s} places"],
-  loading:["正在载入菜式…","正在載入菜式…","Loading dishes…"],
-  noRes:["没有找到。换个关键词，或者清掉一些筛选。也可以在下面「加一道菜」把它补上。","搵唔到。換個關鍵字，或者清走一啲篩選。都可以喺下面「加一道菜」補上。","Nothing found. Try another word or clear some filters, or add it below with \"Add a dish\"."],
-  priceNone:["价钱待补","價錢待補","Price TBC"], src:["来源","來源","Source"], hours:["营业","營業","Hours"],
+  pHas:["仅显示有价格的菜品","只看有價錢","Has a price"], p30:["$30 以内","$30 以內","Under $30"], p60:["$60 以内","$60 以內","Under $60"], p100:["$100 以内","$100 以內","Under $100"],
+  allShops:["全部餐厅","全部餐廳","All places"], sortDef:["默认排序","預設排序","Default order"], sortAsc:["价格从低到高","價錢 低→高","Price: low → high"], sortDesc:["价格从高到低","價錢 高→低","Price: high → low"],
+  sum:["找到 <b>{n}</b> 道菜，<b>{p}</b> 道标有价格，共 {s} 家餐厅","找到 <b>{n}</b> 道菜 · <b>{p}</b> 道有價錢 · 共 {s} 間店","<b>{n}</b> dishes · <b>{p}</b> with prices · {s} places"],
+  loading:["正在加载菜单…","正在載入菜式…","Loading dishes…"],
+  noRes:["没找到符合条件的菜品。试试其他关键词，或减少筛选条件。","搵唔到。換個關鍵字，或者清走一啲篩選。都可以喺下面「加一道菜」補上。","Nothing found. Try another word or clear some filters, or add it below with \"Add a dish\"."],
+  priceNone:["暂无价格","價錢待補","Price TBC"], src:["来源","來源","Source"], hours:["营业","營業","Hours"],
   editP:["改价钱","改價錢","Edit price"], addP:["补价钱","補價錢","Add price"], save:["保存","儲存","Save"],
-  addT:["加一道菜","加一道菜","Add a dish"], addSub:["看到餐牌就顺手补上，所有人都能看到","見到餐牌就順手補上，所有人都睇到","Saw a menu? Add it — everyone will see it"],
+  addT:["加一道菜","加一道菜","Add a dish"], addSub:["看到新菜单？也可以补充菜品。","見到餐牌就順手補上，所有人都睇到","Saw a menu? Add it — everyone will see it"],
   fName:["菜名","菜名","Dish name"], fPrice:["价钱（HK$，可留空）","價錢（HK$，可留空）","Price (HK$, optional)"], fShop:["餐厅","餐廳","Place"], fCat:["类别","類別","Type"], fDiet:["荤 / 素","葷 / 素","Meat / veg"],
   fNewName:["新店名字","新店名","New place name"], fNewArea:["校内还是校外","校內還是校外","On or off campus"], fNewWhere:["位置 / 地址","位置 / 地址","Location / address"], fNewCuisine:["菜系","菜系","Cuisine"], fNote:["备注（可选）","備註（可選）","Note (optional)"],
   newShop:["＋ 新的店（名单里没有）","＋ 新的店（名單裡沒有）","+ A new place (not listed)"], namePh:["例如：叉烧饭","例如：叉燒飯","e.g. BBQ pork rice"], wherePh:["例如：黄埔天地百宝坊 G10","例如：黃埔天地百寶坊 G10","e.g. G10, Whampoa Garden Site 3"], notePh:["例如：午市套餐配饮品","例如：午市套餐配飲品","e.g. lunch set with drink"],
@@ -337,20 +337,29 @@ const I = {
   dbEmpty:["菜式库还是空的。用下面「加一道菜」加第一道。","菜式庫還是空的。用下面「加一道菜」加第一道。","No dishes yet. Add the first one below."], none:["还没有菜式","還沒有菜式","No dishes yet"],
   usersAdd:["大家补充","大家補充","Added by users"], addrTbc:["位置待补","位置待補","Location TBC"],
   footer:[
-    '校内名单、营业时间来自 <a href="https://www.polyu.edu.hk/en/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets" target="_blank" rel="noopener">理大 CFSO 餐饮设施页</a>（营业时间 2026-10-12 起），包括教职员餐厅；校内菜单主要来自各餐厅的网上点餐系统。校外来自 <a href="https://www.hk01.com/%E9%A3%9F%E7%8E%A9%E8%B2%B7/795342" target="_blank" rel="noopener">HK01 红磡黄埔美食（2026-05）</a>。每道菜都标了来源和日期，价钱以店家为准。',
+    '校内名单、营业时间来自 <a href="https://www.polyu.edu.hk/en/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets" target="_blank" rel="noopener">理大 CFSO 餐饮设施页</a>（营业时间 2026-10-12 起），包括教职员餐厅；校内菜单主要来自各餐厅的网上点餐系统。校外来自 <a href="https://www.hk01.com/%E9%A3%9F%E7%8E%A9%E8%B2%B7/795342" target="_blank" rel="noopener">HK01 红磡黄埔美食（2026-05）</a>。每道菜都标了来源和日期，价格以店家为准。',
     '校內名單、營業時間來自 <a href="https://www.polyu.edu.hk/en/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets" target="_blank" rel="noopener">理大 CFSO 餐飲設施頁</a>（營業時間 2026-10-12 起），包括教職員餐廳；校內餐牌主要來自各餐廳的網上點餐系統。校外來自 <a href="https://www.hk01.com/%E9%A3%9F%E7%8E%A9%E8%B2%B7/795342" target="_blank" rel="noopener">HK01 紅磡黃埔美食（2026-05）</a>。每道菜都標了來源和日期，價錢以店家為準。',
     'Campus outlets and hours are from the <a href="https://www.polyu.edu.hk/en/cfso/campus-environment-and-facilities/catering-facilities/catering-outlets" target="_blank" rel="noopener">PolyU CFSO catering page</a> (hours from 12 Oct 2026), staff restaurants included; campus menus mostly come from each outlet\'s online ordering system. Off-campus places are from <a href="https://www.hk01.com/%E9%A3%9F%E7%8E%A9%E8%B2%B7/795342" target="_blank" rel="noopener">HK01\'s Hung Hom guide (May 2026)</a>. Every dish shows its source and date; check prices with the shop.'
   ]
 };
+if (!window.claude?.use) {
+  document.getElementById('addBox').hidden=true;
+  I.sSub[1]='輸入菜名，搵附近餐廳、地址同價錢。';
+  I.sSub[2]='Search by dish to find nearby restaurants, locations and prices.';
+  I.noRes[1]='搵唔到符合條件嘅菜式。試下其他關鍵字，或者減少篩選條件。';
+  I.noRes[2]='No dishes found. Try a different search or clear some filters.';
+  I.dbSlow=['菜单加载较慢，请稍等。','餐牌載入需時，請稍候。','The menu is taking longer than usual to load.'];
+  I.dbOut=I.dbEmpty=['菜单暂时不可用，请刷新重试。','餐牌暫時未能載入，請重新整理。','Menu unavailable. Refresh to try again.'];
+}
 const LI = () => ({sc:0, tc:1, en:2})[LANG];
 function t(k, vars){ let s = (I[k] || [k,k,k])[LI()]; if (vars) for (const v in vars) s = s.split("{" + v + "}").join(vars[v]); return s; }
 
 /* labels for data values (stored in Simplified Chinese) */
 const LBL = {
   "校内":["校内","校內","Campus"], "校外":["校外","校外","Off campus"],
-  "饭堂":["饭堂","飯堂","Canteens"], "中菜点心":["中菜点心","中菜點心","Chinese & dim sum"], "西式异国":["西式异国","西式異國","Western & intl"], "咖啡轻食":["咖啡轻食","咖啡輕食","Cafés"],
-  "饭":["饭","飯","Rice"], "面和饺子":["面和饺子","麵和餃子","Noodles"], "烧烤串串":["烧烤串串","燒烤串串","BBQ & skewers"], "早午餐咖啡":["早午餐咖啡","早午餐咖啡","Brunch & coffee"], "甜品小食":["甜品小食","甜品小食","Desserts & snacks"],
-  "粉面":["粉 / 面","粉 / 麵","Noodles"], "点心饺子":["点心 / 饺子","點心 / 餃子","Dim sum & dumplings"], "汉堡三文治":["汉堡 / 三文治","漢堡 / 三文治","Burgers & sandwiches"], "薄饼意粉":["薄饼 / 意粉","薄餅 / 意粉","Pizza & pasta"], "西式主菜":["西式主菜","西式主菜","Western mains"], "小食":["小食","小食","Snacks"], "甜品":["甜品","甜品","Desserts"], "饮品咖啡":["饮品 / 咖啡","飲品 / 咖啡","Drinks & coffee"],
+  "饭堂":["食堂","飯堂","Canteens"], "中菜点心":["中菜点心","中菜點心","Chinese & dim sum"], "西式异国":["西式异国","西式異國","Western & intl"], "咖啡轻食":["咖啡轻食","咖啡輕食","Cafés"],
+  "饭":["饭","飯","Rice"], "面和饺子":["面和饺子","麵和餃子","Noodles"], "烧烤串串":["烧烤串串","燒烤串串","BBQ & skewers"], "早午餐咖啡":["早午餐咖啡","早午餐咖啡","Brunch & coffee"], "甜品小食":["甜点小吃","甜品小食","Desserts & snacks"],
+  "粉面":["粉 / 面","粉 / 麵","Noodles"], "点心饺子":["点心 / 饺子","點心 / 餃子","Dim sum & dumplings"], "汉堡三文治":["汉堡 / 三明治","漢堡 / 三文治","Burgers & sandwiches"], "薄饼意粉":["披萨 / 意面","薄餅 / 意粉","Pizza & pasta"], "西式主菜":["西式主菜","西式主菜","Western mains"], "小食":["小食","小食","Snacks"], "甜品":["甜品","甜品","Desserts"], "饮品咖啡":["饮品 / 咖啡","飲品 / 咖啡","Drinks & coffee"],
   "港式中式":["港式中式","港式中式","Chinese / HK"], "西式":["西式","西式","Western"], "日韩":["日韩","日韓","Japanese / Korean"], "台式":["台式","台式","Taiwanese"], "东南亚":["东南亚","東南亞","Southeast Asian"], "清真 / 南亚":["清真 / 南亚","清真 / 南亞","Halal / South Asian"], "快餐连锁":["快餐连锁","快餐連鎖","Fast-food chain"],
   "餐厅":["餐厅","餐廳","Restaurant"], "连锁":["连锁","連鎖","Chain"], "小店":["小店","小店","Small shop"], "甜品店":["甜品店","甜品店","Dessert shop"], "面包店":["面包店","麵包店","Bakery"], "大家补充":["大家补充","大家補充","User-added"],
   "荤":["荤","葷","Meat"], "素":["素","素","Veg"]
@@ -1007,6 +1016,7 @@ function applyLang(){
   document.getElementById("fNewWhere").placeholder = t("wherePh");
   document.getElementById("fNote").placeholder = t("notePh");
   document.getElementById("footer").innerHTML = t("footer");
+  document.getElementById("lever").setAttribute("aria-label",t("go"));
   document.title = LANG === "en" ? "PolyU Eats" : (LANG === "tc" ? "理大食乜機" : "理大食乜机");
   syncLocks(); renderTicket(); renderList(); renderHist(); relabelReels();
   renderQuick(); renderFilters(); if (MENUS.length) fillSelects(); else fillSelects(); renderResults();

@@ -172,7 +172,7 @@ html:lang(zh-Hans) .about h1{font-family:"PingFang SC",sans-serif;font-weight:80
 }
 
 /* Page cuts and scroll choreography */
-::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-fill-mode:both;animation-timing-function:cubic-bezier(.24,.75,.24,1);animation-duration:.49s}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-fill-mode:both;animation-timing-function:cubic-bezier(.24,.75,.24,1);animation-duration:.40s}
 ::view-transition-old(root){animation-name:foldAway}
 ::view-transition-new(root){animation-name:cutIn}
 html[data-direction=back]::view-transition-new(root){animation-name:cutBack}
@@ -305,7 +305,11 @@ html:not(.still) .panel .film{
 .experience .cvGroup details[open] strong{color:var(--accent)}
 .experience .cvGroup details summary{touch-action:manipulation}
 html:not(.still) .cvGroup h2 svg{transition:transform .18s ease-out}
-html:not(.still) .cvGroup h2{translate:calc((1 - var(--reveal,1))*28px) 0}
+html:not(.still) .cvGroup h2{translate:calc((1 - var(--reveal,1))*min(15px,3vw)) 0}
 @media(min-width:831px){.about article h1{font-size:min(8.15vw,153px)}.about article .actions{margin:1vw 0 2.7vw}}
 @media(max-width:830px){.about .portrait{grid-row:auto;min-height:38vw;grid-row:2}.about article{padding-top:0}.about .experience{grid-row:3}.about .cvGroup:first-child{margin-top:10px}.experience .cvGroup h2{overflow-wrap:anywhere}.detail .spread article{min-width:0}.about .bio.muted{line-height:1.62}}
 @media(max-width:360px){.bar .btn{padding:0 9px}.pageHead h1{font-size:12vw}.pageHead{gap:6px}.categories .btn{padding:0 5px}}
+
+::view-transition,::view-transition-group(root),::view-transition-image-pair(root),::view-transition-old(root),::view-transition-new(root){pointer-events:none}
+.detail article h1.latin{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:-.022em}
+@media(max-width:830px){.about article .actions{margin-top:12px}.cvGroup h2{max-width:96%}.about .email{font-size:clamp(16px,4.85vw,22px)}}

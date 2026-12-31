@@ -56,7 +56,7 @@ function detail(i){
  return `<main class="page detail"><div class="detailTop"><a href="${base}">←　${film?t('All motion','全部影像'):t('Playground','互动游乐场')}</a><div class="step"><a aria-label="${t('Previous','上一个')}" class="btn" rel="prev" href="${prev}">←</a><small>${num(i-a+1)} / ${num(l)}</small><a aria-label="${t('Next','下一个')}" class="btn" rel="next" href="${next}">→</a></div></div>
  <div class="spread">
  <div class="poster" data-clip="${i}"><span class="thumb">${pic(i)}</span></div>
- <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1>${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p>
+ <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1 class="${/[A-Za-z]/.test(title(i))?'latin':''}">${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p>
  ${film?'<h3>'+t('My role','我的职责')+'</h3>':''}
  <p class="muted">${t(w.note,w.cn[1])}</p>
  <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Process','创作过程')+' ↓</a>':link(projectURL(i),t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
@@ -165,6 +165,7 @@ function accordion(e,summary){
  fx.onfinish=()=>{if(el.fx!==fx)return;el.open=opening;delete el.dataset.go;el.fx=null}
 }
 let transition;
+document.addEventListener('pointerdown',()=>transition?.skipTransition?.(),{capture:true,passive:true});
 function navigate(){
  if(still||document.hidden||screenBox.open||location.hash.startsWith('#playground/')&&view==='playground')return render();
  const step=pages.indexOf(location.hash.slice(1).split('/')[0])-pages.indexOf(view);
@@ -191,9 +192,6 @@ function openScreen(key){
  if(v){
  v.addEventListener('error',()=>{if(!v.isConnected)return;v.parentElement.innerHTML=link(bio?site+'about':i==='reel'||i==='motion'?site:works[i].url,t('Watch on original site','在原站观看'),'btn rose')},{once:true});
  v.play().catch(()=>{});
- }
- if(document.fullscreenEnabled&&film&&screenBox.querySelector('.stage').requestFullscreen){
- const stage=screenBox.querySelector('.stage');stage.requestFullscreen().catch(()=>{})
  }
 }
 function closeScreen(){
@@ -244,7 +242,7 @@ document.addEventListener('click',e=>{
  const s=e.target.closest('.experience summary');if(s){accordion(e,s);return}
  if(e.target.closest('[data-process]')){e.preventDefault();$('.making')?.scrollIntoView({behavior:still?'instant':'smooth'});return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('open'in d)openScreen(d.open);
+ if('open'in d){transition?.skipTransition?.();openScreen(d.open)}
  if('close'in d)closeScreen();
  if('full'in d){let v=screenBox.querySelector('video');if(v?.requestFullscreen)v.requestFullscreen().catch(()=>{});else v?.webkitEnterFullscreen?.()}
  if('lang'in d){cn=!cn;prefs.set('lang',t('en','zh'));let u=new URL(location);u.searchParams.set('lang',t('en','zh'));history.replaceState(null,'',u);render(true)}

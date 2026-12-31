@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r18'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r18';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r19'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r19';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -992,7 +992,6 @@ function cvForm(key){
  '<input type="email" autocomplete="email" id="visitorContact" required maxlength="254" autocapitalize="off" spellcheck="false" placeholder="name@example.com">'+
  '<label for="visitorOrg">'+l('Company, organization or school','公司、机构或学校','公司、機構或學校')+' <span>'+l('(optional)','（选填）','（選填）')+'</span></label>'+
  '<input id="visitorOrg" autocomplete="organization" maxlength="100" placeholder="'+l('Organization name','请输入名称','請輸入名稱')+'">'+
- '<p class="visitorNote">'+l('Your details are checked on this device only. Nothing is sent or saved.','仅在本机检查填写格式，信息不会上传或保存。','僅在本機檢查填寫格式，資料不會上傳或儲存。')+'</p>'+
  '<p id="visitorStatus" role="alert"></p><button type="submit" class="btn lime">'+l('View résumé','查看简历','查看履歷')+' ↗</button></form></div>'
 }
 function askVisitor(key){

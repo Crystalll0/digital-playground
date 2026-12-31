@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r47'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r47';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r48'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r48';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -957,7 +957,7 @@ function resumeGroup(n,en,zh,items){
 }
 function about(){
  return `<main class="page about"><article><small class="acid">${t('ABOUT　 /　 HONG KONG','关于我　 /　 香港')}　 UTC +8</small><h1 class="greeting">${t('Hi, I’m <span>Crystal Chen.</span>','你好，我是<span>陈玥如（Crystal）</span>')}</h1>
- <p class="profession">${t('Motion designer, photographer & creative coder.','动态设计师、摄影师与创意编程者。')}</p>
+ <p class="profession">${t('Multimedia designer, photographer & creative coder.','多媒体设计师、摄影师与创意编程者。')}</p>
  <p class="muted bio">${t('I studied motion media design and photography. At Xiaohongshu and Tencent, I worked on ads, motion design for digital products and CG animation. I also like to use code and AI to build prototypes my teammates and I can play with, exploring how a scene responds to a gesture.','我学的是动态媒体设计和摄影。在小红书和腾讯，我做过广告创意、产品动效和 CG 动画。现在，我也喜欢用代码和 AI 把想法做成能动手玩的原型，和团队一起试试，看画面会怎样回应人的动作。')}</p>
  ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品短片')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
  <small class="acid">${t('GET IN TOUCH','联系我')}</small><a class="email" href="#contact">${mail} ↗</a></article>
@@ -1087,26 +1087,13 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=id==='bio'?bioPreview:el.classList.contains('feature')?storage+'loops/'+id+'.mp4':id==='8'?storage+'hd/encore-nfc.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
+  v.dataset.src=id==='bio'?bioPreview:id==='8'?storage+(el.classList.contains('feature')?'loops/':'hd/')+'encore-memory.mp4':el.classList.contains('feature')?storage+'loops/'+id+'.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));
   v.addEventListener('error',()=>v.classList.remove('show'));
   thumb.append(v);covers.push(v);coverWatch.observe(v);
   if(el.parentElement?.classList.contains('litFrame'))mountHalo(v,el.parentElement);
-  if(id==='8'){
-   const nfc=document.createElement('span');
-   nfc.className='nfcWave';nfc.setAttribute('aria-hidden','true');thumb.append(nfc);
-   const pulse=()=>{
-    if(!v.isConnected)return;
-    const a=Math.min(1,Math.max(0,(v.currentTime-1.55)/.86));
-    nfc.style.opacity=String(Math.sin(a*Math.PI));
-    nfc.style.setProperty('--ring',String(.48+1.6*a));
-    if(!v.paused&&v.requestVideoFrameCallback)v.requestVideoFrameCallback(pulse)
-   };
-   if(v.requestVideoFrameCallback)v.addEventListener('playing',pulse);
-   else v.addEventListener('timeupdate',pulse)
-  }
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&v.visible&&!screenBox.open)v.play().catch(()=>{})})
  }
 }
@@ -1526,6 +1513,70 @@ function lightType(heading){
  heading.classList.add('flowType');
  let w=0,h=0,left=0,top=0,x=0,y=0,u=0,v=0,power=0,clock=0,last=0,hold=0,raf=0;
  let dirty=true,disposed=false;
+ // Sample real type contours only on font/layout changes. The live text stays selectable.
+ const veil=document.createElement('canvas'), brush=veil.getContext?.('2d');
+ const rim=36, dust=[];
+ veil.className='typeDust';veil.setAttribute('aria-hidden','true');
+ if(brush)heading.append(veil);
+ function scatter(box,cells){
+  dust.length=0;
+  if(!brush||!w||!h)return;
+  const density=Math.min(2,window.devicePixelRatio||1,2400/(w+rim*2));
+  veil.width=Math.ceil((w+2*rim)*density);veil.height=Math.ceil((h+2*rim)*density);
+  brush.setTransform(density,0,0,density,rim*density,rim*density);
+  const mask=document.createElement('canvas'),sample=mask.getContext('2d',{willReadFrequently:true});
+  if(!sample)return;
+  const font=getComputedStyle(heading),size=parseFloat(font.fontSize);
+  const scale=Math.min(.85,140/size);
+  const side=mask.width=mask.height=Math.ceil(1.35*size*scale)+12;
+  sample.font=font.fontWeight+' '+(size*scale)+'px '+font.fontFamily;
+  const edges=new Map();
+  for(const [i,g] of glyphs.entries()){
+   const ch=g.node.textContent;
+   if(!edges.has(ch)){
+    sample.clearRect(0,0,side,side);
+    const metric=sample.measureText(ch);
+    const base=(metric.fontBoundingBoxAscent-metric.fontBoundingBoxDescent)/2||size*scale*.37;
+    sample.fillText(ch,4,side/2+base);
+    const pixels=sample.getImageData(0,0,side,side).data, contour=[];
+    for(let j=1;j<side-1;j++)for(let k=1;k<side-1;k++){
+     const idx=4*(j*side+k)+3;
+     if(pixels[idx]<120)continue;
+     const dx=pixels[idx-4]-pixels[idx+4],dy=pixels[idx-4*side]-pixels[idx+4*side];
+     if(Math.abs(dx)+Math.abs(dy)>105)contour.push([(k-4)/scale,(j-side/2)/scale,Math.atan2(dy,dx)])
+    }
+    edges.set(ch,contour)
+   }
+   const pool=edges.get(ch);
+   if(!pool.length)continue;
+   const count=Math.min(54,Math.max(20,Math.round(size*.21)));
+   for(let n=0;n<count;n++){
+    const [px,py,angle]=pool[Math.floor(Math.random()*pool.length)];
+    const a=angle+(Math.random()-.5)*1.1;
+    dust.push({g,x:cells[i].left-box.left+size*.06+px,y:g.cy+py,
+     nx:Math.cos(a),ny:Math.sin(a),phase:Math.random(),rate:.14+Math.random()*.19,
+     drift:Math.random(),radius:.42+Math.random()*.79,
+     color:Math.random()<.08?'#deff82':(i<7?'#fff9ee':'#c8baff')})
+   }
+  }
+ }
+ function floatDust(){
+  if(!brush)return;
+  brush.clearRect(-rim,-rim,w+2*rim,h+2*rim);
+  const reach=Math.max(70,Math.min(180,h*.56));
+  for(const p of dust){
+   const t=(p.phase+clock*p.rate)%1;
+   const near=power*Math.max(0,1-((x-p.x)**2+(y-p.y)**2)/(reach**2));
+   if(p.drift<.48&&near<.02)continue;
+   const wind=Math.sin(clock*1.7+12*p.phase+2*t);
+   const spread=t*(5+13*p.drift+near*30);
+   const px=p.x+spread*p.nx+wind*t*5;
+   const py=p.y+p.g.shift+spread*p.ny-(5+near*12)*t;
+   brush.globalAlpha=Math.sin(Math.PI*t)*(.32+.23*p.drift+near*.4);
+   brush.fillStyle=p.color;brush.beginPath();
+   brush.arc(px,py,p.radius*(.9+near*.58),0,Math.PI*2);brush.fill()
+  }
+ }
  function layout(){
   const box=heading.getBoundingClientRect();
   left=box.left;top=box.top+scrollY;w=box.width;h=box.height;
@@ -1539,6 +1590,7 @@ function lightType(heading){
    g.node.style.setProperty('--rowY',(b.top-box.top).toFixed(2)+'px');
    g.node.style.setProperty('--rowX',(b.left-left).toFixed(2)+'px')
   });
+  scatter(box,cells);
   if(!last){x=w*.76;y=h*.58}
   dirty=false
  }
@@ -1604,13 +1656,8 @@ function lightType(heading){
   if(dirty)layout();
   last=now;clock+=dt;
   drawTrace(now);
-  // Pass a single pearl highlight over the name, with a quiet pause between sweeps.
-  const phase=((clock+1.2)%8)/6.4;
-  const sweep=(w+h*.9)*Math.min(1,phase)-h*.29;
-  heading.style.setProperty('--sweep',sweep.toFixed(1)+'px');
-  const follow=1-Math.exp(-dt*(active?18:2.1));
-  x+=((active?u:w*(.68+.24*Math.sin(clock*.47)))-x)*follow;
-  y+=((active?v:h*(h>w*.44 ? .69+.12*Math.sin(clock*.63) : .45+.21*Math.sin(clock*.63)))-y)*follow;
+  const follow=1-Math.exp(-dt*18);
+  if(active){x+=(u-x)*follow;y+=(v-y)*follow}
   power+=((active?1:0)-power)*(1-Math.exp(-dt*(active?16:5.8)));
   heading.style.setProperty('--tx',x.toFixed(1)+'px');
   heading.style.setProperty('--ty',y.toFixed(1)+'px');
@@ -1623,6 +1670,7 @@ function lightType(heading){
    g.shift+=(target-g.shift)*(1-Math.exp(-dt*(target<g.shift?18:8.4)));
    g.node.style.transform='translateY('+g.shift.toFixed(2)+'px)'
   })
+  floatDust()
  }
  const invalidate=()=>{dirty=true;points=[]};
  const ro=window.ResizeObserver?new ResizeObserver(invalidate):null;
@@ -1631,7 +1679,7 @@ function lightType(heading){
  const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release};
  for(const [event,fn] of Object.entries(events))heading.addEventListener(event,fn,{passive:true});
  raf=requestAnimationFrame(tick);
- return ()=>{disposed=true;pen.remove();ro?.disconnect();cancelAnimationFrame(raf);
+ return ()=>{disposed=true;veil.remove();pen.remove();ro?.disconnect();cancelAnimationFrame(raf);
   for(const [event,fn] of Object.entries(events))heading.removeEventListener(event,fn)
  }
 }

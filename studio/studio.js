@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r48'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r48';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r49'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r49';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -101,7 +101,7 @@ function conveyor(){
  const prior=cleanup;cleanup=()=>{cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();prior()}
 }
 
-function home(){return `<main class="home typeHome">
+function home(){return `<main class="home typeHome"><div class="haloRoom" aria-hidden="true"></div>
  <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span></small>
  <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span></h1>
 
@@ -1496,10 +1496,14 @@ function render(keep=false){
  if(!still)shell.querySelectorAll('.project,.poster,.film,.feature').forEach(arrowTip);
  if(!keep&&!part)inviteScroll(view);
  if(!still)animatePage()
+ else if(view==='home'&&$('.letters')){
+  const old=cleanup,stop=lightType($('.letters'),true);
+  cleanup=()=>{stop();old()}
+ }
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);
 // Preserve a single accessible name and use one light source across all glyphs.
-function lightType(heading){
+function lightType(heading,freeze=false){
  const words=[...heading.children],glyphs=[];
  for(const word of words){
   const chars=Array.from(word.textContent,ch=>{
@@ -1518,6 +1522,52 @@ function lightType(heading){
  const rim=36, dust=[];
  veil.className='typeDust';veil.setAttribute('aria-hidden','true');
  if(brush)heading.append(veil);
+ // Keep native text as the layout and accessibility source. Canvas is purely optical.
+ let frozenFrame=0,prepared='',loaded=false;
+ const room=heading.closest?.('.typeHome')?.querySelector('.haloRoom');
+ function cutGlass(cells){
+  if(!document.fonts||!loaded||!w||!h)return;
+  const cs=getComputedStyle(heading),em=parseFloat(cs.fontSize);
+  // Bound the maximum number of pixels even on a high-DPI monitor.
+  const scale=Math.min(2.5,Math.max(1.25,window.devicePixelRatio||1),300/em);
+  const token=[em,scale,w,h,cs.fontFamily].join('/');
+  if(token===prepared)return;
+  prepared=token;
+  for(const [i,g] of glyphs.entries()){
+   const cell=cells[i],src=g.node.textContent;
+   const W=Math.ceil(scale*(cell.width+.08*em)),H=Math.ceil(scale*(cell.height+.16*em)),E=scale*em;
+   const glass=document.createElement('canvas');
+   glass.width=W;glass.height=H;glass.setAttribute('aria-hidden','true');
+   glass.className='prismFace';
+   const ctx=glass.getContext('2d',{willReadFrequently:true});
+   if(!ctx)return;
+   ctx.font=cs.fontWeight+' '+E+'px '+cs.fontFamily;
+   const metric=ctx.measureText(src);
+   const baseline=(metric.fontBoundingBoxAscent-metric.fontBoundingBoxDescent)/2||E*.36;
+   ctx.fillText(src,.1*E,H/2+baseline);
+   const frame=ctx.getImageData(0,0,W,H);
+   const paint=opticalField(W,H,E,frame.data,i);
+   g.redraw=(clock,heat,px,py)=>{
+    paint(frame.data,clock,heat,px,py);
+    ctx.putImageData(frame,0,0)
+   };
+   g.redraw(clock,0,0,0);
+   g.glass?.remove();g.glass=glass;
+   g.node.append(glass);g.node.classList.add('cutGlass');g.next=0
+  }
+ }
+ function refract(){
+  for(const g of glyphs){
+   if(!g.redraw)continue;
+   const dx=(x-g.cx)/g.size,dy=(y-g.cy)/g.size;
+   const heat=power*Math.exp(-1.52*dx*dx-2.1*dy*dy);
+   if(clock<g.next&&heat<.02&&g.heat<.02)continue;
+   g.redraw(clock,heat,dx,dy);g.next=clock+.074;g.heat=heat
+  }
+  if(room){
+   room.style.transform='translate3d('+((x/w-.5)*power*3).toFixed(2)+'%,'+((y/h-.5)*power*2+Math.min(90,scrollY*.16)/innerHeight*100).toFixed(2)+'%,0)'
+  }
+ }
  function scatter(box,cells){
   dust.length=0;
   if(!brush||!w||!h)return;
@@ -1590,7 +1640,8 @@ function lightType(heading){
    g.node.style.setProperty('--rowY',(b.top-box.top).toFixed(2)+'px');
    g.node.style.setProperty('--rowX',(b.left-left).toFixed(2)+'px')
   });
-  scatter(box,cells);
+  cutGlass(cells);
+  if(!freeze)scatter(box,cells);
   if(!last){x=w*.76;y=h*.58}
   dirty=false
  }
@@ -1657,32 +1708,137 @@ function lightType(heading){
   last=now;clock+=dt;
   drawTrace(now);
   const follow=1-Math.exp(-dt*18);
-  if(active){x+=(u-x)*follow;y+=(v-y)*follow}
+  if(active){if(power<.01){x=u;y=v}else{x+=(u-x)*follow;y+=(v-y)*follow}}
   power+=((active?1:0)-power)*(1-Math.exp(-dt*(active?16:5.8)));
-  heading.style.setProperty('--tx',x.toFixed(1)+'px');
-  heading.style.setProperty('--ty',y.toFixed(1)+'px');
-  heading.style.setProperty('--light',power.toFixed(3));
+  if(!prepared)heading.style.setProperty('--tx',x.toFixed(1)+'px');
+  if(!prepared)heading.style.setProperty('--ty',y.toFixed(1)+'px');
+  if(!prepared)heading.style.setProperty('--light',power.toFixed(3));
   glyphs.forEach((g,i)=>{
    const dx=(g.cx-x)/g.size,dy=(g.cy-y)/g.size;
    const lift=power*Math.exp(-1.8*dx*dx-3.3*dy*dy);
-   const wave=Math.min(3,g.size*.012)*Math.sin(clock*1.23-i*.59);
+   const wave=Math.min(2,g.size*.009)*Math.sin(clock*1.23-i*.59);
    const target=wave-lift*Math.min(14,g.size*.062);
    g.shift+=(target-g.shift)*(1-Math.exp(-dt*(target<g.shift?18:8.4)));
    g.node.style.transform='translateY('+g.shift.toFixed(2)+'px)'
   })
-  floatDust()
+  refract();floatDust()
  }
- const invalidate=()=>{dirty=true;points=[]};
+ const invalidate=()=>{
+  dirty=true;points=[];
+  if(freeze&&!disposed&&!frozenFrame)frozenFrame=requestAnimationFrame(()=>{frozenFrame=0;if(!disposed)layout()})
+ };
  const ro=window.ResizeObserver?new ResizeObserver(invalidate):null;
  ro?.observe(heading);words.forEach(w=>ro?.observe(w));
- document.fonts?.ready.then(invalidate);
+ document.fonts?.ready.then(()=>{if(disposed)return;loaded=true;invalidate()});
  const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release};
- for(const [event,fn] of Object.entries(events))heading.addEventListener(event,fn,{passive:true});
- raf=requestAnimationFrame(tick);
- return ()=>{disposed=true;veil.remove();pen.remove();ro?.disconnect();cancelAnimationFrame(raf);
+ if(freeze)invalidate();
+ else{
+  for(const [event,fn] of Object.entries(events))heading.addEventListener(event,fn,{passive:true});
+  raf=requestAnimationFrame(tick)
+ }
+ return ()=>{disposed=true;cancelAnimationFrame(frozenFrame);veil.remove();pen.remove();ro?.disconnect();cancelAnimationFrame(raf);
   for(const [event,fn] of Object.entries(events))heading.removeEventListener(event,fn)
  }
 }
+// Build a bevel from the font's actual coverage. Store optical coordinates once per size.
+// A small environment map is sampled through the front, chamfer and back wall.
+function opticalField(W,H,E,mask,index){
+ const n=W*H,d=new Float32Array(n),bend=new Float32Array(n);
+ const clamp=a=>Math.max(0,Math.min(1,a)),half=Math.sqrt(2);
+ for(let k=0;k<n;k++)d[k]=mask[4*k+3]===255?1e4:mask[4*k+3]/255;
+ for(let j=1;j<H-1;j++)for(let k=j*W+1;k<(j+1)*W-1;k++)
+  if(d[k]>1)d[k]=Math.min(d[k],1+d[k-1],1+d[k-W],half+d[k-W-1],half+d[k-W+1]);
+ for(let j=H-2;j>0;j--)for(let k=(j+1)*W-2;k>j*W;k--)
+  if(d[k]>1)d[k]=Math.min(d[k],1+d[k+1],1+d[k+W],half+d[k+W-1],half+d[k+W+1]);
+ const r=Math.max(1,Math.round(E*.009));
+ // Low-pass the normals, retaining the sharp silhouette.
+ for(let j=0;j<H;j++){
+  let sum=0;
+  for(let x=-r;x<W;x++){
+   const k=j*W+x;
+   if(x+r<W)sum+=d[k+r];if(x-r>0)sum-=d[k-r-1];
+   if(x>=0)bend[k]=sum/(2*r+1)
+  }
+ }
+ const z=new Float32Array(n);
+ for(let x=0;x<W;x++){
+  let sum=0;
+  for(let y=-r;y<H;y++){
+   const k=y*W+x;
+   if(y+r<H)sum+=bend[k+r*W];if(y-r>0)sum-=bend[k-(r+1)*W];
+   if(y>=0)z[k]=sum/(2*r+1)
+  }
+ }
+ const offset=new Uint32Array(n),base=new Uint8ClampedArray(n*3),angle=new Uint16Array(n),gain=new Uint8Array(n);
+ const drop=Math.max(2,Math.round(E*.032)),side=Math.round(E*.008);
+ const rgb=index>=7,seq=index*1.82,tilt=.14*Math.sin(seq),rnd=Math.cos(seq)*.16;
+ let count=0;
+ const peak=(a,b)=>1/(1+(a/b)**2);
+ for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+  const k=y*W+x,back=k-drop*W-side;
+  let m=k;
+  if(d[k]===0){
+   if(!(d[back]>0)){
+    // Bridge the horizontal stems of very small glyphs.
+    const mid=k-((drop>>1)*W+(side>>1));
+    if(!(d[mid]>0))continue;
+    m=mid
+   }else m=back
+  }
+  const wall=m!==k, coverage=wall?d[m]:Math.max(d[m],d[back]||0);
+  const depth=d[m]/E;
+  let nx=(z[m-1]-z[m+1])*.5,ny=(z[m-W]-z[m+W])*.5;
+  const length=Math.sqrt(nx*nx+ny*ny)||1;
+  nx/=length;ny/=length;
+  const a=x/W,b=y/H, bevel=.031, t=clamp(depth/bevel);
+  const turn=wall?1:Math.pow(1-t,.7)*(.88+.12*Math.cos(t*9));
+  const u=a+.34*nx*turn, v=b+.33*ny*turn;
+  const l=clamp(.45-.27*nx-.48*ny);
+  const f=v+(.13+tilt)*u+.07*Math.sin(4*u+seq)+rnd*.38;
+  // Reflected softboxes, coloured transmission and the dark inner rim.
+  const plane=clamp((v-.45+tilt+(u-.5)*.33)/.012);
+  const facetA=clamp((v-.21-.48*u+rnd)/.012);
+  const facetB=clamp((v-.78+.29*u-rnd)/.008);
+  const ice=peak(v-.66-.29*(u-.5)-tilt,.12);
+  let light=.42+.27*peak(f-.22,.34)+.33*ice-.19*peak(f-.54,.17)
+    +.1*Math.cos(4*u+seq)+.15*(plane-facetA)+.1*facetB;
+  let edge=.72*peak(depth-.002,.003)+.32*peak(depth-.031,.002);
+  let fire=.135+.27*peak(f-.51,.19)+.19*peak(f-.86,.09);
+  if(wall){
+   light=.055+.21*peak(depth-.015,.004)+.09*Math.sin(8*u+seq);
+   edge=.47*peak(depth-.003,.003);fire=.45
+  }else if(t<1){
+   const facet=.03+.58*l+.23*Math.cos(9*t+nx*3+ny);
+   light=light*t*t+facet*(1-t*t)-.33*peak(t-.6,.2);
+   fire+=.56*Math.sin(t*Math.PI)
+  }
+  const white=clamp(edge+.16*peak(f-.32,.11)+.15*peak(f-.73,.054)+.18*peak(v-.45+tilt+(u-.5)*.33,.003)+.07*peak(v-.78+.29*u-rnd,.005));
+  const cool=rgb?.82:.16;
+  const j=count++,q=3*j;
+  offset[j]=k*4;
+  mask[4*k+3]=Math.round(255*clamp(coverage));
+  base[q]=255*(light*(1-.27*cool)+white);
+  base[q+1]=255*(light*(1-.50*cool)+white);
+  base[q+2]=255*(light*(1-.04*cool)+white+cool*.16);
+  angle[j]=Math.floor(1024*(.51+.11*u-.19*v+.035*index+.27*turn*(nx+.55*ny)+.11*Math.sin(7*f+seq)))&1023;
+  gain[j]=Math.round(255*clamp(fire*(1-white*.85)))
+ }
+ const spectrum=new Float32Array(1024*3);
+ for(let i=0;i<1024;i++){
+  for(let c=0;c<3;c++)spectrum[i*3+c]=.5+.5*Math.cos(2*Math.PI*(i/1024-c/3))
+ }
+ return (pixels,clock,heat,px,py)=>{
+  const phase=Math.round(1024*(.044*Math.sin(clock*.62+seq)+heat*(.35+.82*px-.51*py+.09*Math.sin(clock*1.65))));
+  const intensity=.43+1.46*heat;
+  for(let j=0;j<count;j++){
+   const k=offset[j],q=j*3,p=((angle[j]+phase)&1023)*3,g=gain[j]*intensity;
+   pixels[k]=base[q]+g*(spectrum[p]-.19);
+   pixels[k+1]=base[q+1]+g*(spectrum[p+1]-.19);
+   pixels[k+2]=base[q+2]+g*(spectrum[p+2]+.08)
+  }
+ }
+}
+
 function animatePage(){
  const old=cleanup,letters=$('.letters'),stopType=letters?lightType(letters):null;
  const panels=Array.from(shell.querySelectorAll('.panel'));

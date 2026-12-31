@@ -741,7 +741,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r48}
+:root{--studio-release:r49}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -1091,3 +1091,38 @@ body[data-view=home] .shelf{overflow-x:clip}
 }
 [data-clip="8"] .thumb video{object-position:65% center;transform:none}
 .feature[data-clip="8"] .thumb video{object-position:56% center}
+
+.typeHome .haloRoom{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden;mask-image:linear-gradient(transparent 1%,#000 22%,#000 68%,transparent 88%)}
+.haloRoom:before,.haloRoom:after{position:absolute;content:"";inset:-14%;transform-origin:50% 50%}
+.haloRoom:before{background:
+ radial-gradient(ellipse 56% 55% at 29% 109%,transparent 83%,#8380ff10 90%,#6471ff2e 95%,#ad9eff48 97.4%,#6d52f427 98.2%,transparent 100%),
+ radial-gradient(ellipse 61% 55% at 24% 109%,transparent 89%,#79dafa17 97%,#afa8ff50 98.2%,transparent 98.6%),
+ radial-gradient(ellipse 45% 32% at 14% 60%,#644dea47,transparent 84%),
+ radial-gradient(ellipse 37% 32% at 82% 53%,#9250ff34,transparent 95%);
+ transform:rotate(-16deg) translateY(-3%)}
+.haloRoom:after{background:
+ radial-gradient(ellipse 62% 60% at 81% -10%,transparent 81%,#c090fe15 92%,#8674ff47 97%,#e1abff61 98%,#9884ff2e 98.7%,transparent 100%),
+ radial-gradient(ellipse 67% 63% at 85% -10%,transparent 89%,#6c44ff17 96%,#8bdcff40 98%,transparent 98.5%),
+ radial-gradient(ellipse 38% 24% at 83% 40%,#578df32e,transparent 83%);
+ transform:rotate(-17deg) translateY(1%)}
+@keyframes arcWest{
+ 0%,100%{transform:rotate(-18deg) translate(-4%,0) scale(1)}
+ 48%{transform:rotate(-6deg) translate(3%,-9%) scale(1.08)}
+ 74%{transform:rotate(-11deg) translate(0,-4%) scale(1.06)}
+}
+@keyframes arcEast{
+ 0%,100%{transform:rotate(-14deg) translate(0,2%) scale(1)}
+ 55%{transform:rotate(-24deg) translate(-4%,11%) scale(1.1)}
+}
+html:not(.still) .haloRoom:before{animation:arcWest 19s ease-in-out infinite}
+html:not(.still) .haloRoom:after{animation:arcEast 24s ease-in-out infinite}
+.typeHome h1.letters.flowType i.cutGlass{position:relative;color:transparent;background:none;-webkit-text-stroke:0}
+.prismFace{display:block;position:absolute;top:-.08em;left:-.04em;width:calc(100% + .08em);height:calc(100% + .16em);pointer-events:none}
+@media(max-width:830px){
+ .typeHome .haloRoom{inset:0 -12%;opacity:.85}
+ .haloRoom:before,.haloRoom:after{inset:-8% -24%}
+}
+@media(forced-colors:active){
+ .typeHome .haloRoom,.letters canvas,.letters svg{display:none}
+ .typeHome h1.letters.flowType i.cutGlass{color:CanvasText}
+}

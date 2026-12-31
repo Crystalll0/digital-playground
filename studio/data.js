@@ -384,8 +384,8 @@ const experience = [
     "rednote",
     "Visual Design Intern",
     "视觉设计实习生",
-    "Used Jimeng AI and Doubao to explore headline lettering and compare variations faster. Designed 138 ads that generated 30M impressions and attracted or reactivated 50,000 users. Delivered 21 video templates and 7 sets of animated ads.",
-    "用即梦、豆包等 AI 工具生成广告标题字，快速比较不同字形与版式，提升素材制作效率。设计 138 份广告素材，累计曝光 3,000 万次，拉新及召回 5 万人。另交付 21 款视频模板与 7 组动态广告素材。"
+    "Used Jimeng AI to create and refine ad lettering and Suno to produce sound effects for short videos. Designed 138 ads that generated 30M impressions and attracted or reactivated 50,000 users. Delivered 21 video templates and 7 sets of animated ads.",
+    "用即梦生成广告标题字，快速迭代字形与版式，提升素材制作效率。用 Suno 为短视频制作音效。设计 138 份广告素材，累计曝光 3,000 万次，拉新及召回 5 万人。另交付 21 款视频模板与 7 组动态广告素材。"
   ],
   [
     "2025.03 — 05",

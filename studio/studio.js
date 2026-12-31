@@ -24,7 +24,7 @@ const groups=[Array.from({length:16},(_,i)=>i),[0,1,2,3],[0,2,3,4],[5,6,14],[7,8
 const title=i=>t(works[i].title,works[i].zh), tag=i=>t(works[i].tag,works[i].category);
 const storage=location.pathname.startsWith('/studio/')?'/digital-playground/studio/':'./';
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
-const art=i=>sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
+const art=i=>i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
 const projectURL=i=>i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
 const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v3':i==='motion'?'reel':i)+'.mp4?v=2';
@@ -44,16 +44,17 @@ function topbar(active){
  <nav aria-label="${t('Main','主导航')}">${pages.map((p,j)=>`<a href="#${p}" ${active===j?'aria-current="page"':''}>${labels[j]}</a>`).join('')}</nav>
  <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button>${switcher()}<a class="btn contact" href="#contact" ${view==="contact"?'aria-current="page"':""} aria-label="${t('Contact','联系我')}"><span>${t('Contact','联系我')} ↗</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg></a></div></header>`;
 }
+const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
 function home(){return `<main class="home">
  <div class="sky"><img class="bloom" alt="" src="${storage}assets/bloom.jpg" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
- <div class="actions"><a class="btn lime" href="#reels">${triangle}${t('Showreel','作品集')}<small>00:44</small></a><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
- <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 03</small></div>
+ <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')} · 00:44">${triangle}Demo Reel<small>00:44</small></button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
+ <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 05</small></div>
  <a class="high" href="#highlights">${t('Play highlights','播放精选')} →</a>
- ${[16,0,4].map(i=>`<a href="${route(i)}" class="feature" data-clip="${i}"><div class="thumb">${pic(i)}</div><div><small>${tag(i)}</small><strong>${title(i)} <em>↗</em></strong></div></a>`).join('')}</section></main>`}
-function motion(){return `<main class="page"><div class="pageHead"><h1>${t("MOTION","动态作品")}</h1><small class="pink">( 04 )</small><a class="btn rose" href="#reels">${t('Reels','作品集')} ↗</a></div>
+ ${lineup.map(([i,a,b])=>`<a href="${route(i)}" class="feature" style="--hue:${a};--rim:${b}" data-clip="${i}"><div class="thumb">${pic(i)}</div><div><small>${tag(i)}</small><strong>${title(i)} <em>↗</em></strong></div></a>`).join('')}</section></main>`}
+function motion(){return `<main class="page"><div class="pageHead"><h1>${t("MOTION","动态作品")}</h1><small class="pink">( 04 )</small><a class="btn rose" href="#reels">${t('Reels','作品短片')} ↗</a></div>
  <section class="films">${[16,17,18,19].map(i=>`<a class="film" data-clip="${i}" href="${route(i)}"><div class="thumb">${pic(i)}</div><small>${num(i-15)}　 /　 ${tag(i)}　 ·　${clipTimes[i]}</small><strong>${title(i)}</strong><span class="play" aria-hidden="true">↗</span></a>`).join('')}</section>${endNote()}</main>`}
 function lunchCover(){
  const cols=t([['Off site','Campus','Hung Hom','Whampoa'],['Noodles','Curry','Rice','Sweets'],['Z Café','The Forest','Z Canteen','U. Green'],['Ramen','Chicken rice','Pasta','Toast']],[['校外','校内','红磡','黄埔'],['汤粉','咖喱','粤式','甜品'],['Z Café','学生饭堂','Z 饭堂','U. Green'],['日式拉面','咖喱鸡饭','焗意粉','西多士']])
@@ -766,7 +767,7 @@ function about(){
  return `<main class="page about"><article><small class="acid">${t('ABOUT　 /　 HONG KONG','关于我　 /　 香港')}　 UTC +8</small><h1>${t('CRYSTAL CHEN','陈玥如')}</h1>
  <p>${t('Motion designer, photographer & creative coder.','动态设计师、摄影师与创意编程者。')}</p>
  <p class="muted bio">${t('My background is in motion media design and photography. At Xiaohongshu and Tencent, I worked on ads, motion effects and CG animation. I use creative coding and AI to make interactive prototypes so my teammates and I can test an idea together before it becomes a campaign or a product feature.','我的专业背景是动态媒体设计与摄影。在小红书和腾讯，我参与了广告创意、产品动效和 CG 动画制作。我也用创意编程和 AI 制作交互原型，和团队一起测试品牌广告与产品体验中的新想法。')}</p>
- ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品集')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
+ ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品短片')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
  <small class="acid">${t('GET IN TOUCH','联系我')}</small><a class="email" href="#contact">${mail} ↗</a></article>
  <div class="portrait"><img src="${storage}assets/yueru-field.jpg" alt="${t('Crystal Chen photographing the coast','陈玥如在海边拍摄')}">${icon}</div>
  <section class="experience">
@@ -783,7 +784,7 @@ function reels(){
  <section><small>00:56</small><h2>${t("Résumé reel","视频简历")}</h2>${launch('bio',triangle+t('Watch','播放'),'btn lavender')}</section></div></main>`
 }
 function shelf(){
- const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
+ 
  return `<section class="shelf" aria-label="${t('Selected work','精选作品')}">${lineup.map(([i,a,b],k)=>`<div class="panel" style="--hue:${a};--rim:${b}"><div class="litFrame"><a class="film" href="${route(i)}" data-clip="${i}"><div class="thumb">${pic(i,true)}</div><small>${num(k+1)}　/　${tag(i)}</small><strong>${title(i)}</strong><span class="play">↗</span></a></div></div>`).join('')}</section>`
 }
 let coverWatch, covers=[];
@@ -1003,7 +1004,7 @@ function render(keep=false){
  const active=view==='reels'?1:view==='work'?(id>=16?1:2):pages.indexOf(view);
  document.documentElement.lang=locale==='zh'?'zh-Hans':locale;document.documentElement.classList.toggle('still',still);
  document.body.dataset.view=view;
- document.title=localize((view==='work'?title(id):({home:'Screen & Play',playground:t('Playground','互动实验'),motion:t('Motion','动态作品'),about:t('About','关于我'),reels:t('Reels','作品集'),highlights:t('Highlights','精选'),contact:t('Contact','联系我')})[view])+' — '+t('Yueru (Crystal) Chen','陈玥如'));
+ document.title=localize((view==='work'?title(id):({home:'Screen & Play',playground:t('Playground','互动实验'),motion:t('Motion','动态作品'),about:t('About','关于我'),reels:t('Reels','作品短片'),highlights:t('Highlights','精选'),contact:t('Contact','联系我')})[view])+' — '+t('Yueru (Crystal) Chen','陈玥如'));
  const make={home,contact,motion,playground:gallery,about,reels,work:()=>detail(id),highlights:storyPage};
  shell.innerHTML=localize(topbar(view==='highlights'?0:active)+make[view]()+(view==='home'?shelf():''));
  polishText();

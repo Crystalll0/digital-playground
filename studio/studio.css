@@ -732,7 +732,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r22}
+:root{--studio-release:r25}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -774,3 +774,14 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .visitor[aria-busy=true] .btn{cursor:progress;opacity:.82}
 .visitor #visitorStatus:not(:empty){margin-top:0}
 .visitor.cvRepeat>:not(.cvHeading):not([type="submit"]){display:none}
+
+.grid .project .thumb>.accessTag{position:absolute;inset:auto auto 7% 5%;width:auto;height:auto;transform:none;scale:1;z-index:3;pointer-events:none;padding:.45em .76em .48em;border:1px solid #ffffff42;border-radius:99px;background:#0f0d1cd9;color:#fff9ed;font:600 clamp(10px,.84vw,14px)/1.25 DM,system-ui,sans-serif;letter-spacing:.015em;backdrop-filter:blur(12px)}
+.accessNote,.accessBar{display:flex;gap:.65em;font:500 clamp(13px,1vw,16px)/1.55 DM,system-ui,sans-serif;color:#cdc9dc;text-wrap:pretty;align-items:baseline}
+.accessNote{max-width:48em;margin:1.15em 0}
+.accessNote>span:first-child{color:var(--acid);font:600 1.05em system-ui}
+.accessBar{flex:none;align-items:center;gap:1.4em;background:#171421;padding:6px var(--g);border-block:1px solid #ffffff1c}
+.accessBar span{flex:1;min-width:0}
+.accessBar a,.accessBar button{font:inherit;color:var(--acid);white-space:nowrap;display:inline-flex;align-items:center;min-height:36px;background:none;border:none;padding:0}
+.accessBar a:is(:hover,:focus-visible),.accessBar button:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+@media(max-width:620px){.accessBar{font-size:12px;gap:12px;line-height:1.45}.accessBar a,.accessBar button{min-height:40px}.grid .project .thumb>.accessTag{padding:.36em .55em}}
+@media(max-width:365px){.accessBar{flex-wrap:wrap;row-gap:0}.accessBar span:not(:empty){flex-basis:100%}.accessBar a{margin-left:auto}}

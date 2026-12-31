@@ -15,7 +15,7 @@ function localize(markup){
 function switcher(){
  return '<div role="group" class="langs" aria-label="'+t('Language','语言')+'">'+[['en','English','EN'],['zh','简体中文','简'],['zh-Hant','繁體中文','繁']].map(([code,label,short])=>'<button data-lang="'+code+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(locale===code)+'" lang="'+(code==='zh'?'zh-Hans':code)+'">'+short+'</button>').join('')+'</div>'
 }
-const site='https://www.ccstudio.site/', mail=contactInfo.email||'crystal.chen04@outlook.com';
+const mail=contactInfo.email||'crystal.chen04@outlook.com';
 const link=(url,txt,cl='btn')=>'<a target="_blank" rel="noopener" href="'+url+'" class="'+cl+'">'+txt+' ↗</a>';
 const icon='<svg aria-hidden="true" class="flower" viewBox="-50 -50 100 100">'+Array.from({length:12},(_,i)=>'<ellipse rx="5.8" ry="25.4" cy="-23.5" fill="currentColor" transform="rotate('+30*i+')"/>').join('')+'</svg>';
 const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>';
@@ -25,7 +25,8 @@ const title=i=>i>=16?works[i].title:t(works[i].title,works[i].zh), tag=i=>t(work
 const storage=document.currentScript?.src && (location.protocol==='https:'||location.protocol==='http:') ? new URL('.',document.currentScript.src).href : './';
 const sharp=i=>['16','17','18','19','0','4'].includes(String(i));
 const art=i=>i===8?storage+'micro/encore.webp':i===1?storage+'micro/coast.webp':sharp(i)?storage+'hd/'+i+'.jpg':i==='reel'?storage+'assets/screen-play.jpg':storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
-const biography=site+'about?wix-vod-video-id=6bd0f07f530848d69fbe4561249533f6&wix-vod-comp-id=comp-muobtalo';
+const resumeRoot=location.protocol==='file:'?'./':'https://yueruchen.online/';
+const biography=resumeRoot+'crystal-resume-2026.mp4',bioPoster=resumeRoot+'crystal-resume.jpg',bioPreview=resumeRoot+'crystal-resume-preview.mp4';
 const portable={9:'paper',10:'atlas',12:'prologue'};
 const projectURL=i=>portable[i]?storage+'local/'+portable[i]+'.html?lang='+locale:i===6?storage+'lunch.html?lang='+locale:works[i].url+(i<5?'?lang='+(locale==='zh-Hant'?'zh-TW':locale):i===13?(locale==='en'?'en.html':locale==='zh-Hant'?'zh-hant.html':''):'');
 const movie=i=>storage+'media/'+(i==='reel'?'screen-play-v4':i)+'.mp4?v=2';
@@ -37,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r39'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r39';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r40'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r40';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -98,7 +99,7 @@ function conveyor(){
 }
 
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=39" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=40" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -756,8 +757,8 @@ const bonusFilms={
 const caseURL=key=>storage+'cases/'+key+'.jpg';
 function watch(key){
  const b=key==='bio'?{name:['Video résumé','视频简历'],duration:'00:56'}:bonusFilms[key],label=b?t(...b.name):t('Play full film','播放完整影片'),time=b?b.duration:clipTimes[key];
- return `<button type="button" class="poster watch ${b?'bonus':''}" ${b?'':'data-clip="'+key+'"'} data-open="${key}" aria-label="${label} · ${time}">
- <span class="thumb">${key==='bio'?'<img loading="lazy" src="https://static.wixstatic.com/media/cf458c_0aae2948e2524c38b6bfe96d19ed0120f001.jpg/v1/fill/w_980,h_551,enc_auto/file.jpeg" alt="">':b?'<img loading="lazy" src="'+caseURL(b.poster)+'" alt="">':pic(key)}</span>
+ return `<button type="button" class="poster watch ${b?'bonus':''}" ${b&&key!=='bio'?'':'data-clip="'+key+'"'} data-open="${key}" aria-label="${label} · ${time}">
+ <span class="thumb">${key==='bio'?'<img loading="lazy" src="'+bioPoster+'" alt="">':b?'<img loading="lazy" src="'+caseURL(b.poster)+'" alt="">':pic(key)}</span>
  <span class="watchCue" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="currentColor" d="M16 9L40 24 16 39Z"/></svg></span>
  <span class="watchTime">${b&&key!=='bio'?t('Behind the scenes','幕后花絮'):label}　${time}</span></button>`
 }
@@ -857,7 +858,10 @@ function campaignImpact(stats){
 function figureRow(results){
  return '<div class="impact"><div class="figures">'+results.map(([n,label])=>'<div><b>'+String(n).replace(/^(Nearly |近 )| [万萬]$/g,'<i>$&</i>')+'</b><small>'+label+'</small></div>').join('')+'</div></div>'
 }
-function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
+function cvButtons(){
+ const label=t('Play video résumé','播放视频简历');
+ return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+`<button class="btn lavender cvPlay" type="button" aria-label="${label}" title="${label}" data-open="bio">${triangle}</button></div>`
+}
 function metrics(s){
  return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d+(?:,\d{3})*(?:[MK]\+?|[%+]|[ ]?(?:余|多)?(?:万次|万人|个学季|套|款|人|名|次|组|类|个|份))?/gi,word=>'<mark>'+word+'</mark>')
 }
@@ -909,10 +913,10 @@ function about(){
 function reels(){
  return `<main class="page detail reels"><div class="detailTop"><a href="#motion">←　${t('All motion','全部动态作品')}</a></div>
  <div class="spread">${watch('reel')}
- <article><small class="acid">DEMO REEL　/　00:44</small><h1>${t("SCREEN & PLAY","影像与互动")}</h1><p>${t('A burning playing card, a flower that follows your hand and a miniature wardrobe for pets. A selection of my motion design, interactive websites and AI experiments.','从一张燃烧的纸牌，到随手势盛开的花，再到为宠物设计的 AI 衣橱。这里收录了我的动态作品、互动网站和 AI 创作。')}</p><div class="actions">${launch('reel',triangle+t('Watch reel','播放作品集'))}<a class="btn" href="#playground">${t('Try the projects','体验互动作品')} ↗</a></div></article></div>
+ <article><small class="acid">DEMO REEL　/　00:44</small><h1>${t("SCREEN & PLAY","影像与互动")}</h1><p>${t('A burning playing card, a flower that follows your hand and a miniature wardrobe for pets. A selection of my motion design, interactive websites and AI experiments.','从一张燃烧的纸牌，到随手势盛开的花，再到为宠物设计的 AI 衣橱。这里收录了我的动态作品、互动网站和 AI 创作。')}</p><div class="actions">${launch('reel',triangle+t('Watch reel','播放作品短片'))}<a class="btn" href="#playground">${t('Try the projects','体验互动作品')} ↗</a></div></article></div>
  <div class="spread resumeReel">${watch('bio')}
  <article><small class="acid">RÉSUMÉ REEL　/　00:56</small><h2>${t('Video résumé','视频简历')}</h2>
- <p>${t('Meet the person behind the work. In 56 seconds, I’ll take you through my background and what I do.','作品背后，是怎样的一个我？用 56 秒，和你聊聊我的经历和创作。')}</p>
+ <p>${t('My journey in 56 seconds, from design school to the studio.','用 56 秒，和你聊聊我的经历。')}</p>
  <div class="actions">${launch('bio',triangle+t('Play résumé','播放视频简历'),'btn lavender')}<a class="btn" href="#about">${t('About me','关于我')} ↗</a></div></article></div></main>`
 }
 function shelf(){
@@ -1015,7 +1019,7 @@ function mountCovers(){
    artNodes.forEach(el=>artworkWatch.observe(el))
   }else artNodes.forEach(el=>el.classList.add('onstage'))
  }
- const clips=['0','2','4','5','8','16','17','18','19','reel'];
+ const clips=['0','2','4','5','8','16','17','18','19','reel','bio'];
  if(still||navigator.connection?.saveData||!window.IntersectionObserver)return;
  coverWatch=new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.visible=entry.isIntersecting;
@@ -1025,7 +1029,7 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=el.classList.contains('feature')?storage+'loops/'+id+'.mp4':id==='8'?storage+'hd/encore-nfc.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
+  v.dataset.src=id==='bio'?bioPreview:el.classList.contains('feature')?storage+'loops/'+id+'.mp4':id==='8'?storage+'hd/encore-nfc.mp4':storage+(id==='reel'||id==='2'||sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));
@@ -1249,16 +1253,16 @@ function gestureNotice(i){
  document.body.classList.add('locked');
 }
 function openScreen(key,confirmed=false){
- stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='reel'||i>=16;
+ stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'?key:Number(alt?key.slice(3):key),film=bio||!!bonus||i==='reel'||i>=16;
  if(Number.isInteger(i)&&i>=0&&i<4&&!confirmed&&prefs.get('skipGesture')!=='1')return gestureNotice(i);
  screenBox.removeAttribute?.('aria-describedby');screenBox.setAttribute('aria-label','Screen & Play');
  if(cv&&!cvOpened.has(key))return askVisitor(key);
- const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
+ const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Video résumé','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
- const mode=cv?'cv':film?'movie':bio?'resumeVideo':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?link(biography,t('Open in new tab','新窗口打开')):'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
- const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
- screenBox.innerHTML=localize(`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${bio?'<div class="bioFrame">'+body+'</div>':body}</div>`);
+ const mode=cv?'cv':film?'movie':'embed';
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bio?bioPoster:bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ screenBox.innerHTML=localize(`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
  if(cv){
   const pages=screenBox.querySelector('.cvPages'),z=screenBox.querySelector('.cvZoom');
@@ -1275,17 +1279,6 @@ function openScreen(key,confirmed=false){
     if(!pages.isConnected)return;
     pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv17" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
   };
- }
- if(bio){
-  const stage=screenBox.querySelector('.resumeVideo'),frame=stage?.querySelector('.bioFrame');
-  if(frame){
-   const fit=()=>frame.style.setProperty('--fit',Math.min(stage.clientWidth/980,stage.clientHeight/551.25));
-   fit();
-   if(window.ResizeObserver){
-    const observer=new ResizeObserver(fit);observer.observe(stage);
-    screenBox.addEventListener('close',()=>observer.disconnect(),{once:true});
-   }
-  }
  }
  const v=screenBox.querySelector('video');
  if(v){
@@ -1455,12 +1448,12 @@ function glass(canvas,image){
  out float along;
  mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
  vec3 petal(float u,float v,float k){
- float a=k*0.523599+.052*sin(3.4*k)+mouse.x*.14+.027*sin(clock);
+ float a=k*0.523599+.052*sin(3.4*k)+mouse.x*.14+.009*sin(clock);
  float pulse=sin(clock*1.2+2.4*k+u*2.);
- float len=.77+.15*cos(k*3.2)+.06*pulse;
+ float len=.77+.15*cos(k*3.2)+.021*pulse;
  float curve=pow(max(.0,sin(3.14159*u)),.55);
  vec3 p=vec3(.115+u*len,curve*v*(.145+.065*u)+sin(u*4.)*.04,0.);
- p.z=.18*curve*(1.-v*v)+.052*cos(5.*u+v*2.+clock+k)+.07*v*sin(k)+.12*u*u*mouse.y;
+ p.z=.18*curve*(1.-v*v)+.026*cos(5.*u+v*2.+clock+k)+.07*v*sin(k)+.12*u*u*mouse.y;
  p.xy=turn(a)*p.xy;p.xz=turn(mouse.x*.24)*p.xz;p.yz=turn(mouse.y*.26)*p.yz;
  return p;
  }
@@ -1488,14 +1481,16 @@ function glass(canvas,image){
  vec3 refr=refract(eye,n,0.69);
  vec2 uv=screenUV*crop+offset;
  vec3 reflectColor=texture(env,vec2(.66,.51)+r.xy*vec2(.32,.42)).rgb;
- vec3 light=textureLod(env,uv+refr.xy*.009,0.).rgb;
+
  float spec=pow(max(dot(r,normalize(vec3(.24+mouse.x*.21,.58+mouse.y*.24,1.))),0.),34.);
  float edge=pow(1.-abs(dot(n,eye)),2.);
  float opacity=smoothstep(.12,.36,along)*(1.-smoothstep(.81,1.,along));
  float rim=smoothstep(.1,.85,edge);
  vec2 cursor=vec2(.5)+mouse*.5;
  float glint=exp(-14.*dot(screenUV-cursor,screenUV-cursor));
- color=vec4(mix(light,reflectColor,.055+rim*.48)+spec*(.44+glint*.76)+rim*.15,opacity*min(.94,.18+rim*.58+spec*.46+glint*.28));
+ vec3 light=textureLod(env,uv+refr.xy*(.003+.011*glint),0.).rgb;
+ vec3 glass=mix(light,reflectColor,.04+rim*.27)+spec*(.18+glint*.48)+rim*.08;
+ color=vec4(glass,opacity*min(.86,.12+rim*.35+spec*.32+glint*.43));
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  let mesh=[],indices=[];
@@ -1514,7 +1509,7 @@ function glass(canvas,image){
  let ratio=Math.min(devicePixelRatio,2,Math.sqrt(4200000/(w*h))),W=Math.floor(w*ratio),H=Math.floor(h*ratio);
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H)}
  let sw=Math.max(w,1.5*h),sh=sw/1.5,ox=(sw-w)*(innerWidth<=830?.62:.5),oy=(sh-h)*.47;
- gl.uniform1f(loc.clock,time*.00085);gl.uniform2f(loc.mouse,x,y);gl.uniform2f(loc.viewport,w,h);
+ gl.uniform1f(loc.clock,time*.00033);gl.uniform2f(loc.mouse,x,y);gl.uniform2f(loc.viewport,w,h);
  gl.uniform2f(loc.crop,w/sw,h/sh);gl.uniform2f(loc.offset,ox/sw,oy/sh);gl.uniform2f(loc.origin,(.784*sw-ox)/w,(.503*sh-oy)/h);gl.uniform1f(loc.radius,sw*.47);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
  }
@@ -1569,7 +1564,7 @@ function animatePage(){
  if(dead)return;
  frame=requestAnimationFrame(tick);
  if(screenBox.open||document.hidden||scrollY>=innerHeight*1.4)return;
- const a=1-Math.exp(-Math.min(now-then,48)/75);then=now;
+ const a=1-Math.exp(-Math.min(now-then,48)/110);then=now;
  x+=((px-.5)*2-x)*a;y+=((.5-py)*2-y)*a;
  sky.style.transform='translate3d('+(-x*.28)+'%,'+(scrollY*.24+y*2)+'px,0) scale('+(1.017+scrollY/innerHeight*.055)+')';
  gfx?.draw(now,x,y)

@@ -1093,3 +1093,10 @@ body[data-view=home] .shelf{overflow-x:clip}
 .accessBar .entrySwap{gap:.28em}
 
 @media(max-width:540px){.chronicle{--columns:36% minmax(0,1fr) 7%}.chronicle .trackHead>div span{font-size:clamp(10px,2.8vw,12px);letter-spacing:0}.chronicle .trackHead>:last-child{font-size:0}.chronicle .period b{width:6px;height:6px;box-shadow:0 0 0 1px var(--ink)}}
+
+main.page.about article p.profession:lang(zh){word-break:keep-all;text-wrap:wrap}
+main.page.about article p.profession:lang(zh) .keepEnd{display:inline-block}
+@media(max-width:360px){
+ main.page.about article{--hello:clamp(15px,4.82vw,17px)}
+ main.page.about article p.profession:lang(zh){letter-spacing:-.02em}
+}

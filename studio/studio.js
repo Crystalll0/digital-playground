@@ -115,7 +115,7 @@ function fitTitles(){
  }
 }
 function polishText(){
- if(cn)for(const p of shell.querySelectorAll('.detail p,.about p')){
+ if(cn)for(const p of shell.querySelectorAll('.detail p,.about p,.intro p')){
   const last=p.lastChild;
   if(last?.nodeType!==3)continue;
   const end=last.data.match(/[\u3400-\u9fff]{3,6}[。！？）》」』]*$/u);
@@ -214,7 +214,7 @@ function mountCovers(){
   const id=el.dataset.clip,thumb=el.querySelector('.thumb');
   if(!clips.includes(id)||!thumb)continue;
   const v=document.createElement('video');
-  v.dataset.src=storage+(sharp(id)?'hd/':'loops/')+id+'.mp4';
+  v.dataset.src=storage+(id==='reel'||sharp(id)?'hd/':'loops/')+id+'.mp4';
   v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
   v.setAttribute('aria-hidden','true');v.setAttribute('disablepictureinpicture','');
   v.preload='none';v.addEventListener('playing',()=>v.classList.add('show'));

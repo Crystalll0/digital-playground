@@ -741,32 +741,48 @@ function outcomes(){
  const rounded=Math.ceil(reads/1000)*1000;
  const reach=reads<rounded && reads>=rounded*.95?t('Nearly ','近 ')+rounded.toLocaleString('en-US'):reads.toLocaleString('en-US');
  const results=[[outreach.length,t('WeChat posts','公众号推文')],[reach,t('Reads','累计阅读')],[Math.floor(shares/50)*50+'+',t('Shares','累计转发')]];
- return '<div class="impact"><div class="figures">'+results.map(([n,label])=>'<div><b>'+String(n).replace(/^(Nearly |近 )/,'<i>$1</i>')+'</b><small>'+label+'</small></div>').join('')+'</div></div>'
+ return figureRow(results)
+}
+function campaignImpact(stats){
+ if(!stats)return '';
+ return figureRow(stats.map(([en,zh,label,cnLabel])=>[t(en,zh),t(label,cnLabel)]))
+}
+function figureRow(results){
+ return '<div class="impact"><div class="figures">'+results.map(([n,label])=>'<div><b>'+String(n).replace(/^(Nearly |近 )| [万萬]$/g,'<i>$&</i>')+'</b><small>'+label+'</small></div>').join('')+'</div></div>'
 }
 function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
 function metrics(s){
  return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d+(?:,\d{3})*(?:[MK]\+?|[%+]|[ ]?(?:余|多)?(?:万次|万人|个学季|套|款|人|名|次|组|类|个|份))?/gi,word=>'<mark>'+word+'</mark>')
 }
 function row(date,org,role,description,addon='',id=''){
- return `<section class="cvEntry" ${id?'id="'+id+'"':''}><small>${date.replace('Now',t('Present','至今')).replace('Current',t('Current','现任'))}</small><h3>${org}</h3><span class="role">${role}</span><div class="fold">${description?'<p>'+metrics(description)+'</p>':''}${addon}</div></section>`
+ return `<section class="cvEntry" ${id?'id="'+id+'"':''}><small>${date.replace('Now',t('Present','至今')).replace('Current',t('Current','现任'))}</small><h3>${org}</h3><span class="role">${role}</span><div class="fold">${description?'<p>'+(id==='rednote'?description:metrics(description))+'</p>':''}${addon}</div></section>`
 }
-function volunteerEntry(){
+function volunteerEntry(entries){
  const events=[7,8].map((k,index)=>{
-  const [date,name,,,en,zh]=experience[k];
+  const [date,name,,,en,zh]=entries[k];
   const label=t(name,index?'萨凡纳电影节':'CoMotion · 动态媒体设计专业活动');
   return `<li><div><time datetime="${date.replace('.','-')}">${date}</time><strong>${label}</strong></div><p>${t(en,zh)}</p></li>`
  }).join('');
  return row('2023 — 2024',t('Volunteer','志愿者'),t(...education[1][1]),'',`<ul class="eventList">${events}</ul>`)
 }
+// Recover the current About copy when the entry page has cached an older data.js.
+if(document.currentScript && location.protocol==='https:' && !(window.studioProfile?.revision>=15)){
+ import(storage+'data.js?rev=profile-15').then(()=>{
+  const profile=window.studioProfile;
+  if(!(profile?.revision>=15))return;
+  if(view==='about' && !screenBox.open)render(true)
+ }).catch(()=>{}); // The offline site keeps its last available text.
+}
 function resumeGroup(n,en,zh,items){
+ const entries=window.studioProfile?.experience || experience;
  const pictograms=['M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M2 12l6-6 6 6-6 6z M10 12l6-6 6 6-6 6z','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z','M2 9l10-5 10 5-10 5z M6 12v5l6 3 6-3v-5 M22 9v8'];
  const rows=items?items.map(k=>{
-  if(k==='volunteer')return volunteerEntry();
-  let [date,org,role,job,en,zh]=experience[k];
-  const orgCN=['香港理工大学内地学生学者联合会（PolyU CSSA）','SCADpro × Netflix <i>奈飞</i>','小红书','SCADpro × Deloitte <i>德勤</i>','腾讯（北美与香港）','腾讯','美图'];
+  if(k==='volunteer')return volunteerEntry(entries);
+  let [date,org,role,job,en,zh]=entries[k];
+  const orgCN=['香港理工大学内地学生学者联合会（PolyU CSSA）','SCADpro × Netflix <i>奈飞</i>','小红书','SCADpro × Deloitte <i>德勤</i>','腾讯（北美 &amp; 香港）','腾讯','美图'];
   if(k===2)org='Xiaohongshu (RedNote)';
-  let plus=k===0?'<p>'+t('Previously designed and laid out five WeChat posts with the team, including an interactive Halloween treasure hunt.','任部长前，参与五篇公众号推文的视觉设计与排版，包括万圣节互动寻宝。')+'</p>'+outcomes():'';
-  return row(date,n===2?t(role,job):t(org,orgCN[k]),n===2?t(org,orgCN[k]):t(role,job),t(en,zh),plus,k===0?'cssa':'')
+  const plus=k===0?outcomes():k===2?campaignImpact(entries[k][6]):'';
+  return row(date,n===2?t(role,job):t(org,orgCN[k]),n===2?t(org,orgCN[k]):t(role,job),t(en,zh),plus,k===0?'cssa':k===2?'rednote':'')
  }).join(''):education.filter(entry=>entry[5]!==false).map(([date,org,course,abbr,copy])=>row(date,t(...org)+(abbr[0]?' <i>('+abbr[0]+')</i>':''),t(...course),t(...copy))).join('');
  return `<section class="cvGroup g${n}"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pictograms[n]}"/></svg>${t(en,zh)}</h2>${rows}</section>`;
 }

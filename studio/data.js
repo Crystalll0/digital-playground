@@ -376,32 +376,52 @@ const experience = [
     "SCADpro × Netflix",
     "Motion Designer & Documentation Lead",
     "动态设计师、项目文档负责人",
-    "Mapped responsibilities and handoffs across 7 roles for developers and internal studios. Created workflow animations, 50 icons and supporting visuals, and presentation decks for 5 project reviews.",
-    "梳理开发者与内部工作室之间 7 类角色的分工与交接节点，制作流程动画及 50 个配套图标与视觉素材。为 5 次项目评审设计演示文稿，根据内容、研究与游戏开发团队的反馈调整信息层级。"
+    "Mapped responsibilities, handoffs and bottlenecks between developers and internal studios. Created workflow animations, 50 icons and supporting visuals. Designed decks for 5 project reviews and refined them with feedback from the content, research and game development teams.",
+    "梳理开发者与内部工作室之间的分工、交接节点与协作难点，制作流程动画及 50 个配套图标与视觉素材。为 5 次项目评审设计演示文稿，结合内容、研究和游戏开发团队的反馈优化信息层级。"
   ],
   [
     "2025.06 — 09",
     "rednote",
     "Visual Design Intern",
     "视觉设计实习生",
-    "Used Jimeng AI to create and refine ad lettering and Suno to produce sound effects for short videos. Designed 138 ads that generated 30M impressions and attracted or reactivated 50,000 users. Delivered 21 video templates and 7 sets of animated ads.",
-    "用即梦生成广告标题字，快速迭代字形与版式，提升素材制作效率。用 Suno 为短视频制作音效。设计 138 份广告素材，累计曝光 3,000 万次，拉新及召回 5 万人。另交付 21 款视频模板与 7 组动态广告素材。"
+    "Designed ads for beauty, fashion and travel campaigns. Used Jimeng AI to explore custom lettering and Suno to create sound effects for short videos. Refined the designs based on campaign results and delivered 21 video templates and 7 sets of animated ads.",
+    "为美妆、时尚和旅行等品类设计广告，用即梦生成多版标题字，用 Suno 制作短视频音效。根据投放反馈调整画面与节奏，交付 21 款视频模板和 7 组动态广告素材。",
+    [
+      [
+        "138",
+        "138",
+        "Ad creatives",
+        "广告素材"
+      ],
+      [
+        "30M",
+        "3,000 万",
+        "Impressions",
+        "累计曝光"
+      ],
+      [
+        "50K",
+        "5 万",
+        "Users acquired or reactivated",
+        "拉新及召回用户"
+      ]
+    ]
   ],
   [
     "2025.03 — 05",
     "SCADpro × Deloitte",
     "Design Team Lead",
     "设计组长",
-    "Led an 18-person app design team and coordinated the work of its 4 core members. Turned survey responses, interviews and competitor research into prototypes, then ran usability tests to refine key user flows.",
-    "带领 18 人团队开展应用设计，统筹其中 4 名核心成员的分工，制定视觉规范。结合问卷、访谈与竞品分析梳理用户需求，制作交互原型并组织多轮用户测试，优化关键操作流程。"
+    "Led an 18-person team in user research and app design. Set visual standards and used survey findings, interviews and competitor analysis to build an interactive prototype. Refined key flows over several rounds of usability testing.",
+    "带领 18 人团队开展用户研究与应用设计，制定视觉规范。结合问卷、访谈和竞品分析梳理用户需求，制作交互原型，并通过多轮用户测试优化关键操作流程。"
   ],
   [
     "2025.01 — Now",
-    "Tencent · North America & Hong Kong",
+    "Tencent (North America & Hong Kong)",
     "Global Campus Ambassador",
     "全球校园大使",
-    "Coordinate university recruiting events and manage a community of 1,000+ students.",
-    "统筹高校招聘活动，运营覆盖 1,000+ 名学生的社群。"
+    "Organized campus recruiting events and managed more than 20 student groups, each with 500 members.",
+    "统筹校园招聘活动，累计运营超过 20 个学生社群，每群 500 人。"
   ],
   [
     "2024.11 — 12",
@@ -436,6 +456,7 @@ const experience = [
     "参与票务与来宾接待，引导新志愿者熟悉现场工作，邀请同学观影或参与志愿服务。"
   ]
 ];
+window.studioProfile = {revision:15,experience};
 // Set the optional sixth field to false to hide a course without losing its details.
 const education = [
   [

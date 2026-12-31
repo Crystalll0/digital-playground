@@ -15,7 +15,7 @@ function localize(markup){
 function switcher(){
  return '<div role="group" class="langs" aria-label="'+t('Language','语言')+'">'+[['en','English','EN'],['zh','简体中文','简'],['zh-Hant','繁體中文','繁']].map(([code,label,short])=>'<button data-lang="'+code+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(locale===code)+'" lang="'+(code==='zh'?'zh-Hans':code)+'">'+short+'</button>').join('')+'</div>'
 }
-const site='https://www.yueruchen.online/', mail=contactInfo.email||'crystal.chen04@outlook.com';
+const site='https://www.ccstudio.site/', mail=contactInfo.email||'crystal.chen04@outlook.com';
 const link=(url,txt,cl='btn')=>'<a target="_blank" rel="noopener" href="'+url+'" class="'+cl+'">'+txt+' ↗</a>';
 const icon='<svg aria-hidden="true" class="flower" viewBox="-50 -50 100 100">'+Array.from({length:12},(_,i)=>'<ellipse rx="5.8" ry="25.4" cy="-23.5" fill="currentColor" transform="rotate('+30*i+')"/>').join('')+'</svg>';
 const triangle='<svg aria-hidden="true" class="tri" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>';
@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r25'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r25';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r26'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r26';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -584,25 +584,60 @@ const versions=[[["2026-11-10","","V1.0",["手势控制花朵开合","Gesture-co
 // Access information follows the original Playground's project list.
 function accessInfo(i){
  const say=(en,zh,hk)=>locale==='zh-Hant'?hk:t(en,zh);
- const geo=say('Regional limits','部分地区受限','部分地區受限');
- const dual=say('Two options','双入口','雙入口');
- if(i>=0&&i<4)return [say('Camera','摄像头','相機'),say('Hand tracking may take a little longer to load the first time. Allow camera access when prompted.','首次加载手势识别模型可能需要较长时间。请按提示允许使用摄像头。','首次載入手勢辨識模型可能需要較長時間。請按提示允許使用相機。')];
+ const geo=say('Regional restrictions may apply','部分地区可能访问受限','部分地區可能受限');
+ const dual=say('Regional restrictions may apply','部分地区可能访问受限','部分地區可能受限');
+ if(i>=0&&i<4)return [say('Camera access required','需要摄像头权限','需要相機權限'),say('Hand tracking may take a little longer to load the first time. Allow camera access when prompted.','首次加载手势识别模型可能需要较长时间。请按提示允许使用摄像头。','首次載入手勢辨識模型可能需要較長時間。請按提示允許使用相機。')];
  if(i===5)return [say('Web / App','网页 / App','網頁 / App'), ''];
- if(i===14)return [dual,say('AI hosting varies by region. If one version won’t connect, try the other.','AI 主持服务可能受地区限制。如连接失败，可切换另一入口。','AI 主持服務可能受地區限制。如連線失敗，可切換另一入口。')];
+ if(i===14)return [dual,say('Option 1 uses OpenAI. Option 2 uses DeepSeek. Availability varies by region. If one fails, try the other.','入口一使用 OpenAI，入口二使用 DeepSeek。部分地区可能访问受限，可切换入口重试。','入口一使用 OpenAI，入口二使用 DeepSeek。部分地區可能受限，可切換入口再試。')];
  if(i===7)return [geo,say('AI readings use OpenAI and may be unavailable in some regions.','AI 解读由 OpenAI 提供，部分地区可能无法使用。','AI 解讀由 OpenAI 提供，部分地區可能無法使用。')];
  if(i===11)return [geo,say('Pet portraits use OpenAI image generation, which may be unavailable in some regions.','宠物换装使用 OpenAI 生成图片，部分地区可能无法使用。','寵物換裝使用 OpenAI 生成圖片，部分地區可能無法使用。')];
  if([9,10,12].includes(i))return [geo,say('Hosted on ChatGPT Sites. Access may vary by region or network.','作品托管于 ChatGPT Sites，部分地区可能无法访问。若打不开，可尝试切换网络。','作品託管於 ChatGPT Sites，部分地區可能無法瀏覽。如未能開啟，可嘗試切換網絡。')];
  return ['',''];
 }
 function entryLabel(i,alt=false){
- if(i===14)return alt?'DeepSeek':'OpenAI';
- if(i===5)return alt?t('App edition','App 版'):t('Web game','网页版');
+ if(i===14)return alt?t('Option 2','入口二'):t('Option 1','入口一');
+ if(i===5)return alt?t('App','App 版'):t('Web','网页版');
  return t('Launch project','开始体验');
 }
 function accessTag(i){
- const [tag]=accessInfo(i);
- return tag?'<span class="accessTag">'+(i<4?'◉ ':works[i].alt?'⇄ ':'ⓘ ')+tag+'</span>':'';
+ const [tag,hint]=accessInfo(i);
+ if(!hint)return '';
+ return `<div class="accessSpot"><button type="button" aria-expanded="false" aria-controls="tip-${i}" class="accessTag" data-hint><span aria-hidden="true">ⓘ</span> ${tag}</button><div class="accessTip" id="tip-${i}" hidden>${hint}</div></div>`;
 }
+function paired(i,grid=false){
+ const action=grid?'data-entry':'data-open';
+ const option=alt=>`<button type="button" class="btn lime optionBtn" ${action}="${alt?'alt':''}${i}"${i===14?' aria-label="'+entryLabel(i,alt)+' · '+(alt?'DeepSeek':'OpenAI')+'"':''}>${entryLabel(i,alt)} <span aria-hidden="true">↗</span></button>`;
+ return '<div class="pairRow">'+option(false)+option(true)+historyLink(i,true)+'</div>'
+}
+let shownHint;
+function toggleHint(b){
+ if(shownHint){
+  shownHint.setAttribute('aria-expanded','false');
+  shownHint.nextElementSibling.hidden=true;
+ }
+ shownHint=b;
+ if(!b)return;
+ b.setAttribute('aria-expanded','true');
+ const tip=b.nextElementSibling;
+ tip.classList.remove('above');tip.hidden=false;tip.style.transform='';
+ const r=tip.getBoundingClientRect();
+ const shift=Math.max(12-r.left,Math.min(0,innerWidth-r.right-12));
+ tip.style.transform='translateX('+shift+'px)';
+ if(r.bottom>innerHeight-10&&b.getBoundingClientRect().top>r.height+20)tip.classList.add('above');
+}
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch')return;
+ const b=e.target.closest('[data-hint]');
+ if(b&&shownHint!==b)toggleHint(b)
+});
+document.addEventListener('pointerout',e=>{
+ const box=shownHint?.parentElement;
+ if(e.pointerType!=='touch'&&box?.contains(e.target)&&!box.contains(e.relatedTarget))toggleHint(null)
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-hint]')&&e.target.matches(':focus-visible'))toggleHint(e.target);else if(!e.target.closest('.accessSpot'))toggleHint(null)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.accessSpot'))toggleHint(null)});
+addEventListener('hashchange',()=>toggleHint(null));
+addEventListener('resize',()=>toggleHint(null));
 function accessNote(i){
  const [,hint]=accessInfo(i);
  return hint?'<aside class="accessNote"><span aria-hidden="true">ⓘ</span><span>'+hint+'</span></aside>':'';
@@ -610,12 +645,12 @@ function accessNote(i){
 function accessBar(i,alt,src){
  if(!Number.isInteger(i)||i<0||i>=16)return '';
  const another=works[i].alt?launch((alt?'':'alt')+i,'⇄ '+entryLabel(i,!alt),'entrySwap'):'';
- const hint=i<4?accessInfo(i)[1]:works[i].alt?entryLabel(i,alt):'';
+ const hint=i<4?accessInfo(i)[1]:i===14?(alt?'DeepSeek':'OpenAI'):works[i].alt?entryLabel(i,alt):'';
  return '<div class="accessBar"><span role="status">'+hint+'</span>'+another+'<a href="'+src+'" target="_blank" rel="noopener noreferrer">'+t('Open in new tab','新窗口打开')+' ↗</a></div>';
 }
 function historyLink(i,full=false){
  const label=t('Version history','版本记录')
- return `<button type="button" class="${full?'btn journalFull':'journalPin'}" data-journal="${i}" title="${label}" aria-label="${title(i)} · ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3.6 2.3"/></svg>${full?label:''}</button>`
+ return `<button type="button" class="${full?'btn journalFull':'journalPin'}" data-journal="${i}" title="${label}" aria-label="${title(i)} · ${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3.6 2.3"/></svg>${full?'<span>'+label+'</span>'+(works[i].alt?'<span class="logCount">'+versions[i].length+t('',' 条')+'</span>':''):''}</button>`
 }
 function endNote(withContact=true){
  return `<footer class="afterword"><small>${icon}${t("More to come","未完待续")}</small>${withContact?`<a href="#contact">${t("Want to see more work? Get in touch","想看更多作品？联系我")} <span aria-hidden="true">↗</span></a>`:''}</footer>`
@@ -671,7 +706,7 @@ function gallery(){
  const set=groups[filter];
  return `<main class="page lab"><div class="pageHead"><h1>${t("PLAYGROUND","互动实验")}</h1><small class="acid">( ${num(set.length)} )</small></div>
  <div class="categories">${filters.map((v,j)=>`<a href="#playground/${v}" class="btn ${j===filter?'lime':''}" ${j===filter?'aria-current="true"':''}>${cn?['全部','手势','艺术','游戏','网页','工具'][j]:v[0].toUpperCase()+v.slice(1)}</a>`).join('')}</div>
- <section class="grid">${set.map((i,k)=>`<div class="labItem"><a href="${route(i)}" class="project" data-clip="${i}" style="--k:${Math.min(8,k)}"><div class="thumb">${cover(i,k>=8)}${accessTag(i)}</div><strong>${title(i)} <em>↗</em></strong><small>${num(i+1)}　/　${tag(i)}</small></a>${historyLink(i)}</div>`).join('')}</section>
+ <section class="grid">${set.map((i,k)=>`<div class="labItem"><a href="${route(i)}" class="project" data-clip="${i}" style="--k:${Math.min(8,k)}"><div class="thumb">${cover(i,k>=8)}</div><strong>${title(i)} <em>↗</em></strong><small>${num(i+1)}　/　${tag(i)}</small></a>${accessTag(i)}${works[i].alt?paired(i,true):historyLink(i)}</div>`).join('')}</section>
  ${timeline()}${endNote()}</main>`
 }
 const bonusFilms={
@@ -765,7 +800,7 @@ function detail(i){
  <article><small class="${film?'pink':'acid'}">${tag(i)}　/　${film?clipTimes[i]:t(w.meta,w.cn[2])}</small><h1 class="${/[A-Za-z]/.test(title(i))?'latin':''}">${title(i)}</h1><p>${t(w.intro,w.cn[0])}</p>
  ${film?'<h3>'+t('My role','我的职责')+'</h3>':''}
  <p class="muted">${t(w.note,w.cn[1])}</p>
- ${accessNote(i)}<div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Case study','设计详解')+' ↓</a>':(w.alt?launch('alt'+i,entryLabel(i,true)+' ↗','btn'):'')+historyLink(i,true)}</div>
+ ${accessNote(i)}<div class="actions">${w.alt?paired(i):launch(i,label,'btn '+(film?'rose':'lime'))}${film?'<a class="btn" href="#process" data-process>'+t('Case study','设计详解')+' ↓</a>':w.alt?'':historyLink(i,true)}</div>
  </article></div>${extra}</main>`;
 }
 function outcomes(){
@@ -1132,7 +1167,7 @@ function openScreen(key){
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?'':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?link(biography,t('Open in new tab','新窗口打开')):'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
  const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=localize(`<div class="bar"><strong>${name}${bio?t(' · Scroll to the video',' · 下滑至影片'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
@@ -1213,6 +1248,7 @@ let finger;
 addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories')?e.touches[0]:null},{passive:true});
 addEventListener('touchend',e=>{if(!finger)return;let dx=finger.clientX-e.changedTouches[0].clientX,dy=Math.abs(finger.clientY-e.changedTouches[0].clientY);if(Math.abs(dx)>Math.max(64,dy*1.7))swipe(Math.sign(dx));finger=null},{passive:true});
 addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&shownHint){toggleHint(null);return}
  if(screenBox.open||e.target.closest?.('.langs'))return;
  if(e.key==='Escape'&&story)location.hash='home';
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')swipe(e.key==='ArrowRight'?1:-1);
@@ -1222,6 +1258,8 @@ document.addEventListener('click',e=>{
  
  if(e.target.closest('[data-process]')){e.preventDefault();$('.making')?.scrollIntoView({behavior:still?'instant':'smooth'});return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('hint'in d){toggleHint(shownHint===b&&e.pointerType!=='mouse'?null:b);return}
+ if('entry'in d){transition?.skipTransition?.();openScreen(d.entry);return}
  if('board'in d){inspectBoard(b);return}
  if('open'in d){transition?.skipTransition?.();openScreen(d.open)}
  if('close'in d)closeScreen();
@@ -1403,4 +1441,4 @@ function animatePage(){
  cleanup=()=>{dead=true;cancelAnimationFrame(scrollFrame);removeEventListener('scroll',adjust);removeEventListener('resize',adjust);cancelAnimationFrame(frame);gfx?.dispose();old()}
 }
 render();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.pathname.endsWith('/preview.html'))navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});

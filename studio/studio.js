@@ -57,19 +57,27 @@ function detail(i){
  <div class="actions">${launch(i,label,'btn '+(film?'rose':'lime'))}${link(projectURL(i),film?t('Case study','项目过程'):t('New tab','新窗口'))}${w.alt?link(w.alt,i===5?t('App edition','App 版'):t('Second room','备用入口')):''}</div>
  ${film?'':'<aside>ⓘ '+t('Access varies by region. If it won’t open, try another network or a new tab.','部分地区访问受限。若无法打开，请尝试切换网络或在新窗口体验。')+'</aside>'}</article></div></main>`;
 }
+function outcomes(){
+ const totals=outreach.reduce((a,v)=>[a[0]+v[2],a[1]+v[4]],[0,0]);
+ const top=outreach.reduce((a,v)=>v[4]/v[2]>a[4]/a[2]?v:a);
+ const rate=(top[4]*100/top[2]).toFixed(1)+'%';
+ const format=n=>n.toLocaleString('en-US');
+ return `<div class="impact"><div class="figures">${[[outreach.length,t('WeChat posts','公众号推文')],[format(totals[0]),t('Reads','累计阅读')],[format(totals[1]),t('Shares','累计转发')]].map(([n,label])=>'<div><b>'+n+'</b><small>'+label+'</small></div>').join('')}</div>
+ <p>${t('Cantonese Corner had the highest share-to-read ratio of the five posts.', '五篇中，粤语角的转发与阅读之比最高。')} <strong>${top[4]} ${t('shares from','次转发 /')} ${top[2]} ${t('reads','次阅读')} · ${rate}</strong></p></div>`
+}
 function cvButtons(){return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+'</div>'}
 function about(){return `<main class="page about"><article><small class="acid">${t('ABOUT　 /　 HONG KONG','关于我　 /　 香港')}　 UTC +8</small><h1>${t('YUERU CHEN','陈玥如')}</h1>
  <p>${t('Call me Crystal. I’m a multimedia designer and photographer from China.','我是 Crystal，来自中国的多媒体设计师与摄影师。')}</p>
  <p class="muted">${t('I studied motion media design and photography at SCAD and now study Innovative Multimedia Entertainment at Hong Kong PolyU. I’m looking for projects that bring storytelling, design and new technology together.','我在萨凡纳艺术与设计学院主修动态媒体设计，辅修摄影，目前在香港理工大学攻读创新多媒体娱乐硕士。我期待参与将设计、叙事和新技术结合起来的项目。')}</p>
  ${cvButtons()}<div class="actions"><a class="btn" href="#reels">${t('Reels','作品集')} ↗</a>${link('https://www.linkedin.com/in/yuerucrystalchen2004','LinkedIn')}</div>
  <small class="acid">${t('GET IN TOUCH','联系我')}</small><a class="email" href="mailto:${mail}">${mail} ↗</a></article><div class="portrait">${icon}</div>
- <section class="experience"><h2>${t('Internships & experience','实习与经历')}</h2>${experience.map(([date,org,role,job,en,zh],k)=>`<details ${k===0?'open':''}><summary><small>${date.replace('Now',t('Now','至今')).replace('Current',t('Current','现任'))}</small><strong>${cn?(['','','小红书','','腾讯','腾讯','美图'][k]||org):org}</strong><span>${t(role,job)}</span></summary><p>${t(en,zh)}</p></details>`).join('')}
+ <section class="experience"><h2>${t('Internships & experience','实习与经历')}</h2>${experience.map(([date,org,role,job,en,zh],k)=>`<details ${k===0?'open':''}><summary><small>${date.replace('Now',t('Now','至今')).replace('Current',t('Current','现任'))}</small><strong>${cn?(['','','小红书','','腾讯','腾讯','美图'][k]||org):org}</strong><span>${t(role,job)}</span></summary><p>${t(en,zh)}</p>${k===0?outcomes():""}</details>`).join('')}
  <h2>${t('Education','教育背景')}</h2>${[
  ['2026.08 — 2027.10',t('Hong Kong PolyU','香港理工大学'),t('MSc · Innovative Multimedia Entertainment','创新多媒体娱乐理学硕士'),t('Expected October 2027. Awarded a HK$35,000 entrance scholarship.','预计 2027 年 10 月毕业。获 35,000 港元入学奖学金。')],
  ['2022.08 — 2026.06','SCAD',t('BFA · Motion Media Design','动态媒体设计学士'),t('Photography minor. Dean’s List for nine quarters, with achievement, international student and academic honors scholarships.','辅修摄影。九个学季入选院长名单，获成就奖学金、国际学生奖学金及学术荣誉奖学金。')],
  ['2023 + 2024',t('Jinan University','暨南大学'),t('Summer program','暑期课程'),t('Public speaking, art history and technical writing.','公众演讲与传播、西方文艺复兴至现代艺术史、技术写作。')]
  ].map(([date,org,course,note])=>`<details><summary><small>${date}</small><strong>${org}</strong><span>${course}</span></summary><p>${note}</p></details>`).join('')}</section></main>`}
-function reels(){return `<main class="page reels"><button class="poster" data-open="reel" data-clip="reel"><span class="thumb">${pic('reel')}</span><small class="acid">01　/　DEMO REEL　　00:23</small><span class="play">${triangle}</span><strong>${t("IN MOTION","动态作品集")}</strong></button><button class="resume" data-open="bio">${pic(2)}<span><small>02　/　${t("ABOUT","关于我")}</small>${t("Résumé reel","视频简历")} ↗</span></button><a class="btn" href="#motion">←　${t('All motion','全部影像')}</a></main>`}
+function reels(){return `<main class="page reels"><button class="poster" data-open="reel" data-clip="reel"><span class="thumb">${pic('reel')}</span><small class="acid">01　/　DEMO REEL　　00:23</small><span class="play">${triangle}</span><strong>${t("IN MOTION","动态作品集")}</strong></button><button class="resume" data-open="bio">${pic(2)}<span><small>02　/　${t("ORIGINAL PLAYER","原站播放器")}　·　00:56</small>${t("Résumé reel","视频简历")} ↗</span></button><a class="btn" href="#motion">←　${t('All motion','全部影像')}</a></main>`}
 function shelf(){return `<section class="shelf">${[16,0,4].map((i,k)=>`<div class="panel"><a class="film" href="${route(i)}" ${k===0?'data-clip="16"':''}><div class="thumb">${pic(i,true)}</div><small>0${k+1}　/　${tag(i)}</small><strong>${title(i)}</strong><span class="play">↗</span></a></div>`).join('')}</section>`}
 function stopPreview(){
  if(preview){preview.pause();preview.removeAttribute('src');preview.load();preview.remove();preview=null}
@@ -87,9 +95,9 @@ function openScreen(key){
  const name=cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?'Demo Reel':title(i);
  const src=cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':link(src,t('New tab','新窗口'));
- const body=film?`<video autoplay controls playsinline poster="${art(bio?2:i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
- screenBox.innerHTML=`<div class="bar"><strong>${name}${bio?t(' · Scroll to Play Video',' · 下滑至 Play Video'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`;
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20261231c" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':link(src,t('New tab','新窗口'));
+ const body=film?`<video autoplay controls playsinline poster="${art(bio?2:i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20261231c#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ screenBox.innerHTML=`<div class="bar"><strong>${name}${bio?t(' · Scroll to Play Video',' · 下滑至播放按钮'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`;
  screenBox.showModal();document.body.classList.add('locked');
  const v=screenBox.querySelector('video');
  if(v){

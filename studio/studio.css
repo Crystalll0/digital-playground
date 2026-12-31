@@ -123,3 +123,10 @@ html:lang(zh-Hans) .about h1{font-family:"PingFang SC",sans-serif;font-weight:80
 .home{min-height:max(100svh,57vw)}.intro h1{font-size:min(12.6vw,20svh)}.intro{padding-bottom:3.1vw}
 @media(min-width:1060px) and (min-aspect-ratio:1.73){.home{padding-top:8.5vw;min-height:100svh}.intro{padding-bottom:2.55vw}.intro h1{font-size:18.6svh}.intro .actions{margin-top:1.6vw}.rotation{padding:1.25vw 0}.feature .thumb{width:7vw}.high{top:-2.1em}}
 @media(max-width:830px){.home{min-height:max(calc(100svh - var(--bar)),660px)}.intro h1{font-size:min(22.6vw,12.5svh)}.intro{padding-bottom:0}}
+
+.impact{margin:2em 0 1em 22%;max-width:70ch}.figures{border-block:1px solid #fff9ed30;display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:12px;padding:24px 0}
+.figures b{display:block;font:400 clamp(34px,4.4vw,78px)/1.15 Anton;color:var(--acid);letter-spacing:-.02em}
+.figures small{display:block;margin-top:9px;color:var(--ash)}
+.impact p{margin:14px 0 0;color:var(--ash);font-size:clamp(14px,1.17vw,22px)}
+.impact strong{color:var(--paper);display:inline-block}
+@media(max-width:830px){.impact{margin:1.25em 0}.figures{padding:16px 0}.figures b{font-size:10vw}.figures small{font-size:11px}}

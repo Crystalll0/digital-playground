@@ -319,10 +319,10 @@ const experience = [
   [
     "Current",
     "PolyU CSSA",
-    "Head of New Media and Creative",
+    "Head of New Media and Creative Teams",
     "新创部长 · 新媒体部、创意部",
-    "I lead the New Media and Creative teams at PolyU CSSA. I coordinate briefs, assets and design decisions with External Relations and the arts and sports teams, then assign production work for event campaigns and recaps across WeChat, Xiaohongshu, Douyin and Instagram. Before leading the teams, I worked on the visuals and layouts for five WeChat articles covering hiking club recruitment, Cantonese Corner, a hiking recap, a Halloween treasure hunt and Lantern Festival recruitment. I used interactive SVGs for the treasure hunt and drew our pear mascot for the festival.",
-    "在香港理工大学内地学生学者联合会，我与外联部、文体部等部门沟通需求，统筹素材、设计方向、成员分工和交付时间，组织微信公众号、小红书、抖音及 Instagram 的活动宣传和回顾。担任部长前，我参与了徒步社招新、粤语角、徒步活动回顾、万圣节寻宝及元宵晚会招募共 5 篇公众号推文的视觉设计与排版，尝试了 SVG 互动叙事和小梨 IP 形象设计。"
+    "I lead design reviews and assign work across the New Media and Creative teams. I coordinate with External Relations and the arts and sports teams to publish event campaigns and recaps on WeChat, Xiaohongshu, Douyin and Instagram. Before becoming head, I designed visuals and layouts for five WeChat posts, including an interactive SVG for a Halloween treasure hunt and mascot artwork for Lantern Festival recruitment.",
+    "在香港理工大学内地学生学者联合会，我与外联部、文体部等部门沟通需求，确定视觉方向，统筹设计素材和成员分工，负责微信公众号、小红书、抖音和 Instagram 的活动宣传与回顾。担任部长前，我参与了 5 篇公众号推文的视觉设计与排版，其中万圣节寻宝采用 SVG 互动设计，元宵晚会招募融入了小梨 IP。"
   ],
   [
     "2026.01 — 03",
@@ -388,4 +388,11 @@ const experience = [
     "I worked at ticketing and guest services, helped new volunteers and invited students to join the festival.",
     "我参与票务、现场接待和新成员引导，邀请同学以观众或志愿者的身份参与电影节。"
   ]
+];
+const outreach = [
+  ["Lantern Festival recruitment","元宵晚会招募",371,5,30],
+  ["Team event recap","团建回顾",521,2,10],
+  ["Halloween treasure hunt","万圣节寻宝",735,40,63],
+  ["Cantonese Corner","粤语角",695,6,75],
+  ["Hiking club","徒步社",1515,8,81]
 ];

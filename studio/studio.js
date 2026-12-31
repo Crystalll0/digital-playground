@@ -37,8 +37,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r34'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r34';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r35'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r35';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -54,15 +54,58 @@ function topbar(active){
  <div class="tools"><button data-motion aria-label="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}" title="${still?t('Enable animation','开启动效'):t('Pause animation','暂停动效')}">${still?triangle:'<b>Ⅱ</b>'}</button>${switcher()}<a class="btn contact" href="#contact" ${view==="contact"?'aria-current="page"':""} aria-label="${t('Contact','联系我')}"><span>${t('Contact','联系我')} ↗</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg></a></div></header>`;
 }
 const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#36d6ff'],[18,'#ff9a31','#ffdd92'],[4,'#9086ff','#aadfff']];
+const rotationOrder=[...lineup.map(a=>a[0]),8,2,19,5,1,7,9,10,11,3,6,12,13,14,15];
+function strip(){
+ const cards=rotationOrder.map((i,k)=>{
+  const poster=i===1||i===3?'<img loading="lazy" src="'+storage+'micro/p'+i+'.webp" alt="" draggable="false">':pic(i,k>=5);
+  return `<a href="${route(i)}" class="feature" style="--hue:${lineup[k%5][1]}" data-clip="${i}"><div class="thumb">${poster}</div><div><small>${tag(i)}</small><strong>${title(i)}</strong></div></a>`
+ }).join('');
+ return '<div class="showcase" role="group" aria-label="'+t('Browse all 20 works','浏览全部 20 件作品')+'">'+cards+'</div>'
+}
+function conveyor(){
+ const band=$('.showcase');
+ if(!band||still)return;
+ const lead=band.firstElementChild;
+ const copies=Array.from(band.children).slice(0,6).map(item=>{
+  const copy=item.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');band.append(copy);return copy
+ });
+ let cycle=0,offset=0,last=0,hover=false,pressed=false,until=0,visible=true,frame=0;
+ function measure(){
+  cycle=copies[0].offsetLeft-lead.offsetLeft;
+  offset=band.scrollLeft
+ }
+ function delay(){until=performance.now()+1900}
+ band.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
+ band.addEventListener('pointerleave',()=>{hover=false;pressed=false});
+ band.addEventListener('pointerdown',()=>{pressed=true;delay()});
+ for(const n of ['pointerup','pointercancel','touchend'])band.addEventListener(n,()=>{pressed=false;delay()},{passive:true});
+ band.addEventListener('wheel',delay,{passive:true});
+ band.addEventListener('touchmove',delay,{passive:true});
+ const ro=window.ResizeObserver?new ResizeObserver(measure):null;
+ ro?.observe(band);measure();
+ function tick(now){
+  const dt=Math.min(55,now-last);last=now;
+  if(visible&&!screenBox.open&&!document.hidden&&cycle&&!hover&&!pressed&&now>until&&!band.querySelector(':focus-visible')){
+   if(Math.abs(band.scrollLeft-offset)>1)offset=band.scrollLeft;
+   offset=(offset+dt*Math.max(.015,Math.min(.036,cycle/170000)))%cycle;
+   band.scrollLeft=offset
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ const io=window.IntersectionObserver?new IntersectionObserver(([e])=>{visible=e.isIntersecting}):null;
+ io?.observe(band);frame=requestAnimationFrame(tick);
+ const prior=cleanup;cleanup=()=>{cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();prior()}
+}
+
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=34" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=35" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
  <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')} · 00:44">${triangle}Demo Reel<small>00:44</small></button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
- <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 05</small></div>
+ <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 20</small></div>
  <a class="high" href="#highlights">${t('Play highlights','播放精选')} →</a>
- ${lineup.map(([i,a,b])=>`<a href="${route(i)}" class="feature" style="--hue:${a};--rim:${b}" data-clip="${i}"><div class="thumb">${pic(i)}</div><div><small>${tag(i)}</small><strong>${title(i)} <em>↗</em></strong></div></a>`).join('')}</section></main>`}
+ ${strip()}</section></main>`}
 function motion(){return `<main class="page"><div class="pageHead"><h1>${t("MOTION","动态作品")}</h1><small class="pink">( 04 )</small><a class="btn rose" href="#reels">${t('Reels','作品短片')} ↗</a></div>
  <section class="films">${[16,17,18,19].map(i=>`<a class="film" data-clip="${i}" href="${route(i)}"><div class="thumb">${pic(i)}</div><small>${num(i-15)}　 /　 ${tag(i)}　 ·　${clipTimes[i]}</small><strong>${title(i)}</strong><span class="play" aria-hidden="true">↗</span></a>`).join('')}</section>${endNote()}</main>`}
 function lunchCover(){
@@ -182,18 +225,17 @@ function makeScene(canvas,id,imgs){
   const layers=[right,left].map(path=>{
    const e=paper(652,428),a=e.getContext('2d');a.clip(path);a.drawImage(im,0,0,652,428);return e
   });
-  // Move the two opposing corners out from the centre. Keep the wrists
-  // anchored at the edges while the aperture reveals the same photo.
+  // Each hand keeps the original aspect ratio as the two corners meet.
   return p=>{
    const open=beat(p,.056,.322,.80,.975),snap=sin(ease(.31,.36,p)*Math.PI);
    const centerX=400+7*sin(p*A),centerY=250+4*sin(p*A*2);
-   const dx=18+206*open+4*snap,dy=9+132*open+3*snap;
+   const scale=1.32+.012*snap,dx=154*scale,dy=96*scale;
    const x0=centerX-dx,x1=centerX+dx,y0=centerY-dy,y1=centerY+dy;
    const print=layer=>c.drawImage(layer,4*sin(A*p)-10,-6-5*cos(A*p),820,513);
    print(photo);
    if(open>.005){
     c.save();c.beginPath();c.roundRect(x0-10,y0-12,2*dx+20,2*dy+22,12);c.clip();
-    c.globalAlpha=ease(0,.34,open);print(prints[0]);
+    c.globalAlpha=ease(.74,.99,open);print(prints[0]);
     for(let k=1;k<=2;k++){
      const wipe=ease(k===1?.425:.625,k===1?.505:.705,p);
      if(wipe>0){c.save();c.beginPath();c.rect(x0-14,0,(2*dx+28)*wipe,500);c.clip();print(prints[k]);c.restore()}
@@ -201,14 +243,11 @@ function makeScene(canvas,id,imgs){
     if(snap>.01){c.globalAlpha=.42*snap;box(0,0,800,500,'#ffffed')}
     c.restore()
    }
-   // Slice at the finger joints. Only the middle sections telescope.
-   const sx=[0,160,204,480,513,652],sy=[0,90,118,282,314,428];
-   const xs=[-10,x0-56,x0,x1-min(dx*.57,44),x1,810],ys=[-10,y0-42,y0,y1-min(dy*.66,44),y1,510];
-   for(let h=0;h<2;h++){
-    const plane=layers[h];
-    for(let b=0;b<5;b++)for(let a=0;a<5;a++){
-     c.drawImage(plane,sx[a],sy[b],sx[a+1]-sx[a],sy[b+1]-sy[b],xs[a],ys[b],xs[a+1]-xs[a]+.8,ys[b+1]-ys[b]+.8)
-    }
+   const approach=1-open;
+   for(const [h,plane] of layers.entries()){
+    const side=h===0?1:-1;
+    at(centerX+side*approach*141,centerY-side*approach*94,side*.042*approach,scale,
+       ()=>c.drawImage(plane,-355,-216))
    }
   }
  }
@@ -1293,11 +1332,11 @@ function swipe(dir){
  else if(pages.includes(view)){let idx=pages.indexOf(view)+dir;if(pages[idx])location.hash=pages[idx]}
 }
 let finger;
-addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories')?e.touches[0]:null},{passive:true});
+addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories,.showcase')?e.touches[0]:null},{passive:true});
 addEventListener('touchend',e=>{if(!finger)return;let dx=finger.clientX-e.changedTouches[0].clientX,dy=Math.abs(finger.clientY-e.changedTouches[0].clientY);if(Math.abs(dx)>Math.max(64,dy*1.7))swipe(Math.sign(dx));finger=null},{passive:true});
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&shownHint){toggleHint(null);return}
- if(screenBox.open||e.target.closest?.('.langs'))return;
+ if(screenBox.open||e.target.closest?.('.langs,.showcase'))return;
  if(e.key==='Escape'&&story)location.hash='home';
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')swipe(e.key==='ArrowRight'?1:-1);
  if(e.code==='Space'&&story&&e.target===document.body){e.preventDefault();story.toggle()}
@@ -1367,6 +1406,7 @@ function render(keep=false){
  if(view==='about'&&['en','zh'].includes(part))openScreen(part);
  if(view==='about'&&part==='cssa')requestAnimationFrame(()=>document.querySelector('#cssa')?.scrollIntoView({block:'start'}));
  
+ if(view==='home')conveyor();
  mountCovers();
  if(!still)shell.querySelectorAll('.project,.poster,.film,.feature').forEach(arrowTip);
  if(!still)animatePage()

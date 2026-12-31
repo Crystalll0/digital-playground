@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r20'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r20';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r22'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r22';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -966,7 +966,7 @@ function makeResumeRegistry(clientId,formId){
    const headers={'Content-Type':'application/json'};
    if(visitorToken)headers.Authorization=visitorToken;
    const response=await fetch('https://www.wixapis.com/'+path,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers,body:JSON.stringify(body),signal});
-   if(!response.ok)throw Error('Registration unavailable');
+   if(!response.ok)throw Error((visitorToken?'Submit ':'Session ')+response.status);
    return response.json()
  };
  return async function registerResume({role,method,contact,organization,edition,message},signal){
@@ -976,8 +976,11 @@ function makeResumeRegistry(clientId,formId){
    const submissions={role,contact,resume_language:edition==='zh'?'中文简历':'English Résumé'};
    if(organization)submissions.organization=organization;
    if(message)submissions.message=message;
-   const {submission}=await post('form-submission-service/v4/submissions',{submission:{formId,submissions}},signal,access_token);
-   if(!submission?.id||submission.status!=='CONFIRMED')throw Error('Submission not confirmed');
+   const saved=await post('form-submission-service/v4/submissions',{submission:{formId,submissions}},signal,access_token);
+   const submission=saved?.submission??saved;
+   // A visitor receipt may precede final processing in the Wix dashboard.
+   if(!submission || submission.error || (submission.formId && submission.formId!==formId) || /FAIL|ERROR|CANCEL|DECLIN|REJECT|SPAM|PAYMENT|BLOCK/i.test(String(submission.status)))throw Error('Submission not confirmed');
+   if(!submission?.id && !submission?._id && !saved?.submissionId && submission?.status!=='CONFIRMED')throw Error('Missing receipt');
    return true
  }
 }
@@ -1009,6 +1012,7 @@ async function recordCV(key,entry,form){
   form.reset();openScreen(key)
  }catch(err){
   if(!form.isConnected)return;
+  console.warn('Résumé registration',/^(Submit [0-9]{3}|Session [0-9]{3}|Missing receipt|Submission not confirmed|Visitor session unavailable)$/.test(err.message)?err.message:err.name);
   if(form.classList.contains('cvRepeat')){form.classList.remove('cvRepeat');form.reset()}
   for(const el of form.elements)el.disabled=false;
   form.removeAttribute('aria-busy');

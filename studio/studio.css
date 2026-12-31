@@ -732,7 +732,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r20}
+:root{--studio-release:r22}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -766,7 +766,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .bar .cvZoom{width:42px;padding:0;font-size:20px}
 
 .cvNote{margin:0 0 19px;font-size:14px;color:var(--ash)}
-.cvNote summary{cursor:pointer;line-height:1.65;width:max-content}
+.cvNote summary{cursor:pointer;line-height:1.65;width:max-content;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .cvNote summary:focus-visible{outline:2px solid var(--acid)}
 .cvNote textarea{display:block;margin-top:9px;background:#100e1acc;color:var(--paper);font:inherit;font-size:16px;padding:12px;width:100%;border:1px solid #ffffff40;border-radius:12px;min-height:90px;resize:vertical}
 .cvNote textarea::placeholder{color:#aaa6bb}

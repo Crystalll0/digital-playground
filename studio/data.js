@@ -354,7 +354,7 @@ const experience = [
     "Global Campus Ambassador · North America",
     "全球校园大使 · 北美",
     "I manage a community of 1,000+ students, share hiring opportunities and help organize online and in-person campus events.",
-    "我在腾讯运营了1,000+ 人的学生社群，为同学提供求职信息，整理学校活动和校历，协助开展线上线下校园活动。"
+    "我为腾讯运营覆盖 1,000 多名学生的社群，为同学提供求职信息，整理学校活动和校历，协助开展线上线下校园活动。"
   ],
   [
     "2024.11 — 12",

@@ -15,7 +15,7 @@ const storage=location.pathname.startsWith('/studio/')?'/digital-playground/stud
 const art=i=>storage+'assets/p'+i+([1,2,3,4,6,10,12,13].includes(i)?'.png':i===14||i===15?'.svg':'.jpg');
 const biography=site+'about';
 const projectURL=i=>works[i].url+(i<5?'?lang='+t('en','zh'):'');
-const movie=i=>storage+'media/'+i+'.mp4';
+const movie=i=>storage+'media/'+i+'.mp4?v=2';
 const pic=(i,lazy=false)=>`<img src="${art(i)}" alt="" ${lazy?'loading="lazy"':''} draggable="false">`;
 const route=i=>'#work/'+works[i].slug;
 const clipTimes={16:'00:30',17:'00:17',18:'00:29',19:'00:51',reel:'00:23'};
@@ -85,7 +85,7 @@ function stopPreview(){
 function hoverPlay(el){
  if(still||screenBox.open||navigator.connection?.saveData)return;
  stopPreview();
- const v=preview=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';
+ const v=preview=document.createElement('video');v.setAttribute('aria-hidden','true');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';
  v.src=movie(el.dataset.clip);el.querySelector('.thumb').append(v);
  v.addEventListener('playing',()=>v.classList.add('show'),{once:true});
  v.play().catch(()=>{});
@@ -195,6 +195,7 @@ function render(keep=false){
  scrollTo(0,keep?scrollY:old.startsWith('#work/')&&view!=='work'?(scrollMap.get(lastHash)||0):0);
  if(view==='highlights')highlights();
  if(view==='about'&&['en','zh'].includes(part))openScreen(part);
+ if(view==='about'&&part==='cssa')requestAnimationFrame(()=>document.querySelector('.experience')?.scrollIntoView({block:'start'}));
  if(view==='reels'&&part==='play')openScreen('reel');
  shell.querySelectorAll('[data-clip]').forEach(el=>{
  el.onpointerenter=e=>{if(e.pointerType==='mouse')hoverPlay(el)};el.onpointerleave=stopPreview;

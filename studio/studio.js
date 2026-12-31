@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r41'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r41';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r42'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r42';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -58,7 +58,7 @@ const lineup=[[16,'#ff5834','#ffad39'],[0,'#ff75ab','#ffc4b6'],[17,'#6942ff','#3
 const rotationOrder=[...lineup.map(a=>a[0]),8,2,19,5,1,7,9,10,11,3,6,12,13,14,15];
 function strip(){
  const cards=rotationOrder.map((i,k)=>{
-  const poster=i===1||i===3?'<img loading="lazy" src="'+storage+'micro/p'+i+'.webp" alt="" draggable="false">':pic(i,k>=5);
+  const poster=cover(i,k>=5);
   return `<a href="${route(i)}" class="feature" style="--hue:${lineup[k%5][1]}" data-clip="${i}"><div class="thumb">${poster}</div><div><small>${tag(i)}</small><strong>${title(i)}</strong></div></a>`
  }).join('');
  return '<div class="workBelt" role="group" aria-label="'+t('Browse all 20 works','浏览全部 20 件作品')+'">'+cards+'</div>'
@@ -98,10 +98,9 @@ function conveyor(){
  const prior=cleanup;cleanup=()=>{cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();prior()}
 }
 
-function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=41" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
- <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
- <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
+function home(){return `<main class="home typeHome">
+ <div class="intro"><small class="acid kicker"><span>${t('Welcome to my portfolio','欢迎来到我的作品集')}</span><em>${t('Hong Kong','中国香港')}　/　2026</em></small>
+ <h1 class="letters latin" aria-label="Crystal Chen"><span>CRYSTAL</span> <span>CHEN</span><canvas aria-hidden="true"></canvas></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
  <div class="actions"><button class="btn lime reelNow" data-open="reel" aria-label="${t('Play Demo Reel','播放 Demo Reel')} · 00:44">${triangle}Demo Reel<small>00:44</small></button><a class="btn smoke" href="#playground">${t('Playground','进入互动实验')} ↗</a></div></div>
  <section class="rotation"><div class="caption"><small>${t('IN ROTATION','正在展映')}</small><small>01 — 20</small></div>
@@ -132,7 +131,7 @@ function mountScenes(){
  const tick=now=>{
   raf=0;if(!alive||document.hidden||screenBox.open)return;
   for(const s of running){
-   if(now-s.last<31)continue;
+   if(now-s.last<(s.mini?49:31))continue;
    const dt=Math.min(67,now-s.last||0);s.last=now;
    if(s.seek!=null){s.p+=(s.seek-s.p)*Math.min(1,dt/90);if(now>s.until)s.seek=null}
    else s.p=(s.p+dt/s.time)%1;
@@ -147,7 +146,7 @@ function mountScenes(){
   if(!s){
    if(!on)return;
    const i=+el.dataset.demo,[duration,pose]=scenes[i];
-   s={on,p:0,last:0,time:duration*1000};states.set(el,s);
+   s={on,p:0,last:0,mini:!!el.closest('.feature'),time:duration*1000};states.set(el,s);
    const names=i===1?[storage+'micro/p1.webp',storage+'micro/coast.webp']:i===3?[storage+'micro/sky.webp']:i===11?['dog-bandana','tutu-prince','rabbit','bird-hat','guinea','hamster','hedgehog','snake-bow'].map(n=>storage+'micro/'+n+'.webp'):i===10?[art(i),storage+'micro/world.svg']:i===14||i===15?[]:[art(i)];
    const loadImage=src=>new Promise((yes,no)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>yes(im);im.onerror=no;im.src=src});
    const loadSet=async()=>{
@@ -184,7 +183,7 @@ function mountScenes(){
 }
 function makeScene(canvas,id,imgs){
  const c=canvas.getContext('2d',{alpha:false}),W=800,H=500,A=Math.PI*2,{sin,cos,sqrt,abs,floor,min,max}=Math;
- const px=Math.min(1.5,Math.max(.8,canvas.clientWidth*(window.devicePixelRatio||1)/W));
+ const px=Math.min(1.5,Math.max(canvas.closest('.feature')?.26:.8,canvas.clientWidth*(window.devicePixelRatio||1)/W));
  canvas.width=Math.round(W*px);canvas.height=Math.round(H*px);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  const clamp=a=>max(0,min(1,a)),ease=(a,b,t)=>{const q=clamp((t-a)/(b-a));return q*q*(3-2*q)},beat=(t,a,b,d,e)=>ease(a,b,t)*(1-ease(d,e,t)),rand=k=>(sin(k*127.1+91.7)*43758.5453%1+1)%1;
  const fill=v=>c.fillStyle=v,box=(x,y,w,h,col,r=0)=>{fill(col);if(!r)c.fillRect(x,y,w,h);else{c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}},
@@ -1262,7 +1261,7 @@ function openScreen(key,confirmed=false){
  const name=bonus?t(...bonus.name):cv?cvTitle():bio?t('Video résumé','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+cvEditions[i].file:bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv41" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv42" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
  const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="'+(key==='tc'?2526:2527)+'" draggable="false" src="'+cvImage(key,n)+'" alt="'+cvEditions[key].name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bio?bioPoster:bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=localize(`<div class="bar${cv?' cvBar':''}"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
@@ -1306,7 +1305,7 @@ function openScreen(key,confirmed=false){
   pages.onclick=e=>{if(e.target.tagName==='IMG'){let box=pages.getBoundingClientRect();zoom(e.clientX-box.left,e.clientY-box.top)}};
   for(const img of pages.querySelectorAll('img'))img.onerror=()=>{
     if(!pages.isConnected)return;
-    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv41" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
+    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv42" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
   };
  }
  const v=screenBox.querySelector('video');
@@ -1398,26 +1397,17 @@ document.addEventListener('click',e=>{
  if('pause'in d)story.toggle()
 });
 const pointer=document.createElement('div');pointer.className='cursor';document.body.append(pointer);
-let mag,px=.5,py=.5;
+let mag;
 function release(){if(mag){mag.style.translate='';mag=null}}
 document.addEventListener('pointermove',e=>{
- px=e.clientX/innerWidth;py=e.clientY/innerHeight;
+
  if(e.pointerType!=='mouse'||still||screenBox.open)return;
  let hit=e.target.closest('a,button'),m=e.target.closest('.btn,.wordmark,.tools>button');
  pointer.style.translate=e.clientX+'px '+e.clientY+'px';pointer.className='cursor live'+(hit?' over':'');
  if(mag!==m)release();
  if(m){mag=m;let r=m.getBoundingClientRect();m.style.translate=(e.clientX-r.left-r.width/2)*.12+'px '+(e.clientY-r.top-r.height/2)*.15+'px'}
 },{passive:true});
-document.addEventListener('pointerdown',e=>{
- if(still||screenBox.open||e.target.closest('a,button'))return;
- px=e.clientX/innerWidth;py=e.clientY/innerHeight;
- const mark=document.querySelector('.intro .flower');
- if(mark)mark.animate([{scale:1,rotate:'0deg'},{scale:1.18,offset:.3},{scale:1,rotate:'90deg'}],{duration:440,easing:'cubic-bezier(.2,.72,.23,1)'})
-},{passive:true});
-const settleBloom=()=>{px=.5;py=.5};
-document.addEventListener('pointerleave',()=>{pointer.className='cursor';release();settleBloom()});
-document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')settleBloom()},{passive:true});
-document.addEventListener('pointercancel',settleBloom,{passive:true});
+document.addEventListener('pointerleave',()=>{pointer.className='cursor';release()});
 document.addEventListener('visibilitychange',()=>{syncCovers()});
 function inviteScroll(page){
  if(still||screenBox.open||scrollY>8||!['home','about'].includes(page))return;
@@ -1436,7 +1426,7 @@ function inviteScroll(page){
 let lastHash='';
 function render(keep=false){
  cleanup();clearCovers();closeScreen();release();pointer.className='cursor';
- settleBloom();const old=lastHash;scrollMap.set(old,scrollY);lastHash=location.hash;
+ const old=lastHash;scrollMap.set(old,scrollY);lastHash=location.hash;
  let [key,part]=lastHash.slice(1).split('/');
  view=pages.concat(['work','highlights','reels','contact']).includes(key)?key:'home';
  id=works.findIndex(w=>w.slug===part);if(view==='work'&&id<0)view='playground';
@@ -1452,7 +1442,7 @@ function render(keep=false){
  scrollTo(0,keep?scrollY:old.startsWith('#work/')&&view!=='work'?(scrollMap.get(lastHash)||0):0);
  fitBar();
  if(view==='highlights')highlights();
- if(view==='about'&&['en','zh'].includes(part))openScreen(part);
+ if(view==='about'&&['en','zh','tc'].includes(part))openScreen(part);
  if(view==='about'&&part==='cssa')requestAnimationFrame(()=>document.querySelector('#cssa')?.scrollIntoView({block:'start'}));
  
  if(view==='home')conveyor();
@@ -1462,109 +1452,68 @@ function render(keep=false){
  if(!still)animatePage()
 }
 history.scrollRestoration='manual';addEventListener('hashchange',navigate);
-// Twelve curved petals. The original photograph supplies the environment and transmitted light.
-function glass(canvas,image){
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false});if(!gl)return;
- const program=gl.createProgram();
- function compile(kind,src){let s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s);gl.deleteShader(s)}
- compile(gl.VERTEX_SHADER,`#version 300 es
- precision highp float;
- layout(location=0) in vec3 param;
- uniform vec2 mouse,viewport,origin;
- uniform float clock,radius;
- out vec3 point;out vec3 normalV;
- out vec2 screenUV;
- out float along;
- mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
- vec3 petal(float u,float v,float k){
- float a=k*0.523599+.052*sin(3.4*k)+mouse.x*.14+.009*sin(clock);
- float pulse=sin(clock*1.2+2.4*k+u*2.);
- float len=.77+.15*cos(k*3.2)+.021*pulse;
- float curve=pow(max(.0,sin(3.14159*u)),.55);
- vec3 p=vec3(.115+u*len,curve*v*(.145+.065*u)+sin(u*4.)*.04,0.);
- p.z=.18*curve*(1.-v*v)+.026*cos(5.*u+v*2.+clock+k)+.07*v*sin(k)+.12*u*u*mouse.y;
- p.xy=turn(a)*p.xy;p.xz=turn(mouse.x*.24)*p.xz;p.yz=turn(mouse.y*.26)*p.yz;
- return p;
+// The real heading remains selectable. Its light tracks a pointer or a short touch.
+function lightType(heading){
+ const words=[...heading.querySelectorAll('span')],canvas=heading.querySelector('canvas');
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const bits=[],small=matchMedia('(max-width:830px)');
+ let w=0,h=0,top=0,left=0,boxes=[],x=0,y=0,aimX=0,aimY=0,over=false,last=0,hold=0,frame=0,dirty=true,disposed=false;
+ function layout(){
+  const rect=heading.getBoundingClientRect();
+  w=rect.width;h=rect.height;left=rect.left;top=rect.top+scrollY;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  boxes=words.map(el=>{const r=el.getBoundingClientRect();return {x:r.left-left,y:r.top-rect.top,w:r.width,h:r.height}});
+  dirty=false
  }
- void main(){
- float u=param.x,v=param.y,k=param.z;
- vec3 p=petal(u,v,k);
- vec3 du=petal(min(1.,u+.004),v,k)-petal(max(0.,u-.004),v,k);
- vec3 dv=petal(clamp(u,.004,.996),v+.004,k)-petal(clamp(u,.004,.996),v-.004,k);
- normalV=normalize(cross(du,dv));
- point=p;along=u;screenUV=origin+p.xy*radius/viewport/(1.-.35*p.z);
- gl_Position=vec4(screenUV*2.-1.,-p.z,1.);
- }`);
- compile(gl.FRAGMENT_SHADER,`#version 300 es
- precision highp float;
- in vec3 point;in vec3 normalV;
- in vec2 screenUV;
- in float along;
- uniform vec2 crop,offset,mouse;
- uniform sampler2D env;
- out vec4 color;
- void main(){
- vec3 n=normalize(normalV);if(n.z<0.)n=-n;
- vec3 eye=normalize(vec3(point.xy*.24,-1.));
- vec3 r=reflect(eye,n);
- vec3 refr=refract(eye,n,0.69);
- vec2 uv=screenUV*crop+offset;
- vec3 reflectColor=texture(env,vec2(.66,.51)+r.xy*vec2(.32,.42)).rgb;
-
- float spec=pow(max(dot(r,normalize(vec3(.24+mouse.x*.21,.58+mouse.y*.24,1.))),0.),34.);
- float edge=pow(1.-abs(dot(n,eye)),2.);
- float opacity=smoothstep(.12,.36,along)*(1.-smoothstep(.81,1.,along));
- float rim=smoothstep(.1,.85,edge);
- vec2 cursor=vec2(.5)+mouse*.5;
- float glint=exp(-14.*dot(screenUV-cursor,screenUV-cursor));
- vec3 light=textureLod(env,uv+refr.xy*(.003+.011*glint),0.).rgb;
- vec3 glass=mix(light,reflectColor,.04+rim*.27)+spec*(.18+glint*.48)+rim*.08;
- color=vec4(glass,opacity*min(.86,.12+rim*.35+spec*.32+glint*.43));
- }`);
- gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
- let mesh=[],indices=[];
- for(let k=0;k<12;k++)for(let a=0;a<=38;a++)for(let b=0;b<=16;b++){
- let i=mesh.length/3;mesh.push(a/38,b/8-1,k);if(a*b)indices.push(i-18,i-17,i,i-18,i,i-1)
+ function point(e){
+  if(dirty)layout();
+  const u=e.clientX-left,v=e.clientY+scrollY-top;
+  over=v>=-40&&v<=h+40&&u>=-12&&u<=w+12&&!e.target.closest('a,button');
+  if(!over)return;
+  aimX=u;aimY=v;hold=performance.now()+(e.pointerType==='touch'?1450:2300);
+  const n=e.type==='pointerdown'?18:2;
+  for(let i=0;i<n&&bits.length<52;i++){
+   const a=Math.random()*Math.PI*2,s=14+Math.random()*65;
+   bits.push({x:u,y:v,vx:Math.cos(a)*s,vy:Math.sin(a)*s-22,t:1,g:Math.random()>.5?'1':'0'})
+  }
  }
- const buffer=(target,a)=>{let b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,a,gl.STATIC_DRAW);return b};
- const vbo=buffer(gl.ARRAY_BUFFER,new Float32Array(mesh)),ibo=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices));
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
- const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.generateMipmap(gl.TEXTURE_2D);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- gl.enable(gl.DEPTH_TEST);const loc={};for(const k of ['clock','crop','offset','mouse','origin','viewport','radius'])loc[k]=gl.getUniformLocation(program,k);
- function draw(time,x,y){
- let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- let ratio=Math.min(devicePixelRatio,2,Math.sqrt(4200000/(w*h))),W=Math.floor(w*ratio),H=Math.floor(h*ratio);
- if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H)}
- let sw=Math.max(w,1.5*h),sh=sw/1.5,ox=(sw-w)*(innerWidth<=830?.62:.5),oy=(sh-h)*.47;
- gl.uniform1f(loc.clock,time*.00033);gl.uniform2f(loc.mouse,x,y);gl.uniform2f(loc.viewport,w,h);
- gl.uniform2f(loc.crop,w/sw,h/sh);gl.uniform2f(loc.offset,ox/sw,oy/sh);gl.uniform2f(loc.origin,(.784*sw-ox)/w,(.503*sh-oy)/h);gl.uniform1f(loc.radius,sw*.47);
- gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
+ function tick(now){
+  if(disposed)return;
+  frame=requestAnimationFrame(tick);
+  if(document.hidden||screenBox.open||scrollY>innerHeight||now-last<(now<hold?15:38))return;
+  const dt=Math.min(.06,(now-last)/1000);last=now;
+  if(dirty)layout();
+  const active=over&&now<hold,alpha=1-Math.exp(-dt*(active?13:2.6));
+  x+=((active?aimX:w*(.69+.24*Math.sin(now*.0004)))-x)*alpha;
+  y+=((active?aimY:h*(small.matches?.72+.15*Math.sin(now*.00063):.43+.25*Math.sin(now*.00063)))-y)*alpha;
+  for(let j=0;j<2;j++){
+   const el=words[j],b=boxes[j];
+   el.style.setProperty('--tx',(x-b.x).toFixed(1)+'px');el.style.setProperty('--ty',(y-b.y).toFixed(1)+'px');
+  }
+  heading.classList.toggle('lit',active);
+  ctx.clearRect(0,0,w,h);
+  if(!bits.length)return;
+  ctx.font='bold '+(small.matches?10:13)+'px monospace';ctx.textAlign='center';
+  for(let i=bits.length-1;i>=0;i--){
+   const b=bits[i];b.t-=dt*1.45;if(b.t<=0){bits.splice(i,1);continue}
+   b.x+=b.vx*dt;b.y+=b.vy*dt;
+   ctx.globalAlpha=b.t;ctx.fillStyle=b.g==='1'?'#d9ff50':'#ac95ff';ctx.fillText(b.g,b.x,b.y)
+  }
+  ctx.globalAlpha=1
  }
- return {draw,dispose(){gl.deleteBuffer(vbo);gl.deleteBuffer(ibo);gl.deleteTexture(tex);gl.deleteProgram(program)}}
+ const ro=new ResizeObserver(()=>dirty=true);ro.observe(heading);
+ document.fonts.ready.then(()=>dirty=true);
+ document.addEventListener('pointermove',point,{passive:true});document.addEventListener('pointerdown',point,{passive:true});
+ frame=requestAnimationFrame(tick);
+ return ()=>{disposed=true;ro.disconnect();cancelAnimationFrame(frame);document.removeEventListener('pointermove',point);document.removeEventListener('pointerdown',point)}
 }
 function animatePage(){
- const sky=$('.sky'),img=$('.bloom'),canvas=$('.sky canvas'),old=cleanup;let gfx,dead=false,x=0,y=0,frame,then=0;
+ const old=cleanup,letters=$('.letters'),stopType=letters?lightType(letters):null;
  const panels=Array.from(shell.querySelectorAll('.panel'));
  let nodes=Array.from(document.querySelectorAll('.project,.film,.spread,.portrait,.frames figure,.cvGroup,.otherReels'));
- if(img){
-  const initBloom=()=>{
-   if(dead||!img.naturalWidth||gfx)return;
-   try{gfx=glass(canvas,img);canvas.hidden=!gfx}
-   catch{canvas.hidden=true}
-  };
-  const recover=()=>{
-   if(dead||img.naturalWidth)return;
-   // Preserve a photograph if an embedded browser blocks CORS images.
-   img.removeEventListener('load',initBloom);canvas.hidden=true;
-   img.removeAttribute('crossorigin');img.src=storage+'assets/bloom.jpg';
-  };
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gfx=null;canvas.hidden=true});
-  canvas.addEventListener('webglcontextrestored',initBloom);
-  if(img.complete){if(img.naturalWidth)initBloom();else recover()}
-  else{img.addEventListener('load',initBloom,{once:true});img.addEventListener('error',recover,{once:true})}
- }
  let scrollFrame=0;
  function adjust(){if(!scrollFrame)scrollFrame=requestAnimationFrame(update)}
  function update(){scrollFrame=0;
@@ -1589,18 +1538,9 @@ function animatePage(){
  el.style.setProperty('--reveal',v);el.style.setProperty('--shift',(-delta*4.0)+'%')
  }
  }
- function tick(now){
- if(dead)return;
- frame=requestAnimationFrame(tick);
- if(screenBox.open||document.hidden||scrollY>=innerHeight*1.4)return;
- const a=1-Math.exp(-Math.min(now-then,48)/110);then=now;
- x+=((px-.5)*2-x)*a;y+=((.5-py)*2-y)*a;
- sky.style.transform='translate3d('+(-x*.28)+'%,'+(scrollY*.24+y*2)+'px,0) scale('+(1.017+scrollY/innerHeight*.055)+')';
- gfx?.draw(now,x,y)
- }
  if(nodes.length){update();addEventListener('scroll',adjust,{passive:true});addEventListener('resize',adjust)}
- if(sky)frame=requestAnimationFrame(tick);
- cleanup=()=>{dead=true;cancelAnimationFrame(scrollFrame);removeEventListener('scroll',adjust);removeEventListener('resize',adjust);cancelAnimationFrame(frame);gfx?.dispose();old()}
+
+ cleanup=()=>{stopType?.();cancelAnimationFrame(scrollFrame);removeEventListener('scroll',adjust);removeEventListener('resize',adjust);old()}
 }
 render();
 if('serviceWorker' in navigator && location.protocol==='https:' && !location.pathname.endsWith('/preview.html')){

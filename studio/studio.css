@@ -732,4 +732,26 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r14}
+:root{--studio-release:r17}
+
+.cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
+.visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
+.cvHeading,.methodRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cvHeading{margin-bottom:26px}
+.cvHeading h2{font-size:clamp(25px,4vw,36px);line-height:1.18;letter-spacing:-.03em;text-wrap:balance}
+.cvHeading .flower{width:38px;height:38px;color:var(--acid);flex:none}
+.visitor label{display:block;font-size:15px;font-weight:650}
+.visitor em{font-style:normal;color:var(--acid)}
+.visitor label span{font-weight:450;font-size:13px;color:var(--ash)}
+.visitor input,.visitor select{display:block;width:100%;min-width:0;margin:9px 0 20px;font:inherit;font-size:16px;color:var(--paper);background:#100e1acc;border:1px solid #ffffff40;border-radius:12px;min-height:48px;padding:0 13px;outline-offset:3px}
+.visitor select:invalid,.visitor input::placeholder{color:#aaa6bb;opacity:1}
+.visitor :is(input,select):focus{outline:2px solid var(--acid)}
+.visitor [aria-invalid]{border-color:var(--pink)}
+.cvMethods{display:flex;gap:3px;padding:3px;background:#0e0c18;border-radius:22px}
+.cvMethods button{padding:6px 13px;border-radius:18px;color:var(--ash);font-size:13px;font-weight:620;min-height:32px}
+.cvMethods [aria-pressed=true]{color:#171223;background:#d4cafb}
+.visitorNote,#visitorStatus{font-size:13px;line-height:1.55;color:#c6c2d7;text-wrap:pretty}
+#visitorStatus:not(:empty){color:var(--pink);margin-top:9px}
+.visitor .btn{margin-top:19px;width:100%;min-height:49px;justify-content:center}
+.visitor .btn:hover{scale:1.012}
+@media(max-width:520px){.visitor{padding:22px 18px}.cvAccess{padding:10px 12px 24px}.cvHeading{margin-bottom:18px}.cvMethods button{padding:6px 10px}.visitor input,.visitor select{margin-bottom:16px}}

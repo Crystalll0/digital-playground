@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r14'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r14';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r17'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r17';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -960,15 +960,80 @@ function navigate(){
  const done=()=>{if(transition===current)transition=null};
  current.finished.then(done,done);
 }
+let cvVisited=false;
+const cvL=(en,zh,hant)=>locale==='zh-Hant'?hant:t(en,zh);
+function cleanCVContact(method,value){
+ const s=value.trim();
+ if(method==='email'){
+  if(s.length>254||!s.includes('@'))return '';
+  const [left,right,...rest]=s.split('@');
+  if(rest.length||!left||left.length>64||!right||left.startsWith('.')||left.endsWith('.')||left.includes('..'))return '';
+  if(!/^[a-z0-9.!#$%&'*+/=?^_\x60{|}~-]+$/i.test(left)||!/[.][a-z]{2,63}$/i.test(right))return '';
+  if(!right.split('.').every(v=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(v)))return '';
+  return left+'@'+right.toLowerCase()
+ }
+ if(method!=='phone'||!/^\+?[\d ()-]+$/.test(s)||s.length>32||!/^([^()]*(\(\d+\))?[^()]*)$/.test(s))return '';
+ const n=s.replace(/[- ()]/g,'');
+ if(!/^\+?\d{8,15}$/.test(n)||/^\+0/.test(n)||/^\+?(\d)\1+$/.test(n))return '';
+ if(n.startsWith('+86')&&!/^\+861[3-9]\d{9}$/.test(n))return '';
+ if(n.startsWith('+852')&&!/^\+852\d{8}$/.test(n))return '';
+ return n
+}
+function cvForm(key){
+ const l=cvL, name=key==='zh'?l('中文简历','中文简历','中文履歷'):'English Résumé';
+ const roles=[['recruiter',l('HR / Recruiter','人力资源 / 招聘','人力資源 / 招聘')],['manager',l('Hiring manager / Founder','用人部门主管 / 企业负责人','部門主管 / 企業負責人')],['designer',l('Industry professional','行业同行','業界同儕')],['faculty',l('Educator / Researcher','教师 / 研究人员','教師 / 研究人員')],['student',l('Student / Alumni','学生 / 校友','學生 / 校友')],['other',l('Other','其他','其他')]];
+ const email=l('Email','邮箱','電郵'),phone=l('Mobile','手机','手提電話');
+ return '<div class="bar"><strong>Crystal Chen</strong><button class="close" aria-label="'+l('Close','关闭','關閉')+'" data-close>×</button></div>'+
+ '<div class="cvAccess"><form class="visitor" novalidate autocomplete="off" aria-labelledby="resumeTitle">'+
+ '<div class="cvHeading"><h2 id="resumeTitle">'+name+'</h2>'+icon+'</div>'+
+ '<label for="visitorRole">'+l('Your role','你的身份','你的身份')+' <em>*</em></label>'+
+ '<select required id="visitorRole"><option value="" disabled selected>'+l('Select your role','请选择身份','請選擇身份')+'</option>'+roles.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select>'+
+ '<div class="methodRow"><label for="visitorContact">'+l('Contact','联系方式','聯絡方式')+' <em>*</em></label><div class="cvMethods" role="group" aria-label="'+l('Contact method','联系方式类型','聯絡方式類型')+'"><button type="button" data-method="email" aria-pressed="true">'+email+'</button><button type="button" data-method="phone" aria-pressed="false">'+phone+'</button></div></div>'+
+ '<input type="email" autocomplete="email" id="visitorContact" required maxlength="254" autocapitalize="off" spellcheck="false" placeholder="name@example.com">'+
+ '<label for="visitorOrg">'+l('Company, organization or school','公司、机构或学校','公司、機構或學校')+' <span>'+l('(optional)','（选填）','（選填）')+'</span></label>'+
+ '<input id="visitorOrg" autocomplete="organization" maxlength="100" placeholder="'+l('Organization name','请输入名称','請輸入名稱')+'">'+
+ '<p class="visitorNote">'+l('Your details are checked on this device only. Nothing is sent or saved.','仅在本机检查填写格式，信息不会上传或保存。','僅在本機檢查填寫格式，資料不會上傳或儲存。')+'</p>'+
+ '<p id="visitorStatus" role="alert"></p><button type="submit" class="btn lime">'+l('View résumé','查看简历','查看履歷')+' ↗</button></form></div>'
+}
+function askVisitor(key){
+ screenBox.innerHTML=cvForm(key);
+ screenBox.showModal();document.body.classList.add('locked');
+ const form=screenBox.querySelector('.visitor'),role=form.querySelector('select'),contact=form.querySelector('#visitorContact'),status=form.querySelector('[role=alert]');
+ const l=cvL;
+ let method='email';
+ const reset=()=>{status.textContent='';for(const x of [contact,role]){x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')}};
+ form.addEventListener('input',reset);
+ const buttons=form.querySelectorAll('[data-method]');
+ buttons.forEach(btn=>btn.addEventListener('click',()=>{
+  if(method===btn.dataset.method)return;
+  method=btn.dataset.method;reset();contact.value='';
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  const tel=method==='phone';
+  contact.type=contact.autocomplete=tel?'tel':'email';contact.maxLength=tel?32:254;
+  contact.placeholder=tel?l('8–15 digits, country code optional','8–15 位数字，可带国际区号','8–15 位數字，可加國際區號'):'name@example.com';
+  contact.focus()
+ }));
+ const invalid=(field,message)=>{field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','visitorStatus');status.textContent=message;field.focus()};
+ form.addEventListener('submit',event=>{
+  event.preventDefault();reset();
+  if(!role.value)return invalid(role,l('Select your role.','请选择身份。','請選擇身份。'));
+  const value=cleanCVContact(method,contact.value);
+  if(!value)return invalid(contact,method==='email'?l('Enter a valid email address.','请输入完整的邮箱地址。','請輸入有效的電郵地址。'):l('Enter a valid mobile number with 8–15 digits.','请输入有效的手机号，含 8–15 位数字。','請輸入有效的手提電話號碼，含 8–15 位數字。'));
+  cvVisited=true;form.reset();openScreen(key);
+ });
+}
+
 function openScreen(key){
  stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'||key==='motion'?key:Number(alt?key.slice(3):key),film=!!bonus||i==='motion'||i==='reel'||i>=16;
+ if(cv&&!cvVisited)return askVisitor(key);
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20270101a" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?'':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
- const body=film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20270101a#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?'':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const body=film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20270101cv17#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=localize(`<div class="bar"><strong>${name}${bio?t(' · Scroll to the video',' · 下滑至影片'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`);
- screenBox.showModal();document.body.classList.add('locked');
+ if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
+ if(cv)screenBox.querySelector('.close').focus();
  const v=screenBox.querySelector('video');
  if(v){
  v.addEventListener('error',()=>{if(!v.isConnected)return;v.parentElement.innerHTML=link(src,localize(t('Open video','打开视频')),'btn rose')},{once:true});

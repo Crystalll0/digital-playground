@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r40'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r40';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r41'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r41';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -99,7 +99,7 @@ function conveyor(){
 }
 
 function home(){return `<main class="home">
- <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=40" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
+ <div class="sky"><img class="bloom" alt="" ${location.protocol==='file:'?'':'crossorigin="anonymous"'} src="${storage}assets/bloom.jpg?v=41" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
  <div class="intro"><small class="acid">${t('HONG KONG　 /　 PORTFOLIO ’26','中国香港　 /　 陈玥如作品集 ’26')}</small>
  <h1><span>CRYSTAL</span><span>CHEN ${icon}</span></h1>
  <p>${t('Motion designer, photographer <wbr>& creative coder.','动态设计师、摄影师与创意编程者。')}</p>
@@ -860,7 +860,7 @@ function figureRow(results){
 }
 function cvButtons(){
  const label=t('Play video résumé','播放视频简历');
- return '<div class="cvlinks">'+launch('zh','中文简历','btn lavender')+launch('en','English Résumé','btn lavender')+`<button class="btn lavender cvPlay" type="button" aria-label="${label}" title="${label}" data-open="bio">${triangle}</button></div>`
+ return '<div class="cvlinks">'+launch(cvDefault(),cvTitle(),'btn lavender cvMain')+`<button class="btn lavender cvPlay" type="button" aria-label="${label}" title="${label}" data-open="bio">${triangle}</button></div>`
 }
 function metrics(s){
  return s.replace(/Magna Cum Laude|Dean[’']s List|优等荣誉|院长名单|(?:HK\$|US\$)?\d+(?:,\d{3})*(?:[MK]\+?|[%+]|[ ]?(?:余|多)?(?:万次|万人|个学季|套|款|人|名|次|组|类|个|份))?/gi,word=>'<mark>'+word+'</mark>')
@@ -1110,10 +1110,10 @@ function makeResumeRegistry(clientId,formId){
    return response.json()
  };
  return async function registerResume({role,method,contact,organization,edition,message},signal){
-   if(!clientId||!formId||!['zh','en'].includes(edition)||!role||!['phone','email'].includes(method)||!contact)throw Error('Missing field');
+   if(!clientId||!formId||!['zh','tc','en'].includes(edition)||!role||!['phone','email'].includes(method)||!contact)throw Error('Missing field');
    const {access_token}=await post('oauth2/token',{clientId,grantType:'anonymous'},signal);
    if(!access_token)throw Error('Visitor session unavailable');
-   const submissions={role,contact,resume_language:edition==='zh'?'中文简历':'English Résumé'};
+   const submissions={role,contact,resume_language:cvEditions[edition].name};
    if(organization)submissions.organization=organization;
    if(message)submissions.message=message;
    const saved=await post('form-submission-service/v4/submissions',{submission:{formId,submissions}},signal,access_token);
@@ -1125,10 +1125,23 @@ function makeResumeRegistry(clientId,formId){
  }
 }
 const saveVisit=makeResumeRegistry('b85a2b15-ffd4-4f25-98ed-a3b015db3a86','1e4feddb-beb6-4a7b-94c3-779fc6c3af00');
-let cvVisitor=null,cvExpiry=0,cvSaving=null;
-const cvOpened=new Set();
-function forgetCV(){clearTimeout(cvExpiry);cvVisitor=null;cvOpened.clear()}
-addEventListener('pagehide',()=>{forgetCV();cvSaving?.abort()});
+const cvEditions={
+ zh:{name:'中文简历',file:'resume-zh.pdf',label:'简体中文',short:'简'},
+ tc:{name:'繁體中文履歷',file:'resume-tc.pdf',label:'繁體中文',short:'繁'},
+ en:{name:'English Résumé',file:'resume.pdf',label:'English',short:'EN'}
+};
+const cvDefault=()=>locale==='zh-Hant'?'tc':locale==='zh'?'zh':'en';
+const cvTitle=()=>cvL('Resume','简历','履歷');
+const cvImage=(key,n)=>storage+'cv/'+key+n+'.preview.'+(key==='tc'?'webp':'png');
+let cvSaving=null,cvRegistered=false;
+const hasCV=()=>cvRegistered||prefs.get('resume-registered')==='1';
+function cvPicker(key){
+ return '<div role="group" class="cvPicker" aria-label="'+cvL('Resume language','简历语言','履歷語言')+'">'+['en','zh','tc'].map(id=>{
+  const item=cvEditions[id];
+  return `<button type="button" data-edition="${id}" aria-label="${item.label}" aria-pressed="${id===key}"><span>${item.label}</span><b>${item.short}</b></button>`
+ }).join('')+'</div>'
+}
+addEventListener('pagehide',()=>cvSaving?.abort());
 function noteLength(s){return Array.from(s.replace(/[\s\p{Cf}]/gu,'')).length}
 async function recordCV(key,entry,form){
  if(cvSaving)return;
@@ -1140,23 +1153,15 @@ async function recordCV(key,entry,form){
  for(const el of form.elements)el.disabled=true;
  submit.textContent=l('Opening…','正在打开…','正在開啟…');
  try{
-  const preview=new Image();
-  preview.src=storage+'cv/'+key+'0.preview.png';
-  // Image.decode ignores AbortSignal. Do not leave the form locked on a stalled download.
-  await Promise.race([preview.decode(),new Promise((_,reject)=>{
-   signal.addEventListener('abort',()=>{preview.removeAttribute('src');reject(Error('cancelled'))},{once:true})
-  })]);
-  if(signal.aborted)throw Error('cancelled');
-  await saveVisit({...entry,edition:key},signal);
-  if(!form.isConnected)return;
-  if(signal.aborted)throw Error('cancelled');
-  if(!cvVisitor)cvExpiry=setTimeout(forgetCV,15*60*1000);
-  cvVisitor={...entry,message:''};cvOpened.add(key);
+  // A slow preview must not cause a second registration.
+  if(!hasCV())await saveVisit({...entry,edition:key},signal);
+  cvRegistered=true;
+  prefs.set('resume-registered','1');
+  if(!form.isConnected||signal.aborted)return;
   form.reset();openScreen(key)
  }catch(err){
   if(!form.isConnected)return;
   console.warn('Résumé registration',/^(Submit [0-9]{3}|Session [0-9]{3}|Missing receipt|Submission not confirmed|Visitor session unavailable)$/.test(err.message)?err.message:err.name);
-  if(form.classList.contains('cvRepeat')){form.classList.remove('cvRepeat');form.reset()}
   for(const el of form.elements)el.disabled=false;
   form.removeAttribute('aria-busy');
   status.textContent=l('Could not confirm your entry. Check your connection and retry.','未能确认登记，请检查网络后重试。','未能確認登記，請檢查網絡後重試。');
@@ -1187,12 +1192,13 @@ function cleanCVContact(method,value){
  return n
 }
 function cvForm(key){
- const l=cvL, name=key==='zh'?l('中文简历','中文简历','中文履歷'):'English Résumé';
+ const l=cvL,name=cvTitle();
  const roles=[['recruiter',l('HR / Recruiter','人力资源 / 招聘','人力資源 / 招聘')],['manager',l('Hiring manager / Founder','用人部门主管 / 企业负责人','部門主管 / 企業負責人')],['designer',l('Industry professional','行业同行','業界同儕')],['faculty',l('Educator / Researcher','教师 / 研究人员','教師 / 研究人員')],['student',l('Student / Alumni','学生 / 校友','學生 / 校友')],['other',l('Other','其他','其他')]];
  const email=l('Email','邮箱','電郵'),phone=l('Mobile','手机','手提電話');
  return '<div class="bar"><strong>Crystal Chen</strong><button class="close" aria-label="'+l('Close','关闭','關閉')+'" data-close>×</button></div>'+
  '<div class="cvAccess"><form class="visitor" novalidate autocomplete="off" aria-labelledby="resumeTitle">'+
  '<div class="cvHeading"><h2 id="resumeTitle">'+name+'</h2>'+icon+'</div>'+
+ '<p class="cvHint">'+l('Register once in this browser to view and download all three versions.','在此浏览器登记一次，即可查看和下载简体中文、繁体中文和英文版。','在此瀏覽器登記一次，即可查看及下載繁體中文、簡體中文和英文版。')+'</p>'+
  '<label for="visitorRole">'+l('Your role','你的身份','你的身份')+' <em>*</em></label>'+
  '<select required id="visitorRole"><option value="" disabled selected>'+l('Select your role','请选择身份','請選擇身份')+'</option>'+roles.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select>'+
  '<div class="methodRow"><label for="visitorContact">'+l('Contact','联系方式','聯絡方式')+' <em>*</em></label><div class="cvMethods" role="group" aria-label="'+l('Contact method','联系方式类型','聯絡方式類型')+'"><button type="button" data-method="email" aria-pressed="true">'+email+'</button><button type="button" data-method="phone" aria-pressed="false">'+phone+'</button></div></div>'+
@@ -1222,10 +1228,6 @@ function askVisitor(key){
   contact.placeholder=tel?l('8–15 digits, country code optional','8–15 位数字，可带国际区号','8–15 位數字，可加國際區號'):'name@example.com';
   contact.value=inputs[method];contact.focus()
  }));
- if(cvVisitor){
-  form.classList.add('cvRepeat');
-  recordCV(key,cvVisitor,form)
- }
  const invalid=(field,message)=>{field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','visitorStatus');status.textContent=message;field.focus()};
  form.addEventListener('submit',event=>{
   event.preventDefault();reset();
@@ -1253,19 +1255,46 @@ function gestureNotice(i){
  document.body.classList.add('locked');
 }
 function openScreen(key,confirmed=false){
- stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=key==='zh'||key==='en',bio=key==='bio',i=bonus||cv||bio||key==='reel'?key:Number(alt?key.slice(3):key),film=bio||!!bonus||i==='reel'||i>=16;
+ stopPreview();const alt=/^alt/.test(key),bonus=bonusFilms[key],cv=Object.hasOwn(cvEditions,key),bio=key==='bio',i=bonus||cv||bio||key==='reel'?key:Number(alt?key.slice(3):key),film=bio||!!bonus||i==='reel'||i>=16;
  if(Number.isInteger(i)&&i>=0&&i<4&&!confirmed&&prefs.get('skipGesture')!=='1')return gestureNotice(i);
  screenBox.removeAttribute?.('aria-describedby');screenBox.setAttribute('aria-label','Screen & Play');
- if(cv&&!cvOpened.has(key))return askVisitor(key);
- const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Video résumé','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
- const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
+ if(cv&&!hasCV())return askVisitor(key);
+ const name=bonus?t(...bonus.name):cv?cvTitle():bio?t('Video résumé','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):title(i);
+ const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+cvEditions[i].file:bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
- const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bio?bioPoster:bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
- screenBox.innerHTML=localize(`<div class="bar"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn cvDownload" target="_blank" rel="noopener" href="'+src+'?v=20270101cv41" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="'+(key==='tc'?2526:2527)+'" draggable="false" src="'+cvImage(key,n)+'" alt="'+cvEditions[key].name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bio?bioPoster:bonus?caseURL(bonus.poster):art(i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ screenBox.innerHTML=localize(`<div class="bar${cv?' cvBar':''}"><strong>${name}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div>${accessBar(i,alt,src)}<div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
  if(cv){
   const pages=screenBox.querySelector('.cvPages'),z=screenBox.querySelector('.cvZoom');
+  screenBox.setAttribute('aria-label',cvEditions[key].name);
+  z.insertAdjacentHTML('beforebegin',cvPicker(key));
+  for(const button of screenBox.querySelectorAll('[data-edition]'))button.onclick=()=>{
+   if(button.dataset.edition===key)return;
+   openScreen(button.dataset.edition);
+   screenBox.querySelector('[data-edition][aria-pressed=true]').focus()
+  };
+  const download=screenBox.querySelector('.cvDownload');
+  download.onclick=async event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||download.dataset.fallback)return;
+   event.preventDefault();
+   if(download.ariaBusy==='true')return;
+   download.ariaBusy='true';
+   const old=download.textContent;download.textContent='PDF …';
+   try{
+    const response=await fetch(download.href,{signal:AbortSignal.timeout(18000)});
+    if(!response.ok)throw Error('PDF unavailable');
+    const file=await response.blob();
+    if(!file.size||!file.type.includes('pdf'))throw Error('Unexpected document');
+    if(!download.isConnected)return;
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=download.download;
+    screenBox.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    download.textContent=old
+   }catch{
+    download.dataset.fallback='1';download.removeAttribute('download');download.textContent=cvL('Open PDF','打开 PDF','開啟 PDF')+' ↗'
+   }finally{download.removeAttribute('aria-busy')}
+  };
   screenBox.querySelector('.close').focus();
   function zoom(x,y){
    const a=(pages.scrollLeft+x)/pages.scrollWidth,b=(pages.scrollTop+y)/pages.scrollHeight;
@@ -1277,7 +1306,7 @@ function openScreen(key,confirmed=false){
   pages.onclick=e=>{if(e.target.tagName==='IMG'){let box=pages.getBoundingClientRect();zoom(e.clientX-box.left,e.clientY-box.top)}};
   for(const img of pages.querySelectorAll('img'))img.onerror=()=>{
     if(!pages.isConnected)return;
-    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv17" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
+    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv41" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
   };
  }
  const v=screenBox.querySelector('video');

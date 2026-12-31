@@ -36,8 +36,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r17'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r17';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r18'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r18';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -1029,11 +1029,26 @@ function openScreen(key){
  const name=bonus?t(...bonus.name):cv?(i==='zh'?'中文简历':'English Résumé'):bio?t('Résumé reel','视频简历'):i==='reel'?t('Screen & Play','影像与互动'):i==='motion'?t('Motion reel','动态设计集锦'):title(i);
  const src=alt?works[i].alt:bonus?storage+'cases/'+key+'.mp4':cv?storage+(i==='zh'?'resume-zh.pdf':'resume.pdf'):bio?biography:film?movie(i):projectURL(i);
  const mode=cv?'cv':film?'movie':'embed';
- const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?'':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
- const body=film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}${cv?"?v=20270101cv17#view=FitH":""}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
+ const extra=film?'<button data-full class="btn">'+t('Full screen','全屏')+' ⛶</button>':cv?'<button type="button" class="btn cvZoom" aria-label="'+t('Zoom','缩放')+'" aria-pressed="false">＋</button><a class="btn" href="'+src+'?v=20270101cv17" download="Yueru-Chen-'+key+'.pdf">'+t('Download','下载')+' ↓</a>':bio?'':'<button class="btn" data-full>'+t('Full screen','全屏')+' ⛶</button>';
+ const body=cv?'<div class="cvPages" tabindex="0" role="region" aria-label="'+name+'"><div>'+[0,1].map(n=>'<img width="1786" height="2527" draggable="false" src="'+storage+'cv/'+key+n+'.preview.png" alt="'+name+' · '+(n+1)+' / 2">').join('')+'</div></div>':film?`<video autoplay controls playsinline poster="${bonus?caseURL(bonus.poster):art(i==='motion'?'reel':i)}" src="${src}"></video>`: `<iframe title="${name}" src="${src}" allow="${i<4?'camera; ':''}${i===14?'microphone; ':''}fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>`;
  screenBox.innerHTML=localize(`<div class="bar"><strong>${name}${bio?t(' · Scroll to the video',' · 下滑至影片'):''}</strong>${extra}<button class="close" aria-label="${t('Close','关闭')}" data-close>×</button></div><div class="stage ${mode}">${body}</div>`);
  if(!screenBox.open)screenBox.showModal();document.body.classList.add('locked');
- if(cv)screenBox.querySelector('.close').focus();
+ if(cv){
+  const pages=screenBox.querySelector('.cvPages'),z=screenBox.querySelector('.cvZoom');
+  screenBox.querySelector('.close').focus();
+  function zoom(x,y){
+   const a=(pages.scrollLeft+x)/pages.scrollWidth,b=(pages.scrollTop+y)/pages.scrollHeight;
+   const large=pages.classList.toggle('magnify');
+   z.setAttribute('aria-pressed',String(large));z.textContent=large?'−':'＋';
+   pages.scrollTo({left:a*pages.scrollWidth-x,top:b*pages.scrollHeight-y,behavior:'instant'})
+  }
+  z.onclick=()=>zoom(pages.clientWidth/2,pages.clientHeight/2);
+  pages.onclick=e=>{if(e.target.tagName==='IMG'){let box=pages.getBoundingClientRect();zoom(e.clientX-box.left,e.clientY-box.top)}};
+  for(const img of pages.querySelectorAll('img'))img.onerror=()=>{
+    if(!pages.isConnected)return;
+    pages.innerHTML='<a class="btn lime" href="'+src+'?v=20270101cv17" target="_blank" rel="noopener">'+localize(t('Open PDF','打开 PDF'))+' ↗</a>';z.remove()
+  };
+ }
  const v=screenBox.querySelector('video');
  if(v){
  v.addEventListener('error',()=>{if(!v.isConnected)return;v.parentElement.innerHTML=link(src,localize(t('Open video','打开视频')),'btn rose')},{once:true});

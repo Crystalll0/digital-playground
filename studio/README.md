@@ -2,10 +2,14 @@
 
 正式入口为 [crystalll0.github.io/studio](https://crystalll0.github.io/studio/)。页面、简历、视频和项目数据由本目录提供。原 Playground 的 index.html 不需要修改。
 
+## 简历访问
+
+表单仅在浏览器内校验身份选项和联系方式格式，不上传或保存填写内容。网页刷新后需重新填写。仓库中的 PDF 和 PNG 都是公开文件，表单不能保护机密资料。
+
 ## 替换简历或视频
 
 1. 在 [studio 文件夹](https://github.com/Crystalll0/digital-playground/tree/main/studio) 点击 Add file → Upload files。
-2. 中文简历使用 `resume-zh.pdf`，英文简历使用 `resume.pdf`。两份文件独立维护，保留名称与大小写。可以一次提交两份文件。
+2. 中文简历使用 `resume-zh.pdf`，英文简历使用 `resume.pdf`。两份文件独立维护，保留名称与大小写。请同时更新对应的 `cv/` 高清预览图，避免预览与下载内容不一致。在 Mac 上将两份 PDF 放到 `studio` 目录，进入该目录运行 `swift cv/render.swift`，检查两页预览图，再将更新的图片和 PDF 一起提交。当前每种语言各两页。
 3. 视频请进入 [media 文件夹](https://github.com/Crystalll0/digital-playground/tree/main/studio/media) 再上传。请使用浏览器可播放的 H.264 与 AAC 格式。建议单个文件小于 25 MB。
 4. 在 main 分支提交，等待 Pages 构建成功。在新标签页验证中英文两个入口。如果刚提交后看到旧版，可强制刷新或等待浏览器与 CDN 缓存更新。
 5. 这是公开网站。提交前确认文件内的联系方式和项目素材适合公开。替换文件后旧版仍可能存在于提交历史。

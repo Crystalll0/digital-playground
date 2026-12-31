@@ -732,7 +732,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r17}
+:root{--studio-release:r18}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -755,3 +755,12 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .visitor .btn{margin-top:19px;width:100%;min-height:49px;justify-content:center}
 .visitor .btn:hover{scale:1.012}
 @media(max-width:520px){.visitor{padding:22px 18px}.cvAccess{padding:10px 12px 24px}.cvHeading{margin-bottom:18px}.cvMethods button{padding:6px 10px}.visitor input,.visitor select{margin-bottom:16px}}
+
+.stage.cv{display:block;background:#171521}
+.cvPages{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:0;touch-action:pan-x pan-y pinch-zoom}
+.cvPages>div{width:min(100%,960px);margin:0 auto;display:grid;gap:16px;padding:0 0 max(25px,env(safe-area-inset-bottom))}
+.cvPages img{display:block;width:100%;height:auto;cursor:zoom-in;user-select:none;background:#fff;box-shadow:0 5px 22px #0003}
+.cvPages.magnify>div{width:clamp(960px,190%,1786px)}
+.cvPages.magnify img{cursor:zoom-out}
+.cvPages>a{margin:2rem}
+.bar .cvZoom{width:42px;padding:0;font-size:20px}

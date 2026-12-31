@@ -38,8 +38,8 @@ let view='',filter=0,id=-1,scrollMap=new Map(),cleanup=()=>{},story=null;
 // Refresh only a mismatched stylesheet on the original entry page.
 if(document.currentScript && location.protocol==='https:'){
  const sheet=document.querySelector('link[rel="stylesheet"][href*="studio.css"]');
- if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r53'){
-  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r53';
+ if(sheet&&getComputedStyle(document.documentElement).getPropertyValue('--studio-release').trim()!=='r54'){
+  const fresh=sheet.cloneNode();fresh.href=storage+'studio.css?rev=20270101-r54';
   fresh.onload=()=>{sheet.remove();fitTitles()};fresh.onerror=()=>fresh.remove();sheet.after(fresh);
  }
 }
@@ -1412,7 +1412,7 @@ function swipe(dir){
  else if(pages.includes(view)){let idx=pages.indexOf(view)+dir;if(pages[idx])location.hash=pages[idx]}
 }
 let finger;
-addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories,.workBelt')?e.touches[0]:null},{passive:true});
+addEventListener('touchstart',e=>{finger=e.touches.length===1&&!screenBox.open&&!e.target.closest('.categories,.workBelt,.letters')?e.touches[0]:null},{passive:true});
 addEventListener('touchend',e=>{if(!finger)return;let dx=finger.clientX-e.changedTouches[0].clientX,dy=Math.abs(finger.clientY-e.changedTouches[0].clientY);if(Math.abs(dx)>Math.max(64,dy*1.7))swipe(Math.sign(dx));finger=null},{passive:true});
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&shownHint){toggleHint(null);return}
@@ -1455,88 +1455,75 @@ document.addEventListener('pointermove',e=>{
 },{passive:true});
 document.addEventListener('pointerleave',()=>{pointer.className='cursor';release()});
 document.addEventListener('visibilitychange',()=>{syncCovers()});
-// One invitation per page and tab. Mount outside the transformed page.
+// An in-page marker: moving down fades it, returning restores it.
 function inviteScroll(page){
- if(!['home','about'].includes(page)||screenBox.open||!document.createElementNS)return;
+ if(!['home','about'].includes(page)||!document.createElementNS)return;
  const home=page==='home',target=$(home?'.shelf':'.about .experience');
  if(!target)return;
- const key='studio-scroll-cue2-'+page;
- try{if(sessionStorage.getItem(key))return}catch{}
- let cue,expiry,shown=false,removed=false;
+ const cue=document.createElement('button'),previous=cleanup;
  const reduced=still||matchMedia('(prefers-reduced-motion:reduce)').matches;
- const previous=cleanup;
- const start=setTimeout(show,600);
- cleanup=()=>{remove();previous()};
- function remove(){
-  if(removed)return;
-  removed=true;
-  clearTimeout(start);clearTimeout(expiry);
-  removeEventListener('scroll',onScroll);
-  removeEventListener('resize',place);
-  document.removeEventListener('visibilitychange',show);
-  screenBox.removeEventListener('close',remove);
-  cue?.remove()
+ let raf=0,dead=false,positioned=false,ro;
+ cue.type='button';cue.className='scrollCue';
+ cue.setAttribute('aria-label',home?t('Scroll to selected work',locale==='zh-Hant'?'向下查看精選作品':'向下查看精选作品'):t('Scroll to experience',locale==='zh-Hant'?'向下查看經歷':'向下查看经历'));
+ cue.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+ cue.addEventListener('click',()=>{
+  const top=target.getBoundingClientRect().top+scrollY;
+  const inset=home?0:$('.mast').getBoundingClientRect().height+12;
+  const focus=target.querySelector(home?'a':'h2')||target;
+  if(!focus.matches('a,summary'))focus.tabIndex=-1;
+  focus.focus({preventScroll:true});
+  window.scrollTo({top:Math.max(0,top-inset),behavior:reduced?'instant':'smooth'})
+ });
+ function fade(){
+  raf=0;
+  const p=Math.max(0,Math.min(1,scrollY/Math.min(180,innerHeight*.21)));
+  const alpha=positioned?1-p*p*(3-2*p):0;
+  cue.style.opacity=alpha.toFixed(3);
+  cue.inert=alpha<.15;
+  cue.style.visibility=alpha?'visible':'hidden'
  }
- function onScroll(){if(scrollY>8)remove()}
+ function onScroll(){if(!raf)raf=requestAnimationFrame(fade)}
  function place(){
-  if(!cue)return;
-  cue.style.top='';cue.style.left='';cue.style.bottom='';
+  if(dead)return;
+  const rect=s=>$(s).getBoundingClientRect();
+  const center=document.documentElement.clientWidth/2,limit=innerHeight-36;
+  let y=limit,x=center;
   if(home){
-   const buttons=$('.home .actions').getBoundingClientRect();
-   const belt=$('.rotation .caption').getBoundingClientRect();
-   const lower=Math.min(innerHeight-8,belt.top);
-   if(lower-buttons.bottom>=46){
-    cue.style.top=Math.round((lower+buttons.bottom)/2-22)+'px';
-    cue.style.bottom='auto';return
-   }
-   // On a short screen, use the empty space between the belt labels.
-   const high=$('.rotation .high').getBoundingClientRect();
-   if(high.left-belt.right>50&&belt.bottom<innerHeight-10){
-    cue.style.top=Math.round((belt.top+belt.bottom)/2-22)+'px';
-    cue.style.left=Math.round((belt.right+high.left)/2)+'px';
-    cue.style.bottom='auto';return
+   const end=rect('.home .actions').bottom+scrollY;
+   const start=Math.min(innerHeight-8,Math.min(rect('.rotation .caption').top,rect('.rotation .high').top)+scrollY);
+   y=Math.max(end+25,Math.min(start-25,end+(start-end)*.62))
+  }else{
+   const article=rect('.about article'),photo=rect('.about .portrait');
+   if(photo.left>=article.right){
+    x=(article.right+photo.left)/2;
+    y=Math.min(limit,rect('.about .experience').top+scrollY-28)
+   }else{
+    y=(article.bottom+photo.top+scrollY*2)/2;
+    if(y>limit){
+     // On short phones use an open spot beside the actions, never over a link.
+     const occupied=Array.from(shell.querySelectorAll('.about article > *, .about article a, .about article button'))
+      .filter(el=>!el.matches('.cvlinks,.actions')).map(el=>el.getBoundingClientRect());
+     x=article.right-22;y=limit;
+     while(y>innerHeight*.64&&occupied.some(r=>r.right>x-26&&r.left<x+26&&r.top+scrollY<y+26&&r.bottom+scrollY>y-26))y-=4;
+     if(y<=innerHeight*.64){x=center;y=(article.bottom+photo.top+scrollY*2)/2}
+    }
    }
   }
-  // Never cover an action on a compact viewport.
-  const box=cue.getBoundingClientRect();
-  const hits=Array.from(shell.querySelectorAll('main a,main button,main summary')).some(el=>{
-   const r=el.getBoundingClientRect();
-   return r.top<box.bottom&&r.bottom>box.top&&r.left<box.right&&r.right>box.left
-  });
-  if(hits)cue.style.left='calc(100% - var(--g) - 22px)'
+  cue.style.left=Math.round(x)+'px';cue.style.top=Math.round(y-22)+'px';
+  positioned=document.documentElement.scrollHeight>innerHeight+35;
+  cancelAnimationFrame(raf);fade()
  }
- function show(){
-  if(removed||screenBox.open||scrollY>8||document.documentElement.scrollHeight<=innerHeight+35)return;
-  if(document.hidden){
-   document.addEventListener('visibilitychange',show,{once:true});
-   return
-  }
-  if(shown)return;
-  shown=true;
-  cue=document.createElement('button');cue.type='button';cue.className='scrollCue';
-  cue.setAttribute('aria-label',home?t('Scroll to selected work',locale==='zh-Hant'?'向下查看精選作品':'向下查看精选作品'):t('Scroll to experience',locale==='zh-Hant'?'向下查看經歷':'向下查看经历'));
-  cue.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
-  cue.addEventListener('click',()=>{
-   const top=target.getBoundingClientRect().top+scrollY;
-   const inset=home?0:$('.mast').getBoundingClientRect().height+12;
-   remove();
-   const focus=target.querySelector(home?'a':'summary')||target;
-   if(!focus.matches('a,summary'))focus.tabIndex=-1;
-   focus.focus({preventScroll:true});
-   window.scrollTo({top:Math.max(0,top-inset),behavior:reduced?'instant':'smooth'})
-  });
-  function dismiss(){
-   if(cue.matches(':focus-visible,:hover'))return;
-   cue.classList.add('leaving');expiry=setTimeout(remove,reduced?0:250)
-  }
-  function pause(){clearTimeout(expiry);cue.classList.remove('leaving')}
-  function countdown(){pause();expiry=setTimeout(dismiss,4600)}
-  cue.addEventListener('pointerenter',pause);cue.addEventListener('focus',pause);
-  cue.addEventListener('pointerleave',countdown);cue.addEventListener('blur',countdown);
-  shell.append(cue);place();countdown();
-  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',place);
-  screenBox.addEventListener('close',remove);
-  try{sessionStorage.setItem(key,'1')}catch{}
+ shell.append(cue);place();
+ addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',place);
+ if(window.ResizeObserver){
+  ro=new ResizeObserver(place);
+  for(const el of shell.querySelectorAll(home?'.home,.home .intro,.rotation':'.about article,.about .portrait'))ro.observe(el)
+ }
+ document.fonts?.ready.then(place);
+ cleanup=()=>{
+  dead=true;ro?.disconnect();cancelAnimationFrame(raf);
+  removeEventListener('scroll',onScroll);removeEventListener('resize',place);
+  cue.remove();previous()
  }
 }
 let lastHash='';
@@ -1564,7 +1551,7 @@ function render(keep=false){
  if(view==='home')conveyor();
  mountCovers();
  if(!still)shell.querySelectorAll('.project,.poster,.film,.feature').forEach(arrowTip);
- if(!keep&&!part)inviteScroll(view);
+ if(!part)inviteScroll(view);
  if(!still)animatePage()
  else if(view==='home'&&$('.letters')){
   const old=cleanup,stop=pixelType($('.letters'),true);
@@ -1616,27 +1603,31 @@ function pixelLine(heading,freeze,lead){
  const styles=getComputedStyle(heading),paper=styles.getPropertyValue('--paper').trim()||'#fff9ed';
  const accent=styles.getPropertyValue('--acid').trim()||'#d9ff50';
  const base=lead?accent:paper,lit=lead?paper:accent;
- const ink=styles.getPropertyValue('--ink').trim()||'#110f1a';
+
  let tiles=[],falling=[],step=1,originX=0,originY=0,frame=0,last=0,time=0;
  let tip=null,hold=0,nextIdle=3.1,first=true,disposed=false,dimensions='';
  const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
  function build(){
-  const box=heading.getBoundingClientRect(),tall=window.innerWidth<=830;
+  const box=heading.getBoundingClientRect(),mobile=window.innerWidth<=830;
+  const stacked=!lead&&styles.getPropertyValue('--stack').trim()==='1';
+  const tall=mobile&&!stacked;
   if(!box.width||!box.height)return;
-  const ratio=Math.min(2.75,Math.max(window.devicePixelRatio||1,tall?2.5:1),3200/box.width);
-  const key=[box.width,box.height,ratio,tall].join('/');
+  const ratio=Math.min(2.75,Math.max(window.devicePixelRatio||1,mobile?2.5:1),3200/box.width);
+  const key=[box.width,box.height,ratio,tall,stacked].join('/');
   if(key===dimensions)return;
   dimensions=key;
   canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
   const cap=tall?23:16;
-  step=Math.min((canvas.width-2)/single,canvas.height/(cap+5));
-  originX=canvas.width/2;originY=(canvas.height-step*cap)/2;
+  const lineWidth=stacked?Math.max(...widths):single;
+  const lineHeight=stacked?2*cap+3:cap;
+  step=Math.min((canvas.width-2)/(lineWidth+4.5),canvas.height/(lineHeight+5));
+  originX=canvas.width/2;originY=(canvas.height-step*lineHeight)/2;
   tiles=[];falling=[];tip=null;hold=0;
   let seed=87;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   words.forEach((word,row)=>{
-   let x=-single/2+(row?widths[0]+gap:0);
-   const y=0;
+   let x=stacked?-widths[row]/2:-single/2+(row?widths[0]+gap:0);
+   const y=stacked?row*(cap+3):0;
    for(const ch of word){
     const {w,rows}=alphabet[ch];
     for(let r=0;r<cap;r++){
@@ -1644,7 +1635,7 @@ function pixelLine(heading,freeze,lead){
      const runs=rows[tall?[0,1,2,3,3,4,4,5,5,6,7,7,8,9,10,10,11,11,12,12,13,14,15][r]:r];
      for(let i=0;i<runs.length;i+=2)for(let col=runs[i];col<runs[i+1];col++){
       const n=rand(),key=rand();
-      tiles.push({x:x+col,y:y+r,row:r,cap,key,n,dx:0,dy:0,vx:0,vy:0,flight:null,
+      tiles.push({x:x+col,y:y+r,row:r,cap,key,n,grow:0,dx:0,dy:0,vx:0,vy:0,flight:null,
        litUntil:0,next:0,entry:first&&!freeze&&n<.095?.29+.18*key+.14*(x+single/2)/single:0})
      }
     }
@@ -1670,16 +1661,11 @@ function pixelLine(heading,freeze,lead){
    if(t.flight)continue;
    const p=len?clamp(((t.x-a.x)*vx+(t.y-a.y)*vy)/len):0;
    const dx=t.x-a.x-p*vx,dy=t.y-a.y-p*vy,d=dx*dx+dy*dy;
-   // Colour stays on the original grid as the pieces spring back.
-   if(d>16)continue;
-   if(d<6+3*t.key)t.litUntil=time+.29+.37*t.n-.019*d;
-   if(time<t.next)continue;
-   const side=dx===0?(t.key>.5?1:-1):Math.sign(dx);
-   const kick=(1-d/16)*(1-d/16);
-   t.vx=side*(12+19*t.n)*kick+Math.max(-14,Math.min(14,vx*3))*kick;
-   t.vy=(dy>0?9:-18)*kick;
-   t.next=time+.18;
-   if(d<6&&t.n<.24&&falling.length<25)drop(t,side,false)
+   if(d>8)continue;
+   // A short trail, with a few loose blocks only on a sweep.
+   if(d<3.4+t.key)t.litUntil=time+.16+.23*t.n;
+   if(len>.5&&d<4&&t.n<.095&&time>=t.next&&falling.length<12)
+    drop(t,dx>=0?1:-1,false)
   }
  }
  function tick(now){
@@ -1696,31 +1682,38 @@ function pixelLine(heading,freeze,lead){
    }
    nextIdle=time+4.3
   }
-  let moving=time<.72||!!tip||falling.length>0;
-  const friction=Math.exp(-14*dt);
+  let moving=time<.72||falling.length>0||!!tip&&hold!==Infinity;
+  const friction=Math.exp(-19*dt),blend=1-Math.exp(-21*dt);
   for(const t of tiles){
-   let tx=0,ty=0;
+   let tx=0,ty=0,grow=0,inside=false;
    if(tip){
     const dx=t.x-tip.x,dy=t.y-tip.y,dist=Math.sqrt(dx*dx+dy*dy);
-    if(dist<5){
-     const mag=(1-dist/5)**2*(1.9+t.key*.8)/(dist+.55);
-     tx=dx*mag;ty=dy*mag;
-     if(dist<2.55)t.litUntil=time+.18+.17*t.n
+    // A smooth local lens. Neighbours make space before the central cells expand.
+    if(dist<9){
+     const falloff=1-ease(dist/9),push=1.39*tip.strength*falloff/(1+.29*dist);
+     tx=dx*push;ty=dy*push;
+     grow=tip.strength*(1.04*(1-ease(clamp(dist/4.3)))+.14*falloff);
+     inside=dist<2.55&&tip.strength>.4;
+     if(inside)t.litUntil=time+.13+.14*t.n
     }
    }
-   if(t.litUntil>time)moving=true;
-   t.vx=(t.vx+(tx-t.dx)*175*dt)*friction;
-   t.vy=(t.vy+(ty-t.dy)*175*dt)*friction;
+   t.grow+=(grow-t.grow)*blend;
+   if(Math.abs(t.grow-grow)<.003)t.grow=grow;
+   const hot=t.litUntil>time;
+   if(t.hot!==hot){t.hot=hot;moving=true}
+   if((hot&&!inside)||t.grow!==grow)moving=true;
+   t.vx=(t.vx+(tx-t.dx)*395*dt)*friction;
+   t.vy=(t.vy+(ty-t.dy)*395*dt)*friction;
    t.dx+=t.vx*dt;t.dy+=t.vy*dt;
-   if(Math.abs(t.dx)+Math.abs(t.dy)+Math.abs(t.vx)+Math.abs(t.vy)>.035)moving=true;
-   else{t.dx=0;t.dy=0;t.vx=0;t.vy=0}
+   if(Math.abs(t.dx-tx)+Math.abs(t.dy-ty)+Math.abs(t.vx)+Math.abs(t.vy)>.035)moving=true;
+   else{t.dx=tx;t.dy=ty;t.vx=0;t.vy=0}
   }
   if(falling.length)falling=falling.filter(f=>time-f.start<1);
   paint();
   if(moving)schedule();
   else{
    last=0;
-   if(lead)return;
+   if(lead||tip)return;
    const delay=Math.max(0,nextIdle-time);
    wake=setTimeout(()=>{time=nextIdle;schedule()},delay*1000)
   }
@@ -1728,15 +1721,13 @@ function pixelLine(heading,freeze,lead){
  function paint(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   // Snap shared boundaries to device pixels, keeping the strokes solid.
-  const draw=(x,y,color)=>{
-   const l=Math.round(originX+step*x),u=Math.round(originY+step*y);
-   const w=Math.round(originX+step*(x+1))-l,h=Math.round(originY+step*(y+1))-u;
-   ctx.fillStyle=color;ctx.fillRect(l,u,w,h);
-   if(step>=4.5){
-    ctx.fillStyle=ink;ctx.globalAlpha=step<7?.1:.19;
-    ctx.fillRect(l,u,w,1);ctx.fillRect(l,u,1,h);ctx.globalAlpha=1
-   }
+  const draw=(x,y,color,grow=0)=>{
+   const inset=grow*.5;
+   const l=Math.round(originX+step*(x-inset)),u=Math.round(originY+step*(y-inset));
+   const w=Math.round(originX+step*(x+1+inset))-l,h=Math.round(originY+step*(y+1+inset))-u;
+   ctx.fillStyle=color;ctx.fillRect(l,u,w,h)
   };
+  const raised=[];
   const loose=[];
   for(const t of tiles){
    const f=t.flight;
@@ -1753,8 +1744,11 @@ function pixelLine(heading,freeze,lead){
    if(time<t.entry){
     const p=clamp(time/t.entry);
     draw(t.x,t.y-(1-p*p)*(1.5+3.5*t.key),t.key<.035?lit:base)
-   }else draw(t.x+t.dx,t.y+t.dy,t.litUntil>time?lit:base)
+   }else if(t.grow>.04)raised.push(t);
+   else draw(t.x+t.dx,t.y+t.dy,t.litUntil>time?lit:base)
   }
+  raised.sort((a,b)=>a.grow-b.grow);
+  for(const t of raised)draw(t.x+t.dx,t.y+t.dy,t.litUntil>time?lit:base,t.grow);
   for(const tile of loose)draw(...tile)
  }
  let wake=0;
@@ -1768,12 +1762,30 @@ function pixelLine(heading,freeze,lead){
   const pos={x:((e.clientX-box.left)*canvas.width/box.width-originX)/step-.5,
    y:((e.clientY-box.top)*canvas.height/box.height-originY)/step-.5};
   const now=performance.now(),prev=tip&&now<hold&&e.type!=='pointerdown'?tip:pos;
-  disturb(prev,pos);tip=pos;hold=now+(e.pointerType==='touch'?370:820);
+  disturb(prev,pos);
+  // Keep the bulge on the strokes. Let it relax over the gap between words.
+  let closest=null,dist=25;
+  for(const t of tiles){
+   const d=(t.x-pos.x)**2+(t.y-pos.y)**2;
+   if(d<dist){closest=t;dist=d}
+  }
+  const r=Math.sqrt(dist);
+  pos.strength=1-ease(clamp((r-.9)/3.2));
+  if(closest&&r>.45){
+   const pull=Math.min(.77,(r-.45)/r);
+   pos.x+=(closest.x-pos.x)*pull;pos.y+=(closest.y-pos.y)*pull
+  }
+  tip=pos;hold=e.pointerType==='touch'?now+850:Infinity;
   nextIdle=time+4.3;schedule()
  }
- function release(){tip=null;schedule()}
- function resume(){if(!document.hidden&&scrollY<=innerHeight&&!screenBox.open)schedule()}
- const events={pointermove:point,pointerdown:point,pointerleave:release,pointercancel:release,pointerup:release};
+ function release(e){
+  if(e?.type==='pointerup'&&e.pointerType==='touch'&&tip){hold=performance.now()+170;return}
+  if(e?.type==='pointerup'&&e.pointerType==='mouse')return;
+  tip=null;schedule()
+ }
+ function resume(){tip=null;if(!document.hidden&&scrollY<=innerHeight&&!screenBox.open)schedule()}
+ const events={pointermove:point,pointerdown:point,pointerleave:leave,pointercancel:release,pointerup:release};
+ function leave(e){if(e.pointerType!=='touch')release()}
  const resize=()=>{if(!disposed){build();schedule()}};
  heading.append(canvas);build();
  let ro;

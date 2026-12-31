@@ -741,7 +741,7 @@ html:not(.still) .shelf .litFrame{box-shadow:0 -12px 36px -14px #050312a8}
 .still .shelf .litFrame:before{opacity:.175}
 @media(orientation:portrait){.ambientFrame{opacity:calc(.38 + .22 * var(--flash,0))}}
 
-:root{--studio-release:r53}
+:root{--studio-release:r54}
 
 .cvAccess{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;padding:24px 16px max(36px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 18% 110%,#45327b68,transparent 55%),radial-gradient(ellipse at 95% 16%,#2a43583b,transparent 48%),#100e1a}
 .visitor{width:min(100%,490px);margin:auto;padding:clamp(23px,3.2vw,40px);border:1px solid #fff9ed38;border-radius:28px;background:linear-gradient(145deg,#232035eb,#151321eb);box-shadow:0 28px 85px #0004;letter-spacing:0}
@@ -990,18 +990,18 @@ body[data-view=home] .shelf{overflow-x:clip}
 @keyframes blurAway{to{filter:blur(9px) saturate(135%);transform:scale(1.018);opacity:.15}}
 @keyframes frostIn{from{filter:blur(7px) saturate(124%);transform:scale(.99);opacity:.35}to{filter:none;transform:none;opacity:1}}
 @keyframes focusBar{from{filter:blur(3px);opacity:.3}to{filter:none;opacity:1}}
-.scrollCue{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;
- width:44px;height:44px;color:var(--acid);border-radius:50%;z-index:9;
- transition:opacity .23s;animation:cueIn .32s ease-out both}
+.scrollCue{position:absolute;left:50%;translate:-50% 0;visibility:hidden;
+ width:44px;height:44px;color:var(--acid);border-radius:50%;z-index:9}
 .scrollCue::before{content:"";position:absolute;inset:3px;border:1px solid currentColor;
- border-radius:inherit;background:var(--ink);transition:background .18s}
-.scrollCue svg{position:relative;animation:cueDown 1.34s .24s ease-in-out 3}
-.scrollCue:is(:hover,:focus-visible)::before{background:var(--acid)}
-.scrollCue:is(:hover,:focus-visible) svg{color:var(--ink);animation:none}
-.scrollCue.leaving{opacity:0;animation:none;pointer-events:none}
-@keyframes cueIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@keyframes cueDown{0%,100%{transform:translateY(-2px)}46%{transform:translateY(3px)}}
-@media(prefers-reduced-motion:reduce){.scrollCue,.scrollCue svg{animation:none;transition:none}}
+ opacity:.4;border-radius:inherit;transition:opacity .18s}
+.scrollCue svg{opacity:.74;transition:opacity .18s}
+.scrollCue:is(:hover,:focus-visible)::before,.scrollCue:is(:hover,:focus-visible) svg{opacity:1}
+.scrollCue[inert]{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .scrollCue svg{animation:cueDown 1.6s .3s ease-in-out 2}
+}
+@keyframes cueDown{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@media(max-width:830px){main.about article{margin-bottom:34px}}
 .mast .wordmark .flower{width:1.49em;height:1.49em}
 .about .cvlinks{display:flex;flex-wrap:nowrap;align-items:stretch;gap:clamp(6px,1vw,10px)}
 .about .cvlinks .btn{min-width:0;white-space:nowrap;padding-inline:clamp(9px,1.6vw,30px)}
@@ -1052,6 +1052,11 @@ body[data-view=home] .shelf{overflow-x:clip}
  .typeHome h1.letters span{height:19cqw}
  .typeHome h1.letters span:first-child{width:44%;height:14cqw}
 }
+@media(max-width:600px) and (orientation:portrait){
+ .typeHome .intro h1.letters{gap:clamp(3px,1.2vw,8px)}
+ .typeHome h1.letters span:last-child{--stack:1;height:min(47cqw,24svh)}
+ .typeHome h1.letters span:first-child{width:51%;height:min(16cqw,8.3svh)}
+}
 @media(forced-colors:active){
  .typeHome h1.letters span.pixelReady,.typeHome h1.letters span.pixelReady:first-child{color:CanvasText}
  .letters .pixelName{display:none}
@@ -1072,6 +1077,7 @@ body[data-view=home] .shelf{overflow-x:clip}
 
 .mast .wordmark{display:flex;color:var(--acid);width:clamp(65px,5.65vw,92px);min-height:42px;justify-content:flex-start;gap:0}
 .mast .wordmark svg{width:100%;height:auto;overflow:visible;pointer-events:none}
+@media(min-width:831px){.home.typeHome .intro{padding-bottom:max(3vw,55px)}}
 .home.typeHome .intro .actions{grid-column:1/-1;justify-self:center;justify-content:center}
 @media(max-width:830px){.mast .wordmark{width:60px}}
 [data-clip="8"] .thumb video{object-position:65% center;transform:none}

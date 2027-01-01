@@ -151,7 +151,7 @@ function mountScenes(){
    if(!on)return;
    const i=+el.dataset.demo,[duration,pose]=scenes[i];
    s={on,p:0,last:0,mini:!!el.closest('.feature'),time:duration*1000};states.set(el,s);
-   const names=i===1?[storage+'micro/p1.webp',storage+'micro/coast.webp']:i===3?[storage+'micro/sky.webp']:i===11?['dog-bandana','tutu-prince','rabbit','bird-hat','guinea','hamster','hedgehog','snake-bow'].map(n=>storage+'micro/'+n+'.webp'):i===10?[art(i),storage+'micro/world.svg']:i===14||i===15?[]:[art(i)];
+   const names=i===1?[storage+'micro/window-hand.webp',storage+'micro/coast.webp']:i===3?[storage+'micro/sky.webp']:i===11?['dog-bandana','tutu-prince','rabbit','bird-hat','guinea','hamster','hedgehog','snake-bow'].map(n=>storage+'micro/'+n+'.webp'):i===10?[art(i),storage+'micro/world.svg']:i===14||i===15?[]:[art(i)];
    const loadImage=src=>new Promise((yes,no)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>yes(im);im.onerror=no;im.src=src});
    const loadSet=async()=>{
     if(i!==11)return Promise.all(names.map(loadImage));
@@ -207,7 +207,6 @@ function makeScene(canvas,id,imgs){
 
  if(id===1){
   // The photo and its prints share a single crop and camera transform.
-  const right=new Path2D('M354 -2 L656 -2 L656 113 Q600 150 565 217 L539 301 Q532 328 515 306 Q495 276 503 230 L512 176 Q511 130 456 120 Q400 104 279 118 L209 120 Q184 121 189 98 Q194 89 212 88 L335 68 Q328 48 347 38 L358 36 Q344 23 354 -2Z');
   const photo=paper(1000,625),ctx=photo.getContext('2d');
   ctx.drawImage(imgs[1],0,0,1000,625);
   const raw=ctx.getImageData(0,0,1000,625).data,L=new Float32Array(raw.length/4);
@@ -225,20 +224,13 @@ function makeScene(canvas,id,imgs){
    }
    b.putImageData(rgb,0,0);return d
   });
-  // Rotate the upper-hand cutout for the opposite corner. Extend only the
-  // wrist beyond the photograph, leaving every finger on one rigid plane.
-  const hand=paper(840,552),g=hand.getContext('2d');
-  g.translate(0,124);
-  const cut=paper(652,428),cg=cut.getContext('2d');
-  cg.clip(right);cg.drawImage(im,0,0,652,428);
-  g.drawImage(cut,0,0);
-  g.drawImage(cut,0,0,652,16,0,-124,652,124.5);
-  g.drawImage(cut,621,0,31,428,651.5,0,188.5,428);
-  g.drawImage(cut,621,0,31,16,651.5,-124,188.5,124.5);
+  // One complete halftone hand, pivoted at the inner corner of the L.
+  // Draw the opposite corner by rotation only. Both axes use one scale.
+  const drawHand=()=>c.drawImage(im,-861,-423,1774,887);
   return p=>{
    const open=beat(p,.045,.315,.80,.97),snap=sin(ease(.306,.36,p)*Math.PI);
    const centerX=400+5*sin(p*A),centerY=250+3*sin(p*A*2);
-   const scale=1.31,dx=49+157*open+2*snap,dy=34+93*open+2*snap;
+   const scale=.61,dx=49+139*open+2*snap,dy=34+88*open+2*snap;
    const x0=centerX-dx,x1=centerX+dx,y0=centerY-dy,y1=centerY+dy;
    const print=layer=>c.drawImage(layer,4*sin(A*p)-10,-6-5*cos(A*p),820,513);
    print(photo);
@@ -253,8 +245,8 @@ function makeScene(canvas,id,imgs){
     c.restore()
    }
    const tilt=.03*(1-open);
-   at(x1,y0,tilt,scale,()=>c.drawImage(hand,-510,-240));
-   at(x0,y1,Math.PI-tilt*.8-.009,scale,()=>c.drawImage(hand,-510,-240));
+   at(x1,y0,tilt,scale,drawHand);
+   at(x0,y1,Math.PI+tilt,scale,drawHand);
   }
  }
  if(id===3){

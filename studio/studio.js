@@ -227,10 +227,20 @@ function makeScene(canvas,id,imgs){
   // One complete halftone hand, pivoted at the inner corner of the L.
   // Draw the opposite corner by rotation only. Both axes use one scale.
   const drawHand=()=>c.drawImage(im,-861,-423,1774,887);
-  return p=>{
+  // The card uses object-fit:cover. Reserve a fingertip margin for narrow crops.
+  let inset=0;
+  const fitHand=()=>{
+   const ratio=canvas.clientHeight ? canvas.clientWidth/canvas.clientHeight : 1.6;
+   inset=clamp((1.45-ratio)/.33);
+  };
+  fitHand();
+  const resize=window.ResizeObserver?new ResizeObserver(fitHand):null;
+  resize?.observe(canvas);
+  const paint=p=>{
    const open=beat(p,.045,.315,.80,.97),snap=sin(ease(.306,.36,p)*Math.PI);
    const centerX=400+5*sin(p*A),centerY=250+3*sin(p*A*2);
-   const scale=.61,dx=49+139*open+2*snap,dy=34+88*open+2*snap;
+   const pad=inset*(1-open),scale=.61-.11*pad;
+   const dx=49+139*open+2*snap+16*pad,dy=34+88*open+2*snap+8*pad;
    const x0=centerX-dx,x1=centerX+dx,y0=centerY-dy,y1=centerY+dy;
    const print=layer=>c.drawImage(layer,4*sin(A*p)-10,-6-5*cos(A*p),820,513);
    print(photo);
@@ -247,7 +257,9 @@ function makeScene(canvas,id,imgs){
    const tilt=.03*(1-open);
    at(x1,y0,tilt,scale,drawHand);
    at(x0,y1,Math.PI+tilt,scale,drawHand);
-  }
+  };
+  paint.release=()=>resize?.disconnect();
+  return paint;
  }
  if(id===3){
   // Two wings share the same UVs along a jagged seam. Tension comes
